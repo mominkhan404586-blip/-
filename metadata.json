@@ -1,0 +1,6 @@
+{
+  "name": "কোচিং সেন্টার UI/UX ডিজাইন স্টুডিও",
+  "description": "অফলাইন কোচিং সেন্টার ম্যানেজমেন্ট অ্যাপের জন্য ৬টি ভিন্ন আধুনিক Android মোবাইল UI/UX ইন্টারেক্টিভ ডিজাইন ডেমো।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

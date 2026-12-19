@@ -1,0 +1,187 @@
+import {
+  Bell,
+  BookOpen,
+  Home,
+  Settings,
+  Users,
+  Wallet,
+  WifiOff,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { APP_NAME_BN, APP_NAME_EN } from '../../data/coachingData';
+import { useOnlineStatus } from '../../hooks/usePWAInstall';
+import type { CenterSettings, NavTab } from '../../types';
+
+interface AppShellProps {
+  settings: CenterSettings;
+  activeTab: NavTab;
+  onTabChange: (tab: NavTab) => void;
+  notificationCount: number;
+  onOpenNotifications: () => void;
+  children: ReactNode;
+}
+
+const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Home }[] = [
+  { id: 'home', label: 'হোম', icon: Home },
+  { id: 'students', label: 'শিক্ষার্থী', icon: Users },
+  { id: 'batches', label: 'ব্যাচ', icon: BookOpen },
+  { id: 'accounts', label: 'হিসাব', icon: Wallet },
+  { id: 'more', label: 'আরও', icon: Settings },
+];
+
+export function AppShell({
+  settings,
+  activeTab,
+  onTabChange,
+  notificationCount,
+  onOpenNotifications,
+  children,
+}: AppShellProps) {
+  const isOnline = useOnlineStatus();
+  const logoSrc = settings.logoDataUrl || '/hishabi-logo.png';
+  const displayName = settings.centerName || APP_NAME_BN;
+
+  return (
+    <div className="min-h-screen bg-[#F4F7F5] text-[#11221B] flex flex-col lg:flex-row">
+      {/* Desktop Emerald Clean Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-[#DCE6E1] z-30 no-print">
+        <div className="px-5 pt-6 pb-5 border-b border-[#EAF2EE]">
+          <div className="flex items-center gap-3">
+            <img
+              src={logoSrc}
+              alt={`${APP_NAME_BN} (${APP_NAME_EN})`}
+              className="w-10 h-10 rounded-xl object-contain bg-white border border-[#DCE6E1] shrink-0"
+            />
+            <div className="min-w-0">
+              <h1 className="text-base font-bold text-[#11221B] truncate">
+                {displayName}
+              </h1>
+              <p className="text-xs text-[#687E76] truncate">
+                {settings.activeMonthLabel}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="ডেস্কটপ মেনু" className="flex-1 p-3 space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onTabChange(item.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`w-full flex items-center gap-3 px-4 min-h-[46px] rounded-xl text-sm transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#E3F2EC] text-[#0B533E] font-bold'
+                    : 'text-[#445C53] hover:bg-[#F4F7F5] font-medium'
+                }`}
+              >
+                <Icon className="w-5 h-5 shrink-0" strokeWidth={active ? 2.4 : 1.9} />
+                <span className="whitespace-nowrap">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-[#EAF2EE] text-xs text-[#687E76]">
+          <p className="font-semibold text-[#445C53] truncate">
+            {settings.directorName || `${APP_NAME_BN} (${APP_NAME_EN})`}
+          </p>
+          <p className="mt-0.5 truncate">
+            {settings.address || 'অফলাইন হিসাব ব্যবস্থাপনা'}
+          </p>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
+        {/* Compact Mobile / Desktop Top App Bar */}
+        <header className="sticky top-0 z-20 h-14 bg-[#F4F7F5]/95 backdrop-blur-md border-b border-[#DCE6E1] px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={logoSrc}
+              alt={`${APP_NAME_BN} (${APP_NAME_EN})`}
+              className="w-8 h-8 rounded-lg object-contain bg-white border border-[#DCE6E1] lg:hidden shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="text-[11px] text-[#687E76] leading-tight lg:hidden">
+                {settings.activeMonthLabel}
+              </p>
+              <h2 className="text-base sm:text-lg font-bold text-[#11221B] truncate leading-tight">
+                <span className="lg:hidden">{displayName}</span>
+                <span className="hidden lg:inline">
+                  {NAV_ITEMS.find((n) => n.id === activeTab)?.label} · {displayName}
+                </span>
+              </h2>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {!isOnline && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF3E2] text-[#B45309] text-xs font-semibold whitespace-nowrap">
+                <WifiOff className="w-3.5 h-3.5" />
+                অফলাইন
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              aria-label={`নোটিফিকেশন সেন্টার (${notificationCount}টি)`}
+              className="relative w-10 h-10 rounded-full bg-white border border-[#DCE6E1] flex items-center justify-center text-[#11221B] hover:bg-[#EAF2EE] transition-colors cursor-pointer"
+            >
+              <Bell className="w-4.5 h-4.5" />
+              {notificationCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold flex items-center justify-center font-mono tabular-nums">
+                  {notificationCount > 99 ? '99+' : notificationCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </header>
+
+        {/* Scrollable View Body */}
+        <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-24 lg:pb-8">
+          {children}
+        </main>
+      </div>
+
+      {/* Exact Design 01 — Material 3 Tonal Indicator Bottom Navigation Bar */}
+      <nav
+        aria-label="প্রধান নেভিগেশন"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#DCE6E1] grid grid-cols-5 items-center px-1 pt-1.5 pb-safe no-print"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onTabChange(item.id)}
+              aria-current={active ? 'page' : undefined}
+              className="flex flex-col items-center justify-center min-h-[54px] gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F6B50] rounded-xl"
+            >
+              <span
+                className={`flex items-center justify-center w-14 h-7 rounded-full transition-colors duration-150 ${
+                  active ? 'bg-[#E3F2EC] text-[#0B533E]' : 'text-[#687E76]'
+                }`}
+              >
+                <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
+              </span>
+              <span
+                className={`text-[11px] leading-none whitespace-nowrap ${
+                  active ? 'text-[#0B533E] font-bold' : 'text-[#687E76] font-medium'
+                }`}
+              >
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

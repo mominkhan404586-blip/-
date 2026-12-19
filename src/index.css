@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Hind Siliguri", "Outfit", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-canvas: #f4f7f5;
+  --color-surface: #ffffff;
+  --color-surface-alt: #eaf2ee;
+  --color-border-soft: #dce6e1;
+  --color-emerald-brand: #0f6b50;
+  --color-emerald-deep: #0b533e;
+  --color-emerald-soft: #e3f2ec;
+  --color-ink: #11221b;
+  --color-ink-secondary: #445c53;
+  --color-ink-muted: #687e76;
+  --color-due: #b91c1c;
+  --color-due-soft: #feecec;
+  --color-partial: #b45309;
+  --color-partial-soft: #fef3e2;
+}
+
+@layer base {
+  html {
+    font-family: "Hind Siliguri", "Outfit", system-ui, sans-serif;
+    background-color: #f4f7f5;
+    color: #11221b;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-surface {
+    box-shadow: none !important;
+    border: 1px solid #d1d5db !important;
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
