@@ -3,6 +3,7 @@ import {
   Edit3,
   Layers,
   Plus,
+  Power,
   Trash2,
   UserCheck,
   Users,
@@ -16,7 +17,13 @@ import type {
   ClassSummary,
   CoachingClass,
 } from '../../types';
-import { formatCurrency, getTodayISO } from '../../utils/coachingLogic';
+import {
+  formatCurrency,
+  getStudentBatchFee,
+  getTodayISO,
+  isBatchActive,
+  isStudentInBatch,
+} from '../../utils/coachingLogic';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface BatchesViewProps {
@@ -26,6 +33,7 @@ interface BatchesViewProps {
   onSaveClass: (cls: Omit<CoachingClass, 'id'>, editId?: string) => void;
   onDeleteClass: (classId: string) => void;
   onSaveBatch: (batch: Omit<Batch, 'id'>, editId?: string) => void;
+  onToggleBatchActive: (batchId: string) => void;
   onDeleteBatch: (batchId: string) => void;
   onSaveAttendance: (
     batchId: string,
@@ -43,11 +51,14 @@ export function BatchesView({
   onSaveClass,
   onDeleteClass,
   onSaveBatch,
+  onToggleBatchActive,
   onDeleteBatch,
   onSaveAttendance,
   onSelectStudent,
 }: BatchesViewProps) {
   const [subTab, setSubTab] = useState<'batches' | 'classes'>('batches');
+  const [batchStatusFilter, setBatchStatusFilter] = useState<'all' | 'active' | 'closed'>('all');
+  const [membersBatchId, setMembersBatchId] = useState<string | null>(null);
 
   // Class modal state
   const [classFormOpen, setClassFormOpen] = useState(false);
@@ -159,6 +170,7 @@ export function BatchesView({
         time: time.trim() || 'বিকাল ৪:০০',
         room: room.trim() || 'রুম ১',
         monthlyFee: Math.round(fee),
+        active: editingBatch ? isBatchActive(editingBatch) : true,
       },
       editingBatch?.id
     );
@@ -168,7 +180,7 @@ export function BatchesView({
   const openAttendanceSheet = (batchId: string, date = attendanceDate) => {
     setAttendanceBatchId(batchId);
     setAttendanceDate(date);
-    const members = data.students.filter((s) => s.active && s.batchId === batchId);
+    const members = data.students.filter((s) => s.active && isStudentInBatch(s, batchId));
     const existing = data.attendance.find(
       (a) => a.batchId === batchId && a.dateISO === date
     );
@@ -181,8 +193,29 @@ export function BatchesView({
 
   const attendanceMembers = useMemo(() => {
     if (!attendanceBatchId) return [];
-    return data.students.filter((s) => s.active && s.batchId === attendanceBatchId);
+    return data.students.filter((s) => s.active && isStudentInBatch(s, attendanceBatchId));
   }, [attendanceBatchId, data.students]);
+
+  const membersBatch = data.batches.find((b) => b.id === membersBatchId) || null;
+  const membersBatchStudents = useMemo(() => {
+    if (!membersBatchId) return [];
+    return data.students
+      .filter((s) => isStudentInBatch(s, membersBatchId))
+      .sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
+  }, [membersBatchId, data.students]);
+
+  const visibleBatchSummaries = useMemo(() => {
+    if (batchStatusFilter === 'active') {
+      return batchSummaries.filter((bs) => isBatchActive(bs.batch));
+    }
+    if (batchStatusFilter === 'closed') {
+      return batchSummaries.filter((bs) => !isBatchActive(bs.batch));
+    }
+    return batchSummaries;
+  }, [batchSummaries, batchStatusFilter]);
+
+  const activeBatchCount = batchSummaries.filter((bs) => isBatchActive(bs.batch)).length;
+  const closedBatchCount = batchSummaries.length - activeBatchCount;
 
   const handleConfirmAttendance = () => {
     if (!attendanceBatchId) return;
@@ -204,7 +237,7 @@ export function BatchesView({
         <div>
           <h1 className="text-xl font-bold text-[#11221B]">ক্লাস, ব্যাচ ও হাজিরা</h1>
           <p className="text-xs text-[#687E76] mt-0.5">
-            {data.classes.length}টি ক্লাস · {data.batches.length}টি ব্যাচ
+            {data.classes.length}টি ক্লাস · মোট {data.batches.length}টি ব্যাচ (চালু {activeBatchCount} · বন্ধ {closedBatchCount})
           </p>
         </div>
 
@@ -247,102 +280,172 @@ export function BatchesView({
 
       {/* Sub-tab 1: Batches */}
       {subTab === 'batches' && (
-        batchSummaries.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center space-y-2">
-            <p className="text-base font-bold text-[#11221B]">এখনো কোনো ব্যাচ তৈরি করা হয়নি</p>
-            <p className="text-xs text-[#687E76]">
-              "নতুন ব্যাচ" বাটনে ক্লিক করে প্রথম ব্যাচ যোগ করুন।
-            </p>
-          </div>
-        ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {batchSummaries.map(({ batch, studentCount, collected, totalDue, collectionRate }) => (
-            <article
-              key={batch.id}
-              className="p-4 rounded-2xl bg-white border border-[#DCE6E1] flex flex-col gap-3"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="text-base font-bold text-[#11221B] truncate">
-                    {batch.name}
-                  </h2>
-                  <p className="text-xs text-[#445C53] mt-0.5">
-                    {batch.className} · {batch.subject}
-                  </p>
-                  <p className="text-xs text-[#687E76] mt-0.5">
-                    {batch.schedule} · {batch.time} · {batch.room}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openEditForm(batch)}
-                    aria-label={`${batch.name} সম্পাদনা`}
-                    className="w-8 h-8 rounded-lg text-[#445C53] hover:bg-[#EAF2EE] flex items-center justify-center cursor-pointer"
+        <div className="space-y-3">
+          {batchSummaries.length > 0 && (
+            <div className="flex items-center gap-1.5">
+              {[
+                { id: 'all' as const, label: `সব (${batchSummaries.length})` },
+                { id: 'active' as const, label: `চালু (${activeBatchCount})` },
+                { id: 'closed' as const, label: `বন্ধ (${closedBatchCount})` },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setBatchStatusFilter(opt.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                    batchStatusFilter === opt.id
+                      ? 'bg-[#E3F2EC] text-[#0B533E]'
+                      : 'bg-white border border-[#DCE6E1] text-[#687E76] hover:text-[#11221B]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {visibleBatchSummaries.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center space-y-2">
+              <p className="text-base font-bold text-[#11221B]">
+                {batchSummaries.length === 0
+                  ? 'এখনো কোনো ব্যাচ তৈরি করা হয়নি'
+                  : 'এই তালিকায় কোনো ব্যাচ নেই'}
+              </p>
+              <p className="text-xs text-[#687E76]">
+                {batchSummaries.length === 0
+                  ? '"নতুন ব্যাচ" বাটনে ক্লিক করে প্রথম ব্যাচ যোগ করুন।'
+                  : 'অন্য ফিল্টার বেছে নিন অথবা নতুন ব্যাচ তৈরি করুন।'}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {visibleBatchSummaries.map(({ batch, studentCount, collected, totalDue, collectionRate }) => {
+                const open = isBatchActive(batch);
+                return (
+                  <article
+                    key={batch.id}
+                    className={`p-4 rounded-2xl bg-white border border-[#DCE6E1] flex flex-col gap-3 ${
+                      open ? '' : 'opacity-80'
+                    }`}
                   >
-                    <Edit3 className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDeleteBatch(batch)}
-                    aria-label={`${batch.name} মুছুন`}
-                    className="w-8 h-8 rounded-lg text-[#687E76] hover:bg-[#FEECEC] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h2 className="text-base font-bold text-[#11221B] truncate">
+                            {batch.name}
+                          </h2>
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                              open
+                                ? 'bg-[#E3F2EC] text-[#0B533E]'
+                                : 'bg-[#EAF2EE] text-[#687E76]'
+                            }`}
+                          >
+                            {open ? 'চালু' : 'বন্ধ'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#445C53] mt-0.5">
+                          {batch.className} · {batch.subject}
+                        </p>
+                        <p className="text-xs text-[#687E76] mt-0.5">
+                          {batch.schedule} · {batch.time} · {batch.room}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onToggleBatchActive(batch.id)}
+                          aria-label={open ? `${batch.name} বন্ধ করুন` : `${batch.name} চালু করুন`}
+                          title={open ? 'ব্যাচ বন্ধ করুন' : 'ব্যাচ পুনরায় চালু করুন'}
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors ${
+                            open
+                              ? 'text-[#687E76] hover:bg-[#FEF3E2] hover:text-[#B45309]'
+                              : 'text-[#0F6B50] bg-[#E3F2EC] hover:bg-[#D5EBE2]'
+                          }`}
+                        >
+                          <Power className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditForm(batch)}
+                          aria-label={`${batch.name} সম্পাদনা`}
+                          className="w-8 h-8 rounded-lg text-[#445C53] hover:bg-[#EAF2EE] flex items-center justify-center cursor-pointer"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteBatch(batch)}
+                          aria-label={`${batch.name} মুছুন`}
+                          className="w-8 h-8 rounded-lg text-[#687E76] hover:bg-[#FEECEC] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EAF2EE] text-xs">
-                <div>
-                  <p className="text-[#687E76]">শিক্ষার্থী</p>
-                  <p className="font-bold font-mono text-[#11221B] flex items-center gap-1 mt-0.5">
-                    <Users className="w-3.5 h-3.5 text-[#0F6B50]" />
-                    {studentCount} জন
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[#687E76]">আদায়</p>
-                  <p className="font-bold font-mono text-[#0F6B50] mt-0.5">
-                    {formatCurrency(collected)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[#687E76]">মোট বকেয়া</p>
-                  <p className="font-bold font-mono text-[#B91C1C] mt-0.5">
-                    {formatCurrency(totalDue)}
-                  </p>
-                </div>
-              </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EAF2EE] text-xs">
+                      <div>
+                        <p className="text-[#687E76]">শিক্ষার্থী</p>
+                        <p className="font-bold font-mono text-[#11221B] flex items-center gap-1 mt-0.5">
+                          <Users className="w-3.5 h-3.5 text-[#0F6B50]" />
+                          {studentCount} জন
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[#687E76]">আদায়</p>
+                        <p className="font-bold font-mono text-[#0F6B50] mt-0.5">
+                          {formatCurrency(collected)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-[#687E76]">মোট বকেয়া</p>
+                        <p className="font-bold font-mono text-[#B91C1C] mt-0.5">
+                          {formatCurrency(totalDue)}
+                        </p>
+                      </div>
+                    </div>
 
-              <div className="space-y-1">
-                <div className="flex justify-between text-[11px] text-[#687E76]">
-                  <span>বেতন: {formatCurrency(batch.monthlyFee)}/মাস</span>
-                  <span className="font-mono font-semibold text-[#0F6B50]">
-                    {collectionRate}%
-                  </span>
-                </div>
-                <div className="w-full h-1.5 bg-[#EAF2EE] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#0F6B50] rounded-full"
-                    style={{ width: `${collectionRate}%` }}
-                  />
-                </div>
-              </div>
+                    <div className="space-y-1">
+                      <div className="flex justify-between text-[11px] text-[#687E76]">
+                        <span>বেতন: {formatCurrency(batch.monthlyFee)}/মাস</span>
+                        <span className="font-mono font-semibold text-[#0F6B50]">
+                          {collectionRate}%
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 bg-[#EAF2EE] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#0F6B50] rounded-full"
+                          style={{ width: `${collectionRate}%` }}
+                        />
+                      </div>
+                    </div>
 
-              <button
-                type="button"
-                onClick={() => openAttendanceSheet(batch.id)}
-                disabled={studentCount === 0}
-                className="w-full min-h-[42px] rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <UserCheck className="w-4 h-4" />
-                আজকের হাজিরা নিন
-              </button>
-            </article>
-          ))}
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setMembersBatchId(batch.id)}
+                        className="w-full min-h-[42px] px-2 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Users className="w-3.5 h-3.5 text-[#0F6B50] shrink-0" />
+                        তালিকা ({studentCount})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openAttendanceSheet(batch.id)}
+                        disabled={studentCount === 0 || !open}
+                        className="w-full min-h-[42px] px-2 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                        হাজিরা নিন
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
-        )
       )}
 
       {/* Sub-tab 2: Classes */}
@@ -770,10 +873,104 @@ export function BatchesView({
         </div>
       )}
 
+      {/* Batch Members Roster Modal */}
+      {membersBatch && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#11221B]/45 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setMembersBatchId(null)}
+        >
+          <div
+            className="w-full sm:max-w-md max-h-[85dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl border border-[#DCE6E1] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 border-b border-[#EAF2EE] flex items-center justify-between shrink-0">
+              <div className="min-w-0">
+                <h2 className="text-base font-bold text-[#11221B] truncate">
+                  {membersBatch.name} — শিক্ষার্থী তালিকা
+                </h2>
+                <p className="text-xs text-[#687E76]">
+                  মোট {membersBatchStudents.length} জন (সক্রিয় {membersBatchStudents.filter((s) => s.active).length} জন)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMembersBatchId(null)}
+                aria-label="বন্ধ করুন"
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-[#687E76] hover:bg-[#EAF2EE] cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-[#EAF2EE]">
+              {membersBatchStudents.length === 0 ? (
+                <p className="p-8 text-center text-sm text-[#687E76]">
+                  এই ব্যাচে এখনো কোনো শিক্ষার্থী নেই।
+                </p>
+              ) : (
+                membersBatchStudents.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      setMembersBatchId(null);
+                      onSelectStudent(st.id);
+                    }}
+                    className={`w-full px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FBFA] cursor-pointer ${
+                      st.active ? '' : 'opacity-65'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold leading-none shrink-0"
+                        style={{
+                          backgroundColor: `${st.avatarTone}1A`,
+                          color: st.avatarTone,
+                        }}
+                      >
+                        {st.initials}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#11221B] truncate">
+                          {st.name}
+                          {!st.active && (
+                            <span className="ml-1.5 text-[10px] font-semibold text-[#687E76]">
+                              (নিষ্ক্রিয়)
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-[11px] font-mono text-[#687E76] truncate">
+                          {st.phone}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold font-mono text-[#0F6B50] shrink-0">
+                      {formatCurrency(getStudentBatchFee(st, membersBatch.id))}/মাস
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <div className="p-4 border-t border-[#EAF2EE] shrink-0">
+              <button
+                type="button"
+                onClick={() => setMembersBatchId(null)}
+                className="w-full min-h-[42px] rounded-xl bg-[#EAF2EE] text-[#11221B] text-xs font-bold cursor-pointer"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {confirmDeleteBatch && (
         <ConfirmDialog
           title="ব্যাচ মুছে ফেলবেন?"
-          description={`"${confirmDeleteBatch.name}" ব্যাচটি মুছে ফেললে এটি তালিকা থেকে সরে যাবে।`}
+          description={`"${confirmDeleteBatch.name}" ব্যাচটি তালিকা থেকে মুছে ফেলা হবে। তবে পূর্ববর্তী বেতন লেনদেনের ইতিহাস সম্পূর্ণ সংরক্ষিত থাকবে।`}
           confirmLabel="মুছে ফেলুন"
           onConfirm={() => {
             onDeleteBatch(confirmDeleteBatch.id);

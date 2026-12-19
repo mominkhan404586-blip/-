@@ -49,7 +49,7 @@ export function SMSComposerModal({
               অভিভাবককে SMS পাঠান
             </h2>
             <p className="text-xs text-[#687E76] truncate">
-              {student.guardianName} ({student.guardianRelation}) · {student.phone}
+              {student.guardianName || student.fatherName || 'অভিভাবক'} ({student.guardianRelation}) · {student.phone}
             </p>
           </div>
           <button

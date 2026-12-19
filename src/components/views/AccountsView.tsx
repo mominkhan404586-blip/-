@@ -1,8 +1,10 @@
 import {
+  Ban,
   ChevronDown,
   CreditCard,
   Download,
   FileSpreadsheet,
+  Pencil,
   Plus,
   Printer,
   Receipt,
@@ -12,7 +14,6 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
-  EXPENSE_CATEGORIES,
   MOBILE_PROVIDERS,
   OTHER_FEE_CATEGORIES,
   buildMonthKeyOptions,
@@ -29,12 +30,14 @@ import type {
   DashboardSummary,
   ExpenseCategory,
   FeeType,
+  IncomeCategory,
   MobileProvider,
   OtherFeeCategory,
   OtherFeeItem,
   PaymentInput,
   PaymentMethod,
   PaymentRecord,
+  RefundReason,
 } from '../../types';
 import {
   computeMonthlyIncomeBreakdown,
@@ -47,9 +50,21 @@ import {
   getBatchName,
   getMethodDisplayBn,
   getShortMethodBn,
+  getStudentBatchNames,
+  getStudentTuitionDue,
   getTodayISO,
 } from '../../utils/coachingLogic';
+import {
+  findDuplicatePaymentIds,
+  isActiveRecord,
+} from '../../utils/financeOperations';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { VoidReasonDialog } from '../common/VoidReasonDialog';
+import { AuditHistoryTab } from './accounts/AuditHistoryTab';
+import { IncomeExpenseTab } from './accounts/IncomeExpenseTab';
+import { PaymentEditModal } from './accounts/PaymentEditModal';
+import { RefundsTab } from './accounts/RefundsTab';
+import { TeachersPayrollTab } from './accounts/TeachersPayrollTab';
 
 export interface PreselectedPayment {
   studentId: string;
@@ -68,7 +83,20 @@ interface AccountsViewProps {
   preselectedPayment: PreselectedPayment | null;
   onClearPreselectedPayment: () => void;
   onRecordPayment: (input: PaymentInput) => PaymentRecord;
-  onReversePayment: (paymentId: string) => void;
+  onEditPayment: (
+    paymentId: string,
+    updates: {
+      amount: number;
+      dateISO: string;
+      forMonthKey?: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      transactionId?: string;
+      note?: string;
+    },
+    reason: string
+  ) => void;
+  onVoidPayment: (paymentId: string, reason: string) => void;
   onCreateOtherFee: (payload: {
     title: string;
     category: OtherFeeCategory;
@@ -79,6 +107,29 @@ interface AccountsViewProps {
     note?: string;
   }) => void;
   onDeleteOtherFee: (feeId: string) => void;
+  onAddIncome: (payload: {
+    title: string;
+    category: IncomeCategory;
+    amount: number;
+    dateISO: string;
+    method: PaymentMethod;
+    mobileProvider?: MobileProvider;
+    note?: string;
+  }) => void;
+  onUpdateIncome: (
+    incomeId: string,
+    payload: {
+      title: string;
+      category: IncomeCategory;
+      amount: number;
+      dateISO: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    reason?: string
+  ) => void;
+  onVoidIncome: (incomeId: string, reason: string) => void;
   onAddExpense: (payload: {
     title: string;
     category: ExpenseCategory;
@@ -88,7 +139,89 @@ interface AccountsViewProps {
     dateISO: string;
     note?: string;
   }) => void;
-  onDeleteExpense: (expenseId: string) => void;
+  onUpdateExpense: (
+    expenseId: string,
+    payload: {
+      title: string;
+      category: ExpenseCategory;
+      amount: number;
+      dateISO: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    reason?: string
+  ) => void;
+  onVoidExpense: (expenseId: string, reason: string) => void;
+  onAddTeacher: (payload: {
+    name: string;
+    phone: string;
+    subject?: string;
+    address?: string;
+    joinedDate: string;
+    monthlySalary: number;
+    note?: string;
+  }) => void;
+  onUpdateTeacher: (
+    teacherId: string,
+    payload: {
+      name: string;
+      phone: string;
+      subject?: string;
+      address?: string;
+      joinedDate: string;
+      monthlySalary: number;
+      note?: string;
+    }
+  ) => void;
+  onToggleTeacherActive: (teacherId: string) => void;
+  onDeleteTeacher: (teacherId: string) => void;
+  onPaySalary: (payload: {
+    teacherId: string;
+    monthKey: string;
+    amount: number;
+    dateISO: string;
+    method: PaymentMethod;
+    mobileProvider?: MobileProvider;
+    note?: string;
+  }) => void;
+  onEditSalary: (
+    salaryId: string,
+    payload: {
+      monthKey: string;
+      amount: number;
+      dateISO: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    reason?: string
+  ) => void;
+  onVoidSalary: (salaryId: string, reason: string) => void;
+  onAddRefund: (payload: {
+    studentId: string;
+    studentNameSnapshot?: string;
+    amount: number;
+    dateISO: string;
+    reason: RefundReason;
+    relatedPaymentId?: string;
+    method: PaymentMethod;
+    mobileProvider?: MobileProvider;
+    note?: string;
+  }) => void;
+  onUpdateRefund: (
+    refundId: string,
+    payload: {
+      amount: number;
+      dateISO: string;
+      reason: RefundReason;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    editReason?: string
+  ) => void;
+  onVoidRefund: (refundId: string, reason: string) => void;
   onOpenReceipt: (payment: PaymentRecord) => void;
   onSelectStudent: (studentId: string) => void;
   onToast: (message: string) => void;
@@ -99,6 +232,9 @@ const SUB_TABS: { id: AccountsSubTab; label: string }[] = [
   { id: 'other_fees', label: 'অন্যান্য ফি' },
   { id: 'ledger', label: 'লেজার' },
   { id: 'expenses', label: 'আয়-ব্যয়' },
+  { id: 'teachers', label: 'শিক্ষক সম্মানী' },
+  { id: 'refunds', label: 'রিফান্ড' },
+  { id: 'audit', label: 'অডিট হিস্ট্রি' },
   { id: 'reports', label: 'রিপোর্ট' },
 ];
 
@@ -124,11 +260,26 @@ export function AccountsView({
   preselectedPayment,
   onClearPreselectedPayment,
   onRecordPayment,
-  onReversePayment,
+  onEditPayment,
+  onVoidPayment,
   onCreateOtherFee,
   onDeleteOtherFee,
+  onAddIncome,
+  onUpdateIncome,
+  onVoidIncome,
   onAddExpense,
-  onDeleteExpense,
+  onUpdateExpense,
+  onVoidExpense,
+  onAddTeacher,
+  onUpdateTeacher,
+  onToggleTeacherActive,
+  onDeleteTeacher,
+  onPaySalary,
+  onEditSalary,
+  onVoidSalary,
+  onAddRefund,
+  onUpdateRefund,
+  onVoidRefund,
   onOpenReceipt,
   onSelectStudent,
   onToast,
@@ -156,7 +307,8 @@ export function AccountsView({
   const [dateISO, setDateISO] = useState(getTodayISO());
   const [note, setNote] = useState('');
   const [payError, setPayError] = useState<string | null>(null);
-  const [confirmReverseId, setConfirmReverseId] = useState<string | null>(null);
+  const [editingPayment, setEditingPayment] = useState<PaymentRecord | null>(null);
+  const [voidingPayment, setVoidingPayment] = useState<PaymentRecord | null>(null);
 
   // Other Fee Creation Form State
   const [ofTitle, setOfTitle] = useState('');
@@ -175,16 +327,10 @@ export function AccountsView({
   const [ledgerTab, setLedgerTab] = useState<'all' | 'tuition' | 'other'>('all');
   const [ledgerQuery, setLedgerQuery] = useState('');
 
-  // Expense Form State
-  const [expTitle, setExpTitle] = useState('');
-  const [expCategory, setExpCategory] = useState<ExpenseCategory>('প্রিন্ট ও শিট');
-  const [expAmount, setExpAmount] = useState('');
-  const [expMethod, setExpMethod] = useState<PaymentMethod>('cash');
-  const [expProvider, setExpProvider] = useState<MobileProvider>('bKash');
-  const [expDateISO, setExpDateISO] = useState(getTodayISO());
-  const [expNote, setExpNote] = useState('');
-  const [expError, setExpError] = useState<string | null>(null);
-  const [confirmDeleteExpenseId, setConfirmDeleteExpenseId] = useState<string | null>(null);
+  const duplicatePaymentIds = useMemo(
+    () => findDuplicatePaymentIds(data.payments),
+    [data.payments]
+  );
 
   const selectedStudent = useMemo(
     () =>
@@ -206,8 +352,14 @@ export function AccountsView({
   );
 
   const monthlyBreakdown6M = useMemo(
-    () => computeMonthlyIncomeBreakdown(data.payments, 6, getTodayISO()),
-    [data.payments]
+    () =>
+      computeMonthlyIncomeBreakdown(
+        data.payments,
+        6,
+        getTodayISO(),
+        data.incomes || []
+      ),
+    [data.payments, data.incomes]
   );
 
   // Available other fees for the selected student (assigned first, then any other)
@@ -253,8 +405,7 @@ export function AccountsView({
           const monthDue = monthRow ? monthRow.due : stu.monthlyFee;
           setAmount(monthDue > 0 ? String(monthDue) : String(stu.monthlyFee));
         } else {
-          const tuitionDue =
-            Math.max(0, stu.monthlyFee - stu.paidThisMonth) + Math.max(0, stu.previousDue);
+          const tuitionDue = getStudentTuitionDue(stu, activeMonthKey);
           setAmount(tuitionDue > 0 ? String(tuitionDue) : String(stu.monthlyFee));
         }
       }
@@ -345,32 +496,6 @@ export function AccountsView({
     setOfAmount('');
     setOfDueDate('');
     setOfNote('');
-  };
-
-  const handleSubmitExpense = (e: React.FormEvent) => {
-    e.preventDefault();
-    setExpError(null);
-    if (!expTitle.trim()) {
-      setExpError('খরচের বিবরণ লিখুন।');
-      return;
-    }
-    const parsed = Number(expAmount.replace(/[৳,\s]/g, ''));
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      setExpError('সঠিক টাকার পরিমাণ লিখুন।');
-      return;
-    }
-    onAddExpense({
-      title: expTitle.trim(),
-      category: expCategory,
-      amount: Math.round(parsed),
-      method: expMethod,
-      mobileProvider: expMethod === 'mobile_banking' ? expProvider : undefined,
-      dateISO: expDateISO,
-      note: expNote.trim() || undefined,
-    });
-    setExpTitle('');
-    setExpAmount('');
-    setExpNote('');
   };
 
   const filteredLedgerPayments = useMemo(() => {
@@ -812,63 +937,102 @@ export function AccountsView({
               </p>
             ) : (
               <div className="divide-y divide-[#EAF2EE] max-h-[600px] overflow-y-auto">
-                {data.payments.slice(0, 12).map((p) => (
-                  <div
-                    key={p.id}
-                    className="px-4 py-3 flex items-start justify-between gap-3 hover:bg-[#F4F7F5]/60 transition-colors"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={() => onSelectStudent(p.studentId)}
-                          className="text-sm font-semibold text-[#11221B] hover:text-[#0F6B50] truncate cursor-pointer"
-                        >
-                          {p.studentNameSnapshot}
-                        </button>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
-                            p.feeType === 'tuition'
-                              ? 'bg-[#E3F2EC] text-[#0B533E]'
-                              : 'bg-[#FEF3E2] text-[#B45309]'
+                {data.payments.slice(0, 12).map((p) => {
+                  const isVoided = !isActiveRecord(p);
+                  const isDup = duplicatePaymentIds.has(p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className={`px-4 py-3 flex items-start justify-between gap-3 transition-colors ${
+                        isVoided ? 'bg-[#F4F7F5]/75 opacity-75' : 'hover:bg-[#F4F7F5]/60'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={() => onSelectStudent(p.studentId)}
+                            className="text-sm font-semibold text-[#11221B] hover:text-[#0F6B50] truncate cursor-pointer"
+                          >
+                            {p.studentNameSnapshot}
+                          </button>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                              p.feeType === 'tuition'
+                                ? 'bg-[#E3F2EC] text-[#0B533E]'
+                                : 'bg-[#FEF3E2] text-[#B45309]'
+                            }`}
+                          >
+                            {p.feeType === 'tuition' ? 'বেতন' : 'অন্যান্য'}
+                          </span>
+                          {isVoided && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#E5E7EB] text-[#4B5563] text-[10px] font-bold">
+                              বাতিল (Void)
+                            </span>
+                          )}
+                          {isDup && !isVoided && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold">
+                              সম্ভাব্য ডুপ্লিকেট
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-[#687E76] mt-0.5 truncate">
+                          {p.categoryLabel} · {getShortMethodBn(p.method, p.mobileProvider)}
+                          {p.transactionId ? ` · ${p.transactionId}` : ''}
+                        </p>
+                        <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
+                          {p.receiptNo} · {p.dateLabel}
+                        </p>
+                        {isVoided && p.voidReason && (
+                          <p className="text-[11px] text-[#B91C1C] mt-0.5">
+                            কারণ: {p.voidReason}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <p
+                          className={`text-sm font-bold font-mono tabular-nums ${
+                            isVoided ? 'line-through text-[#687E76]' : 'text-[#0F6B50]'
                           }`}
                         >
-                          {p.feeType === 'tuition' ? 'বেতন' : 'অন্যান্য'}
-                        </span>
+                          {formatCurrency(p.amount)}
+                        </p>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => onOpenReceipt(p)}
+                            className="px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Receipt className="w-3 h-3" />
+                            রশিদ
+                          </button>
+                          {!isVoided && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setEditingPayment(p)}
+                                aria-label="পেমেন্ট সংশোধন করুন"
+                                title="সংশোধন"
+                                className="w-7 h-7 rounded-lg bg-[#E3F2EC] text-[#0F6B50] flex items-center justify-center cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setVoidingPayment(p)}
+                                aria-label="পেমেন্ট বাতিল করুন"
+                                title="বাতিল (Void)"
+                                className="w-7 h-7 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer"
+                              >
+                                <Ban className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-xs text-[#687E76] mt-0.5 truncate">
-                        {p.categoryLabel} · {getShortMethodBn(p.method, p.mobileProvider)}
-                        {p.transactionId ? ` · ${p.transactionId}` : ''}
-                      </p>
-                      <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
-                        {p.receiptNo} · {p.dateLabel}
-                      </p>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <p className="text-sm font-bold font-mono tabular-nums text-[#0F6B50]">
-                        {formatCurrency(p.amount)}
-                      </p>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => onOpenReceipt(p)}
-                          className="px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
-                        >
-                          <Receipt className="w-3 h-3" />
-                          রশিদ
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmReverseId(p.id)}
-                          aria-label="পেমেন্ট বাতিল করুন"
-                          className="w-7 h-7 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1269,7 +1433,9 @@ export function AccountsView({
               </h3>
               <span className="text-xs font-mono font-bold text-[#0F6B50] tabular-nums">
                 {formatCurrency(
-                  filteredLedgerPayments.reduce((sum, p) => sum + p.amount, 0)
+                  filteredLedgerPayments
+                    .filter(isActiveRecord)
+                    .reduce((sum, p) => sum + p.amount, 0)
                 )}
               </span>
             </div>
@@ -1280,52 +1446,99 @@ export function AccountsView({
               </p>
             ) : (
               <div className="divide-y divide-[#EAF2EE]">
-                {filteredLedgerPayments.map((p) => (
-                  <div
-                    key={p.id}
-                    className="px-4 py-3 flex items-start justify-between gap-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-semibold text-[#11221B]">
-                          {p.studentNameSnapshot}
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
-                            p.feeType === 'tuition'
-                              ? 'bg-[#E3F2EC] text-[#0B533E]'
-                              : 'bg-[#FEF3E2] text-[#B45309]'
+                {filteredLedgerPayments.map((p) => {
+                  const isVoided = !isActiveRecord(p);
+                  const isDup = duplicatePaymentIds.has(p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className={`px-4 py-3 flex items-start justify-between gap-3 ${
+                        isVoided ? 'bg-[#F4F7F5]/75 opacity-75' : ''
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-semibold text-[#11221B]">
+                            {p.studentNameSnapshot}
+                          </span>
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                              p.feeType === 'tuition'
+                                ? 'bg-[#E3F2EC] text-[#0B533E]'
+                                : 'bg-[#FEF3E2] text-[#B45309]'
+                            }`}
+                          >
+                            {p.feeType === 'tuition' ? 'মাসিক বেতন' : 'অন্যান্য ফি'}
+                          </span>
+                          {isVoided && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#E5E7EB] text-[#4B5563] text-[10px] font-bold">
+                              বাতিল (Void)
+                            </span>
+                          )}
+                          {isDup && !isVoided && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold">
+                              সম্ভাব্য ডুপ্লিকেট
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-[#445C53] mt-0.5">
+                          {p.categoryLabel} · {p.monthLabel}
+                        </p>
+                        <p className="text-[11px] text-[#687E76] mt-0.5">
+                          {getMethodDisplayBn(p.method, p.mobileProvider)}
+                          {p.transactionId ? ` · Trx: ${p.transactionId}` : ''}
+                          {p.note ? ` · ${p.note}` : ''}
+                        </p>
+                        <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
+                          {p.receiptNo} · {p.dateLabel}
+                        </p>
+                        {isVoided && p.voidReason && (
+                          <p className="text-[11px] text-[#B91C1C] mt-0.5">
+                            কারণ: {p.voidReason}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <p
+                          className={`text-sm font-bold font-mono tabular-nums ${
+                            isVoided ? 'line-through text-[#687E76]' : 'text-[#0F6B50]'
                           }`}
                         >
-                          {p.feeType === 'tuition' ? 'মাসিক বেতন' : 'অন্যান্য ফি'}
-                        </span>
+                          {formatCurrency(p.amount)}
+                        </p>
+                        <div className="flex items-center gap-1 no-print">
+                          <button
+                            type="button"
+                            onClick={() => onOpenReceipt(p)}
+                            className="px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold cursor-pointer"
+                          >
+                            রশিদ
+                          </button>
+                          {!isVoided && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setEditingPayment(p)}
+                                aria-label="সংশোধন"
+                                className="w-7 h-7 rounded-lg bg-[#E3F2EC] text-[#0F6B50] flex items-center justify-center cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setVoidingPayment(p)}
+                                aria-label="বাতিল"
+                                className="w-7 h-7 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer"
+                              >
+                                <Ban className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-xs text-[#445C53] mt-0.5">
-                        {p.categoryLabel} · {p.monthLabel}
-                      </p>
-                      <p className="text-[11px] text-[#687E76] mt-0.5">
-                        {getMethodDisplayBn(p.method, p.mobileProvider)}
-                        {p.transactionId ? ` · Trx: ${p.transactionId}` : ''}
-                        {p.note ? ` · ${p.note}` : ''}
-                      </p>
-                      <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
-                        {p.receiptNo} · {p.dateLabel}
-                      </p>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <p className="text-sm font-bold font-mono tabular-nums text-[#0F6B50]">
-                        {formatCurrency(p.amount)}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => onOpenReceipt(p)}
-                        className="px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold cursor-pointer no-print"
-                      >
-                        রশিদ
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1334,196 +1547,52 @@ export function AccountsView({
 
       {/* ========================= 4. INCOME & EXPENSES ========================= */}
       {subTab === 'expenses' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="bg-white rounded-2xl border border-[#DCE6E1] p-3.5">
-              <p className="text-xs text-[#687E76]">মোট আয়</p>
-              <p className="text-sm sm:text-lg font-bold font-mono tabular-nums text-[#0F6B50] mt-1">
-                {formatCurrency(summary.totalCollected)}
-              </p>
-            </div>
-            <div className="bg-white rounded-2xl border border-[#DCE6E1] p-3.5">
-              <p className="text-xs text-[#687E76]">মোট খরচ</p>
-              <p className="text-sm sm:text-lg font-bold font-mono tabular-nums text-[#B91C1C] mt-1">
-                {formatCurrency(summary.totalExpense)}
-              </p>
-            </div>
-            <div className="bg-[#0F6B50] text-white rounded-2xl p-3.5">
-              <p className="text-xs opacity-85">নিট উদ্বৃত্ত</p>
-              <p className="text-sm sm:text-lg font-bold font-mono tabular-nums mt-1">
-                {formatCurrency(summary.netBalance)}
-              </p>
-            </div>
-          </div>
+        <IncomeExpenseTab
+          data={data}
+          summary={summary}
+          onAddIncome={onAddIncome}
+          onUpdateIncome={onUpdateIncome}
+          onVoidIncome={onVoidIncome}
+          onAddExpense={onAddExpense}
+          onUpdateExpense={onUpdateExpense}
+          onVoidExpense={onVoidExpense}
+          onNotify={onToast}
+        />
+      )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <form
-              onSubmit={handleSubmitExpense}
-              className="lg:col-span-5 bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3"
-            >
-              <h2 className="text-base font-bold text-[#11221B]">নতুন খরচ যোগ করুন</h2>
-              {expError && (
-                <div className="p-2.5 rounded-xl bg-[#FEECEC] text-[#B91C1C] text-xs font-medium">
-                  {expError}
-                </div>
-              )}
-              <div className="space-y-1">
-                <label htmlFor="exp-title" className="text-xs font-semibold text-[#445C53]">
-                  খরচের বিবরণ
-                </label>
-                <input
-                  id="exp-title"
-                  type="text"
-                  placeholder="যেমন: প্রশ্ন ফটোকপি"
-                  value={expTitle}
-                  onChange={(e) => setExpTitle(e.target.value)}
-                  className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label htmlFor="exp-cat" className="text-xs font-semibold text-[#445C53]">
-                    খাত
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="exp-cat"
-                      value={expCategory}
-                      onChange={(e) => setExpCategory(e.target.value as ExpenseCategory)}
-                      className="w-full min-h-[42px] pl-3 pr-8 rounded-xl border border-[#DCE6E1] bg-white text-xs sm:text-sm appearance-none outline-none focus:border-[#0F6B50]"
-                    >
-                      {EXPENSE_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-[#687E76] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="exp-amount" className="text-xs font-semibold text-[#445C53]">
-                    পরিমাণ (৳)
-                  </label>
-                  <input
-                    id="exp-amount"
-                    type="number"
-                    min={1}
-                    placeholder="500"
-                    value={expAmount}
-                    onChange={(e) => setExpAmount(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm font-mono outline-none focus:border-[#0F6B50]"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label htmlFor="exp-date" className="text-xs font-semibold text-[#445C53]">
-                    তারিখ
-                  </label>
-                  <input
-                    id="exp-date"
-                    type="date"
-                    value={expDateISO}
-                    onChange={(e) => setExpDateISO(e.target.value)}
-                    className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-xs font-mono outline-none focus:border-[#0F6B50]"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label htmlFor="exp-method" className="text-xs font-semibold text-[#445C53]">
-                    মাধ্যম
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="exp-method"
-                      value={expMethod}
-                      onChange={(e) => setExpMethod(e.target.value as PaymentMethod)}
-                      className="w-full min-h-[42px] pl-3 pr-8 rounded-xl border border-[#DCE6E1] bg-white text-xs sm:text-sm appearance-none outline-none focus:border-[#0F6B50]"
-                    >
-                      <option value="cash">Cash (নগদ)</option>
-                      <option value="mobile_banking">Mobile Banking</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-[#687E76] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-              </div>
-              {expMethod === 'mobile_banking' && (
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(['bKash', 'Nagad', 'Rocket', 'Other'] as MobileProvider[]).map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setExpProvider(p)}
-                      className={`min-h-[34px] rounded-lg text-xs font-semibold border cursor-pointer ${
-                        expProvider === p
-                          ? 'bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]'
-                          : 'bg-white border-[#DCE6E1] text-[#687E76]'
-                      }`}
-                    >
-                      {p}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <input
-                type="text"
-                placeholder="নোট (ঐচ্ছিক)"
-                value={expNote}
-                onChange={(e) => setExpNote(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-              />
-              <button
-                type="submit"
-                className="w-full min-h-[44px] rounded-xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-sm font-bold cursor-pointer"
-              >
-                খরচ সংরক্ষণ করুন
-              </button>
-            </form>
+      {/* ========================= 4B. TEACHERS & PAYROLL ========================= */}
+      {subTab === 'teachers' && (
+        <TeachersPayrollTab
+          data={data}
+          onAddTeacher={onAddTeacher}
+          onUpdateTeacher={onUpdateTeacher}
+          onToggleTeacherActive={onToggleTeacherActive}
+          onDeleteTeacher={onDeleteTeacher}
+          onPaySalary={onPaySalary}
+          onEditSalary={onEditSalary}
+          onVoidSalary={onVoidSalary}
+        />
+      )}
 
-            <div className="lg:col-span-7 bg-white rounded-2xl border border-[#DCE6E1] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#EAF2EE]">
-                <h3 className="text-sm font-bold text-[#11221B]">
-                  খরচের তালিকা ({data.expenses.length})
-                </h3>
-              </div>
-              {data.expenses.length === 0 ? (
-                <p className="p-6 text-center text-sm text-[#687E76]">কোনো খরচ নেই।</p>
-              ) : (
-                <div className="divide-y divide-[#EAF2EE]">
-                  {data.expenses.map((exp) => (
-                    <div
-                      key={exp.id}
-                      className="px-4 py-3 flex items-center justify-between gap-3"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#11221B] truncate">
-                          {exp.title}
-                        </p>
-                        <p className="text-xs text-[#687E76] mt-0.5">
-                          {exp.category} · {getShortMethodBn(exp.method, exp.mobileProvider)} ·{' '}
-                          {exp.dateLabel}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-sm font-bold font-mono tabular-nums text-[#B91C1C]">
-                          {formatCurrency(exp.amount)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteExpenseId(exp.id)}
-                          aria-label="খরচ মুছুন"
-                          className="w-8 h-8 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      {/* ========================= 4C. REFUNDS ========================= */}
+      {subTab === 'refunds' && (
+        <RefundsTab
+          data={data}
+          summary={summary}
+          onAddRefund={onAddRefund}
+          onUpdateRefund={onUpdateRefund}
+          onVoidRefund={onVoidRefund}
+        />
+      )}
+
+      {/* ========================= 4D. AUDIT HISTORY ========================= */}
+      {subTab === 'audit' && (
+        <AuditHistoryTab
+          data={data}
+          onEditPayment={(p) => setEditingPayment(p)}
+          onVoidPayment={(p) => setVoidingPayment(p)}
+          onNotify={onToast}
+        />
       )}
 
       {/* ========================= 5. REPORTS ========================= */}
@@ -1667,11 +1736,47 @@ export function AccountsView({
                     </div>
                     <p className="text-[10px] font-mono text-[#687E76]">
                       বেতন {formatCurrency(pt.tuitionIncome)} · ফি{' '}
-                      {formatCurrency(pt.otherIncome)} ({pt.count}টি)
+                      {formatCurrency(pt.otherIncome)}
+                      {pt.extraIncome > 0 ? ` · অন্যান্য ${formatCurrency(pt.extraIncome)}` : ''}{' '}
+                      ({pt.count}টি)
                     </p>
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Comprehensive Profit / Expense / Refund / Teacher Salary Breakdown */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="bg-white rounded-2xl border border-[#DCE6E1] p-3.5">
+              <p className="text-xs text-[#687E76]">অন্যান্য আয়</p>
+              <p className="text-base font-bold font-mono tabular-nums text-[#0F6B50] mt-1">
+                {formatCurrency(summary.extraIncomeTotal)}
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl border border-[#DCE6E1] p-3.5">
+              <p className="text-xs text-[#687E76]">মোট খরচ (সম্মানীসহ)</p>
+              <p className="text-base font-bold font-mono tabular-nums text-[#B91C1C] mt-1">
+                {formatCurrency(summary.totalExpense)}
+              </p>
+              <p className="text-[10px] text-[#687E76] mt-0.5 font-mono">
+                শিক্ষক সম্মানী: {formatCurrency(summary.totalTeacherSalaryPaid)}
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl border border-[#DCE6E1] p-3.5">
+              <p className="text-xs text-[#687E76]">মোট রিফান্ড</p>
+              <p className="text-base font-bold font-mono tabular-nums text-[#B45309] mt-1">
+                {formatCurrency(summary.totalRefunds)}
+              </p>
+            </div>
+            <div className="bg-[#0F6B50] rounded-2xl p-3.5 text-white">
+              <p className="text-xs text-white/85">বর্তমান নিট ব্যালেন্স</p>
+              <p className="text-base font-bold font-mono tabular-nums mt-1">
+                {formatCurrency(summary.netBalance)}
+              </p>
+              <p className="text-[10px] text-white/80 mt-0.5 font-mono">
+                মাসিক মুনাফা: {formatCurrency(summary.monthlyProfit)}
+              </p>
             </div>
           </div>
 
@@ -1798,7 +1903,7 @@ export function AccountsView({
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-[#687E76]">
-                          {s.className} · {getBatchName(data.batches, s.batchId)}
+                          {s.className} · {getStudentBatchNames(data.batches, s)}
                         </td>
                         <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#B91C1C]">
                           {formatCurrency(ledger.totalTuitionDue)}
@@ -1819,19 +1924,31 @@ export function AccountsView({
         </div>
       )}
 
-      {/* Confirm dialogs */}
-      {confirmReverseId && (
-        <ConfirmDialog
-          title="পেমেন্ট বাতিল করবেন?"
-          description="এই পেমেন্ট বাতিল করলে শিক্ষার্থীর সংশ্লিষ্ট খাতের (বেতন বা অন্যান্য ফি) বকেয়া আগের অবস্থায় ফিরে যাবে।"
-          confirmLabel="হ্যাঁ, বাতিল করুন"
-          onConfirm={() => {
-            onReversePayment(confirmReverseId);
-            setConfirmReverseId(null);
-          }}
-          onCancel={() => setConfirmReverseId(null)}
-        />
-      )}
+      {/* Payment Edit & Void Modals */}
+      <PaymentEditModal
+        open={Boolean(editingPayment)}
+        payment={editingPayment}
+        onClose={() => setEditingPayment(null)}
+        onSave={(paymentId, updates, reason) => {
+          onEditPayment(paymentId, updates, reason);
+          setEditingPayment(null);
+        }}
+      />
+
+      <VoidReasonDialog
+        open={Boolean(voidingPayment)}
+        title="পেমেন্ট বাতিল (Void)"
+        description={
+          voidingPayment
+            ? `${voidingPayment.studentNameSnapshot}-এর রশিদ ${voidingPayment.receiptNo} (${formatCurrency(voidingPayment.amount)}) বাতিল করলে সংশ্লিষ্ট বকেয়া পুনরায় হিসাব হবে এবং রেকর্ডটি অডিট লগে সংরক্ষিত থাকবে।`
+            : ''
+        }
+        onCancel={() => setVoidingPayment(null)}
+        onConfirm={(reason) => {
+          if (voidingPayment) onVoidPayment(voidingPayment.id, reason);
+          setVoidingPayment(null);
+        }}
+      />
 
       {confirmDeleteOtherFee && (
         <ConfirmDialog
@@ -1843,19 +1960,6 @@ export function AccountsView({
             setConfirmDeleteOtherFee(null);
           }}
           onCancel={() => setConfirmDeleteOtherFee(null)}
-        />
-      )}
-
-      {confirmDeleteExpenseId && (
-        <ConfirmDialog
-          title="খরচের এন্ট্রি মুছবেন?"
-          description="এই খরচের হিসাব স্থায়ীভাবে মুছে ফেলা হবে।"
-          confirmLabel="মুছে ফেলুন"
-          onConfirm={() => {
-            onDeleteExpense(confirmDeleteExpenseId);
-            setConfirmDeleteExpenseId(null);
-          }}
-          onCancel={() => setConfirmDeleteExpenseId(null)}
         />
       )}
     </div>

@@ -1,13 +1,15 @@
-import { ChevronDown, Search, UserPlus, X } from 'lucide-react';
-import type { AppData, PaymentStatus } from '../../types';
+import { ChevronDown, Search, Trash2, UserPlus, X } from 'lucide-react';
+import { useState } from 'react';
+import type { AppData, PaymentStatus, Student } from '../../types';
 import {
   filterStudents,
   formatCurrency,
-  getBatchName,
   getStatusLabelBn,
+  getStudentBatchNames,
   getStudentDue,
   getStudentStatus,
 } from '../../utils/coachingLogic';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface StudentsViewProps {
   data: AppData;
@@ -21,6 +23,7 @@ interface StudentsViewProps {
   onActiveFilterChange: (a: 'active' | 'inactive' | 'all') => void;
   onSelectStudent: (studentId: string) => void;
   onOpenAddStudent: () => void;
+  onDeleteStudent: (studentId: string) => void;
 }
 
 const STATUS_TABS: { id: 'all' | PaymentStatus; label: string }[] = [
@@ -42,7 +45,10 @@ export function StudentsView({
   onActiveFilterChange,
   onSelectStudent,
   onOpenAddStudent,
+  onDeleteStudent,
 }: StudentsViewProps) {
+  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+  const activeMonthKey = data.settings.activeMonthKey;
   const filtered = filterStudents(
     data.students,
     data.batches,
@@ -50,7 +56,8 @@ export function StudentsView({
     searchQuery,
     statusFilter,
     batchFilter,
-    activeFilter
+    activeFilter,
+    activeMonthKey
   );
 
   const activeCount = data.students.filter((s) => s.active).length;
@@ -194,8 +201,8 @@ export function StudentsView({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {filtered.map((st) => {
-            const due = getStudentDue(st, data.otherFeeItems);
-            const status = getStudentStatus(st, data.otherFeeItems);
+            const due = getStudentDue(st, data.otherFeeItems, activeMonthKey);
+            const status = getStudentStatus(st, data.otherFeeItems, activeMonthKey);
             const statusClass = !st.active
               ? 'text-[#687E76]'
               : status === 'paid'
@@ -205,47 +212,75 @@ export function StudentsView({
                   : 'text-[#B91C1C]';
 
             return (
-              <button
+              <div
                 key={st.id}
-                type="button"
-                onClick={() => onSelectStudent(st.id)}
-                className={`p-3.5 rounded-2xl bg-white border border-[#DCE6E1] flex items-center justify-between gap-3 text-left hover:border-[#0F6B50]/50 hover:bg-[#FAFDFB] transition-colors cursor-pointer ${
+                className={`p-3.5 rounded-2xl bg-white border border-[#DCE6E1] flex items-center justify-between gap-2.5 hover:border-[#0F6B50]/50 hover:bg-[#FAFDFB] transition-colors ${
                   st.active ? '' : 'opacity-70'
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    className="w-11 h-11 rounded-full flex items-center justify-center text-[13px] font-bold leading-none whitespace-nowrap shrink-0"
-                    style={{
-                      backgroundColor: `${st.avatarTone}1A`,
-                      color: st.avatarTone,
-                    }}
-                  >
-                    {st.initials}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-bold text-[#11221B] truncate">
-                      {st.name}
+                <button
+                  type="button"
+                  onClick={() => onSelectStudent(st.id)}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-[13px] font-bold leading-none whitespace-nowrap shrink-0"
+                      style={{
+                        backgroundColor: `${st.avatarTone}1A`,
+                        color: st.avatarTone,
+                      }}
+                    >
+                      {st.initials}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[15px] font-bold text-[#11221B] truncate">
+                        {st.name}
+                      </p>
+                      <p className="text-xs text-[#687E76] truncate">
+                        {st.className} · {getStudentBatchNames(data.batches, st)}
+                        {!st.active ? ' · নিষ্ক্রিয়' : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <p className={`text-sm font-bold font-mono tabular-nums ${statusClass}`}>
+                      {due > 0 ? formatCurrency(due) : '৳ 0'}
                     </p>
-                    <p className="text-xs text-[#687E76] truncate">
-                      {st.className} · {getBatchName(data.batches, st.batchId)}
-                      {!st.active ? ' · নিষ্ক্রিয়' : ''}
+                    <p className={`text-[11px] font-semibold ${statusClass}`}>
+                      {st.active ? getStatusLabelBn(status) : 'নিষ্ক্রিয়'}
                     </p>
                   </div>
-                </div>
+                </button>
 
-                <div className="text-right shrink-0">
-                  <p className={`text-sm font-bold font-mono tabular-nums ${statusClass}`}>
-                    {due > 0 ? formatCurrency(due) : '৳ 0'}
-                  </p>
-                  <p className={`text-[11px] font-semibold ${statusClass}`}>
-                    {st.active ? getStatusLabelBn(status) : 'নিষ্ক্রিয়'}
-                  </p>
-                </div>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setStudentToDelete(st)}
+                  aria-label={`${st.name}-কে মুছে ফেলুন`}
+                  title="শিক্ষার্থী মুছুন"
+                  className="w-9 h-9 rounded-xl flex items-center justify-center text-[#94A39D] hover:text-[#B91C1C] hover:bg-[#FEECEC] transition-colors shrink-0 cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             );
           })}
         </div>
+      )}
+
+      {studentToDelete && (
+        <ConfirmDialog
+          title={`"${studentToDelete.name}"-কে মুছে ফেলবেন?`}
+          description="এই শিক্ষার্থীর তথ্য তালিকা ও অন্যান্য ফি থেকে মুছে যাবে। তবে পূর্ববর্তী পেমেন্ট রশিদের ইতিহাস সংরক্ষিত থাকবে।"
+          confirmLabel="হ্যাঁ, মুছে ফেলুন"
+          danger={true}
+          onConfirm={() => {
+            onDeleteStudent(studentToDelete.id);
+            setStudentToDelete(null);
+          }}
+          onCancel={() => setStudentToDelete(null)}
+        />
       )}
     </div>
   );

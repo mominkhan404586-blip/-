@@ -2,6 +2,7 @@ import {
   AVATAR_TONES,
   CURRENT_DATA_VERSION,
   DEFAULT_SMS_TEMPLATE,
+  createEmptyAppData,
   formatMonthLabelBn,
   getCurrentMonthKey,
   parseMonthLabelToKey,
@@ -10,12 +11,16 @@ import {
 import type {
   AppData,
   AssignScope,
+  AuditLogEntry,
+  BalanceResetOffsets,
   Batch,
   BatchSummary,
   ClassSummary,
   CoachingClass,
   DashboardSummary,
   ExpenseCategory,
+  IncomeCategory,
+  IncomeRecord,
   MobileProvider,
   MonthlyIncomePoint,
   NotificationItem,
@@ -26,12 +31,22 @@ import type {
   PaymentMethod,
   PaymentRecord,
   PaymentStatus,
+  RecordStatus,
+  RefundReason,
+  RefundRecord,
   Student,
+  StudentBatchEnrollment,
   StudentLedgerSummary,
   StudentMonthEntry,
   StudentMonthlyTracking,
   StudentOtherFeeDue,
+  TeacherSalaryPayment,
+  TeacherStaff,
 } from '../types';
+
+function isActiveRec(record?: { status?: RecordStatus } | null): boolean {
+  return Boolean(record && record.status !== 'voided');
+}
 
 const BN_MONTHS = [
   'জানু',
@@ -99,6 +114,10 @@ export function getShortMethodBn(
   return 'মোবাইল ব্যাংকিং';
 }
 
+export function isBatchActive(batch: Batch): boolean {
+  return batch.active !== false;
+}
+
 export function getBatchName(batches: Batch[], batchId: string): string {
   return batches.find((b) => b.id === batchId)?.name || 'নির্ধারিত নয়';
 }
@@ -107,8 +126,78 @@ export function getClassName(classes: CoachingClass[], classId: string, fallback
   return classes.find((c) => c.id === classId)?.name || fallback;
 }
 
-export function getStudentTuitionDue(student: Student): number {
-  const currentDue = Math.max(0, student.monthlyFee - student.paidThisMonth);
+export function normalizeEnrollments(
+  enrollments: StudentBatchEnrollment[],
+  fallbackJoinedDate?: string
+): StudentBatchEnrollment[] {
+  const seen = new Set<string>();
+  const out: StudentBatchEnrollment[] = [];
+  for (const e of enrollments) {
+    if (!e || !e.batchId || seen.has(e.batchId)) continue;
+    seen.add(e.batchId);
+    out.push({
+      batchId: e.batchId,
+      monthlyFee: Math.max(0, Math.round(Number(e.monthlyFee) || 0)),
+      joinedDate: e.joinedDate || fallbackJoinedDate,
+    });
+  }
+  return out;
+}
+
+export function getStudentEnrollments(student: Student): StudentBatchEnrollment[] {
+  if (Array.isArray(student.batchEnrollments) && student.batchEnrollments.length > 0) {
+    const normalized = normalizeEnrollments(student.batchEnrollments, student.joinedDate);
+    if (normalized.length > 0) return normalized;
+  }
+  return [
+    {
+      batchId: student.batchId,
+      monthlyFee: Math.max(0, Math.round(Number(student.monthlyFee) || 0)),
+      joinedDate: student.joinedDate,
+    },
+  ];
+}
+
+export function isStudentInBatch(student: Student, batchId: string): boolean {
+  return getStudentEnrollments(student).some((e) => e.batchId === batchId);
+}
+
+export function getStudentBatchFee(student: Student, batchId: string): number {
+  const found = getStudentEnrollments(student).find((e) => e.batchId === batchId);
+  return found ? found.monthlyFee : 0;
+}
+
+export function sumEnrollmentFees(enrollments: StudentBatchEnrollment[]): number {
+  return enrollments.reduce((sum, e) => sum + Math.max(0, Math.round(Number(e.monthlyFee) || 0)), 0);
+}
+
+export function getStudentBatchNames(batches: Batch[], student: Student): string {
+  const names = getStudentEnrollments(student)
+    .map((e) => batches.find((b) => b.id === e.batchId)?.name)
+    .filter((n): n is string => Boolean(n));
+  if (names.length === 0) return 'নির্ধারিত নয়';
+  return names.join(', ');
+}
+
+export function getStudentCurrentMonthTuitionDue(
+  student: Student,
+  activeMonthKey?: string
+): number {
+  if (
+    activeMonthKey &&
+    student.tuitionWaivedThroughMonthKey &&
+    student.tuitionWaivedThroughMonthKey >= activeMonthKey
+  ) {
+    return 0;
+  }
+  return Math.max(0, student.monthlyFee - student.paidThisMonth);
+}
+
+export function getStudentTuitionDue(
+  student: Student,
+  activeMonthKey?: string
+): number {
+  const currentDue = getStudentCurrentMonthTuitionDue(student, activeMonthKey);
   return currentDue + Math.max(0, student.previousDue);
 }
 
@@ -144,19 +233,21 @@ export function getStudentOtherFeeDue(
 /** Combined due (tuition due + assigned other fee due) */
 export function getStudentDue(
   student: Student,
-  otherFeeItems: OtherFeeItem[] = []
+  otherFeeItems: OtherFeeItem[] = [],
+  activeMonthKey?: string
 ): number {
   return (
-    getStudentTuitionDue(student) +
+    getStudentTuitionDue(student, activeMonthKey) +
     getStudentOtherFeeDue(student.id, otherFeeItems)
   );
 }
 
 export function getStudentStatus(
   student: Student,
-  otherFeeItems: OtherFeeItem[] = []
+  otherFeeItems: OtherFeeItem[] = [],
+  activeMonthKey?: string
 ): PaymentStatus {
-  const totalDue = getStudentDue(student, otherFeeItems);
+  const totalDue = getStudentDue(student, otherFeeItems, activeMonthKey);
   if (totalDue === 0) return 'paid';
   const otherPaid = getStudentOtherFeeDetails(student.id, otherFeeItems).reduce(
     (s, d) => s + d.paidAmount,
@@ -176,21 +267,32 @@ export function computeStudentLedgerSummary(
   data: AppData,
   student: Student
 ): StudentLedgerSummary {
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
   const previousTuitionDue = Math.max(0, student.previousDue);
   const currentMonthTuitionPaid = Math.max(0, student.paidThisMonth);
-  const currentMonthTuitionDue = Math.max(0, student.monthlyFee - currentMonthTuitionPaid);
+  const currentMonthTuitionDue = getStudentCurrentMonthTuitionDue(student, activeMonthKey);
   const totalTuitionDue = previousTuitionDue + currentMonthTuitionDue;
 
-  const totalTuitionPaid = data.payments
-    .filter((p) => p.studentId === student.id && p.feeType === 'tuition')
+  const activeStudentPayments = data.payments.filter(
+    (p) => p.studentId === student.id && isActiveRec(p)
+  );
+  const totalTuitionPaid = activeStudentPayments
+    .filter((p) => p.feeType === 'tuition')
     .reduce((sum, p) => sum + p.amount, 0);
 
   const otherFeeDetails = getStudentOtherFeeDetails(student.id, data.otherFeeItems);
   const otherFeesAssignedTotal = otherFeeDetails.reduce((s, d) => s + d.totalAmount, 0);
   const otherFeesDue = otherFeeDetails.reduce((s, d) => s + d.dueAmount, 0);
-  const otherFeesPaid = data.payments
-    .filter((p) => p.studentId === student.id && p.feeType === 'other')
+  const otherFeesPaid = activeStudentPayments
+    .filter((p) => p.feeType === 'other')
     .reduce((sum, p) => sum + p.amount, 0);
+
+  const totalRefunded = (data.refunds || [])
+    .filter((r) => r.studentId === student.id && isActiveRec(r))
+    .reduce((sum, r) => sum + r.amount, 0);
 
   const totalPaidAll = totalTuitionPaid + otherFeesPaid;
   const totalDueAll = totalTuitionDue + otherFeesDue;
@@ -205,10 +307,11 @@ export function computeStudentLedgerSummary(
     otherFeesAssignedTotal,
     otherFeesPaid,
     otherFeesDue,
+    totalRefunded,
     totalPaidAll,
     totalDueAll,
     otherFeeDetails,
-    status: getStudentStatus(student, data.otherFeeItems),
+    status: getStudentStatus(student, data.otherFeeItems, activeMonthKey),
   };
 }
 
@@ -241,11 +344,16 @@ export function computeDashboardSummary(
   let partialCount = 0;
   let dueCount = 0;
 
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    referenceDateISO.slice(0, 7);
+
   for (const s of activeStudents) {
     monthlyExpectedTuition += s.monthlyFee;
-    tuitionDueTotal += getStudentTuitionDue(s);
+    tuitionDueTotal += getStudentTuitionDue(s, activeMonthKey);
     otherFeeDueTotal += getStudentOtherFeeDue(s.id, data.otherFeeItems);
-    const status = getStudentStatus(s, data.otherFeeItems);
+    const status = getStudentStatus(s, data.otherFeeItems, activeMonthKey);
     if (status === 'paid') paidCount += 1;
     else if (status === 'partial') partialCount += 1;
     else dueCount += 1;
@@ -253,18 +361,33 @@ export function computeDashboardSummary(
 
   let tuitionCollected = 0;
   let otherFeeCollected = 0;
+  let extraIncomeTotal = 0;
   let dailyIncome = 0;
+  let dailyExtraIncome = 0;
   let monthlyIncome = 0;
   let monthlyTuitionIncome = 0;
   let monthlyOtherIncome = 0;
+  let monthlyExtraIncome = 0;
   let sixMonthIncome = 0;
   let yearlyIncome = 0;
+  let yearlyExtraIncome = 0;
+
+  let totalExpense = 0;
+  let dailyExpense = 0;
+  let monthlyExpense = 0;
+  let yearlyExpense = 0;
+
+  let totalRefunds = 0;
+  let dailyRefund = 0;
+  let monthlyRefund = 0;
+  let yearlyRefund = 0;
 
   const refYear = referenceDateISO.slice(0, 4);
   const refMonth = referenceDateISO.slice(0, 7);
   const sixMonthStartKey = shiftMonthKey(refMonth, -5);
 
   for (const p of data.payments) {
+    if (!isActiveRec(p)) continue;
     if (p.feeType === 'tuition') tuitionCollected += p.amount;
     else otherFeeCollected += p.amount;
 
@@ -281,8 +404,93 @@ export function computeDashboardSummary(
     if (p.dateISO.slice(0, 4) === refYear) yearlyIncome += p.amount;
   }
 
-  const totalCollected = tuitionCollected + otherFeeCollected;
-  const totalExpense = data.expenses.reduce((sum, e) => sum + e.amount, 0);
+  for (const inc of data.incomes || []) {
+    if (!isActiveRec(inc)) continue;
+    extraIncomeTotal += inc.amount;
+    const iMonthKey = inc.dateISO.slice(0, 7);
+    if (inc.dateISO === referenceDateISO) {
+      dailyExtraIncome += inc.amount;
+      dailyIncome += inc.amount;
+    }
+    if (iMonthKey === refMonth) {
+      monthlyExtraIncome += inc.amount;
+      monthlyIncome += inc.amount;
+    }
+    if (iMonthKey >= sixMonthStartKey && iMonthKey <= refMonth) {
+      sixMonthIncome += inc.amount;
+    }
+    if (inc.dateISO.slice(0, 4) === refYear) {
+      yearlyExtraIncome += inc.amount;
+      yearlyIncome += inc.amount;
+    }
+  }
+
+  // Active expenses ONLY (linked teacher salaries are ALREADY included here ONCE)
+  for (const e of data.expenses) {
+    if (!isActiveRec(e)) continue;
+    totalExpense += e.amount;
+    if (e.dateISO === referenceDateISO) dailyExpense += e.amount;
+    if (e.dateISO.slice(0, 7) === refMonth) monthlyExpense += e.amount;
+    if (e.dateISO.slice(0, 4) === refYear) yearlyExpense += e.amount;
+  }
+
+  for (const rf of data.refunds || []) {
+    if (!isActiveRec(rf)) continue;
+    totalRefunds += rf.amount;
+    if (rf.dateISO === referenceDateISO) dailyRefund += rf.amount;
+    if (rf.dateISO.slice(0, 7) === refMonth) monthlyRefund += rf.amount;
+    if (rf.dateISO.slice(0, 4) === refYear) yearlyRefund += rf.amount;
+  }
+
+  // Teacher salary metrics (subset of expenses; NOT added again to totalExpense!)
+  const activeSalaries = (data.teacherSalaries || []).filter(isActiveRec);
+  const totalTeacherSalaryPaid = activeSalaries.reduce((sum, sp) => sum + sp.amount, 0);
+  const totalTeacherSalaryDue = (data.teachers || [])
+    .filter((t) => t.active)
+    .reduce((sum, t) => {
+      const paidThisMonth = activeSalaries
+        .filter((sp) => sp.teacherId === t.id && sp.monthKey === activeMonthKey)
+        .reduce((s, sp) => s + sp.amount, 0);
+      return sum + Math.max(0, t.monthlySalary - paidThisMonth);
+    }, 0);
+
+  const grossIncomeRaw = tuitionCollected + otherFeeCollected + extraIncomeTotal;
+  const rawNetBalance = grossIncomeRaw - totalExpense - totalRefunds;
+
+  const resets = data.settings.balanceResets;
+  const monthlyOffsetActive = resets?.monthlyResetMonthKey === refMonth;
+  const yearlyOffsetActive = resets?.yearlyResetYearKey === refYear;
+
+  const adjTuitionCollected = Math.max(
+    0,
+    tuitionCollected - (resets?.totalTuitionOffset || 0)
+  );
+  const adjOtherCollected = Math.max(
+    0,
+    otherFeeCollected - (resets?.totalOtherOffset || 0)
+  );
+  const adjTotalCollected = Math.max(
+    0,
+    grossIncomeRaw - (resets?.totalIncomeOffset || 0)
+  );
+  const adjMonthlyIncome = Math.max(
+    0,
+    monthlyIncome - (monthlyOffsetActive ? resets?.monthlyIncomeOffset || 0 : 0)
+  );
+  const adjMonthlyTuition = Math.max(
+    0,
+    monthlyTuitionIncome - (monthlyOffsetActive ? resets?.monthlyTuitionOffset || 0 : 0)
+  );
+  const adjMonthlyOther = Math.max(
+    0,
+    monthlyOtherIncome - (monthlyOffsetActive ? resets?.monthlyOtherOffset || 0 : 0)
+  );
+  const adjYearlyIncome = Math.max(
+    0,
+    yearlyIncome - (yearlyOffsetActive ? resets?.yearlyIncomeOffset || 0 : 0)
+  );
+  const adjNetBalance = rawNetBalance - (resets?.netBalanceOffset || 0);
+
   const currentMonthTuitionPaid = activeStudents.reduce(
     (sum, s) => sum + Math.min(s.monthlyFee, s.paidThisMonth),
     0
@@ -294,23 +502,42 @@ export function computeDashboardSummary(
 
   return {
     totalStudents: activeStudents.length,
+    allStudentsCount: data.students.length,
     inactiveStudents,
     totalClasses: data.classes.length,
-    activeBatches: data.batches.length,
+    activeBatches: data.batches.filter(isBatchActive).length,
+    totalBatches: data.batches.length,
     monthlyExpectedTuition,
-    tuitionCollected,
-    otherFeeCollected,
-    totalCollected,
+    tuitionCollected: adjTuitionCollected,
+    otherFeeCollected: adjOtherCollected,
+    extraIncomeTotal,
+    totalCollected: adjTotalCollected,
+    grossIncomeRaw,
     dailyIncome,
-    monthlyIncome,
-    monthlyTuitionIncome,
-    monthlyOtherIncome,
+    dailyExtraIncome,
+    dailyExpense,
+    dailyRefund,
+    dailyProfit: dailyIncome - dailyExpense - dailyRefund,
+    monthlyIncome: adjMonthlyIncome,
+    monthlyTuitionIncome: adjMonthlyTuition,
+    monthlyOtherIncome: adjMonthlyOther,
+    monthlyExtraIncome,
+    monthlyExpense,
+    monthlyRefund,
+    monthlyProfit: monthlyIncome - monthlyExpense - monthlyRefund,
     sixMonthIncome,
     sixMonthPotentialIncome: monthlyExpectedTuition * 6,
-    yearlyIncome,
+    yearlyIncome: adjYearlyIncome,
+    yearlyExtraIncome,
+    yearlyExpense,
+    yearlyRefund,
+    yearlyProfit: yearlyIncome - yearlyExpense - yearlyRefund,
     yearlyPotentialIncome: monthlyExpectedTuition * 12,
     totalExpense,
-    netBalance: totalCollected - totalExpense,
+    totalRefunds,
+    totalTeacherSalaryPaid,
+    totalTeacherSalaryDue,
+    netBalance: adjNetBalance,
     tuitionDueTotal,
     otherFeeDueTotal,
     totalDue: tuitionDueTotal + otherFeeDueTotal,
@@ -322,20 +549,31 @@ export function computeDashboardSummary(
 }
 
 export function computeBatchSummaries(data: AppData): BatchSummary[] {
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
   return data.batches.map((batch) => {
-    const members = data.students.filter((s) => s.active && s.batchId === batch.id);
-    const expected = members.reduce((sum, s) => sum + s.monthlyFee, 0);
-    const collected = members.reduce(
-      (sum, s) => sum + Math.min(s.monthlyFee, s.paidThisMonth),
-      0
-    );
-    const tuitionDue = members.reduce((sum, s) => sum + getStudentTuitionDue(s), 0);
+    const members = data.students.filter((s) => s.active && isStudentInBatch(s, batch.id));
+    const expected = members.reduce((sum, s) => sum + getStudentBatchFee(s, batch.id), 0);
+    const collected = members.reduce((sum, s) => {
+      const batchFee = getStudentBatchFee(s, batch.id);
+      if (s.monthlyFee <= 0 || batchFee <= 0) return sum;
+      const ratio = batchFee / s.monthlyFee;
+      return sum + Math.round(Math.min(s.monthlyFee, s.paidThisMonth) * ratio);
+    }, 0);
+    const tuitionDue = members.reduce((sum, s) => {
+      const fullDue = getStudentTuitionDue(s, activeMonthKey);
+      const batchFee = getStudentBatchFee(s, batch.id);
+      if (s.monthlyFee <= 0 || getStudentEnrollments(s).length === 1) return sum + fullDue;
+      return sum + Math.round(fullDue * (batchFee / s.monthlyFee));
+    }, 0);
     const otherFeeDue = members.reduce(
       (sum, s) => sum + getStudentOtherFeeDue(s.id, data.otherFeeItems),
       0
     );
     const dueStudents = members.filter(
-      (s) => getStudentDue(s, data.otherFeeItems) > 0
+      (s) => getStudentDue(s, data.otherFeeItems, activeMonthKey) > 0
     ).length;
     const collectionRate =
       expected > 0 ? Math.min(100, Math.round((collected / expected) * 100)) : 0;
@@ -355,15 +593,28 @@ export function computeBatchSummaries(data: AppData): BatchSummary[] {
 }
 
 export function computeClassSummaries(data: AppData): ClassSummary[] {
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
   return data.classes.map((cls) => {
     const classBatches = data.batches.filter((b) => b.classId === cls.id);
-    const members = data.students.filter((s) => s.active && s.classId === cls.id);
+    const classBatchIds = new Set(classBatches.map((b) => b.id));
+    const members = data.students.filter(
+      (s) =>
+        s.active &&
+        (s.classId === cls.id ||
+          getStudentEnrollments(s).some((e) => classBatchIds.has(e.batchId)))
+    );
     const expected = members.reduce((sum, s) => sum + s.monthlyFee, 0);
     const collected = members.reduce(
       (sum, s) => sum + Math.min(s.monthlyFee, s.paidThisMonth),
       0
     );
-    const tuitionDue = members.reduce((sum, s) => sum + getStudentTuitionDue(s), 0);
+    const tuitionDue = members.reduce(
+      (sum, s) => sum + getStudentTuitionDue(s, activeMonthKey),
+      0
+    );
     const otherFeeDue = members.reduce(
       (sum, s) => sum + getStudentOtherFeeDue(s.id, data.otherFeeItems),
       0
@@ -392,7 +643,8 @@ export function filterStudents(
   query: string,
   statusFilter: 'all' | PaymentStatus,
   batchFilter: string,
-  activeFilter: 'active' | 'inactive' | 'all' = 'active'
+  activeFilter: 'active' | 'inactive' | 'all' = 'active',
+  activeMonthKey?: string
 ): Student[] {
   const q = query.trim().toLowerCase();
   return students.filter((s) => {
@@ -400,18 +652,19 @@ export function filterStudents(
     if (activeFilter === 'inactive' && s.active) return false;
     if (
       statusFilter !== 'all' &&
-      getStudentStatus(s, otherFeeItems) !== statusFilter
+      getStudentStatus(s, otherFeeItems, activeMonthKey) !== statusFilter
     ) {
       return false;
     }
-    if (batchFilter !== 'all' && s.batchId !== batchFilter) return false;
+    if (batchFilter !== 'all' && !isStudentInBatch(s, batchFilter)) return false;
     if (!q) return true;
-    const batchName = getBatchName(batches, s.batchId).toLowerCase();
+    const batchName = getStudentBatchNames(batches, s).toLowerCase();
     return (
       s.name.toLowerCase().includes(q) ||
       s.className.toLowerCase().includes(q) ||
       s.phone.toLowerCase().includes(q) ||
       (s.studentPhone || '').toLowerCase().includes(q) ||
+      (s.fatherName || '').toLowerCase().includes(q) ||
       s.guardianName.toLowerCase().includes(q) ||
       batchName.includes(q)
     );
@@ -546,6 +799,7 @@ export function recordPayment(
     id: `pay-${Date.now()}-${seq}`,
     studentId: student.id,
     studentNameSnapshot: student.name,
+    batchNameSnapshot: getStudentBatchNames(data.batches, student),
     amount,
     dateISO: input.dateISO,
     dateLabel: formatDateBn(input.dateISO),
@@ -622,31 +876,54 @@ export function addStudent(
     classId: string;
     className: string;
     batchId: string;
+    batchEnrollments?: StudentBatchEnrollment[];
     monthlyFee: number;
     previousDue: number;
+    paymentDueDay?: number;
+    fatherName?: string;
     studentPhone?: string;
-    guardianName: string;
-    guardianRelation: string;
+    guardianName?: string;
+    guardianRelation?: string;
     phone: string;
     address?: string;
     joinedDate?: string;
   }
 ): AppData {
   const joined = payload.joinedDate?.trim() || getTodayISO();
-  const fee = Math.max(0, Math.round(payload.monthlyFee));
+  const rawEnrollments =
+    payload.batchEnrollments && payload.batchEnrollments.length > 0
+      ? payload.batchEnrollments
+      : [{ batchId: payload.batchId, monthlyFee: payload.monthlyFee, joinedDate: joined }];
+  const enrollments = normalizeEnrollments(rawEnrollments, joined);
+  const primaryBatchId = enrollments[0]?.batchId || payload.batchId;
+  const primaryBatch = data.batches.find((b) => b.id === primaryBatchId);
+  const fee =
+    enrollments.length > 0
+      ? sumEnrollmentFees(enrollments)
+      : Math.max(0, Math.round(payload.monthlyFee));
+  const resolvedFatherName = payload.fatherName?.trim() || undefined;
+  const resolvedGuardianName = (payload.guardianName?.trim() || resolvedFatherName || '').trim();
+  const clampedDueDay =
+    payload.paymentDueDay !== undefined && Number.isFinite(payload.paymentDueDay)
+      ? Math.min(31, Math.max(1, Math.round(payload.paymentDueDay)))
+      : undefined;
+
   const newStudent: Student = {
     id: `st-${Date.now()}`,
     name: payload.name.trim(),
     initials: getInitials(payload.name),
-    classId: payload.classId,
-    className: payload.className.trim(),
-    batchId: payload.batchId,
+    classId: payload.classId || primaryBatch?.classId || '',
+    className: (payload.className || primaryBatch?.className || 'সাধারণ শ্রেণি').trim(),
+    batchId: primaryBatchId,
+    batchEnrollments: enrollments,
     monthlyFee: fee,
     paidThisMonth: 0,
     previousDue: Math.max(0, Math.round(payload.previousDue)),
+    paymentDueDay: clampedDueDay,
+    fatherName: resolvedFatherName,
     studentPhone: payload.studentPhone?.trim() || undefined,
-    guardianName: payload.guardianName.trim(),
-    guardianRelation: payload.guardianRelation.trim() || 'বাবা',
+    guardianName: resolvedGuardianName,
+    guardianRelation: payload.guardianRelation?.trim() || 'বাবা',
     phone: payload.phone.trim(),
     address: payload.address?.trim() || undefined,
     joinedDate: joined,
@@ -658,7 +935,10 @@ export function addStudent(
         dateISO: joined,
         oldFee: 0,
         newFee: fee,
-        reason: 'ভর্তির সময় নির্ধারিত',
+        reason:
+          enrollments.length > 1
+            ? `ভর্তির সময় নির্ধারিত (${enrollments.length}টি ব্যাচ)`
+            : 'ভর্তির সময় নির্ধারিত',
       },
     ],
   };
@@ -678,8 +958,11 @@ export function updateStudent(
       | 'classId'
       | 'className'
       | 'batchId'
+      | 'batchEnrollments'
       | 'monthlyFee'
       | 'previousDue'
+      | 'paymentDueDay'
+      | 'fatherName'
       | 'studentPhone'
       | 'guardianName'
       | 'guardianRelation'
@@ -694,10 +977,43 @@ export function updateStudent(
     ...data,
     students: data.students.map((s) => {
       if (s.id !== studentId) return s;
+
+      const joinedFallback = updates.joinedDate || s.joinedDate;
+      let nextEnrollments: StudentBatchEnrollment[];
+      if (updates.batchEnrollments && updates.batchEnrollments.length > 0) {
+        nextEnrollments = normalizeEnrollments(updates.batchEnrollments, joinedFallback);
+      } else if (updates.batchId && updates.batchId !== s.batchId) {
+        const existing = getStudentEnrollments(s);
+        const nextFeeVal =
+          updates.monthlyFee !== undefined
+            ? Math.max(0, Math.round(updates.monthlyFee))
+            : s.monthlyFee;
+        nextEnrollments =
+          existing.length <= 1
+            ? [{ batchId: updates.batchId, monthlyFee: nextFeeVal, joinedDate: joinedFallback }]
+            : existing;
+      } else {
+        const existing = getStudentEnrollments(s);
+        if (existing.length === 1 && updates.monthlyFee !== undefined) {
+          nextEnrollments = [
+            {
+              ...existing[0],
+              monthlyFee: Math.max(0, Math.round(updates.monthlyFee)),
+            },
+          ];
+        } else {
+          nextEnrollments = existing;
+        }
+      }
+
+      const nextBatchId = nextEnrollments[0]?.batchId || updates.batchId || s.batchId;
+      const primaryBatch = data.batches.find((b) => b.id === nextBatchId);
       const nextFee =
-        updates.monthlyFee !== undefined
-          ? Math.max(0, Math.round(updates.monthlyFee))
-          : s.monthlyFee;
+        updates.batchEnrollments && updates.batchEnrollments.length > 0
+          ? sumEnrollmentFees(nextEnrollments)
+          : updates.monthlyFee !== undefined
+            ? Math.max(0, Math.round(updates.monthlyFee))
+            : s.monthlyFee;
       const feeChanged = nextFee !== s.monthlyFee;
       const nextHistory = feeChanged
         ? [
@@ -712,10 +1028,23 @@ export function updateStudent(
           ]
         : s.feeHistory || [];
 
+      const nextFatherName =
+        updates.fatherName !== undefined ? updates.fatherName.trim() || undefined : s.fatherName;
+      const nextGuardianName =
+        updates.guardianName !== undefined
+          ? updates.guardianName.trim() || nextFatherName || ''
+          : s.guardianName;
+
       return {
         ...s,
         ...updates,
+        classId: updates.classId || primaryBatch?.classId || s.classId,
+        className: updates.className || primaryBatch?.className || s.className,
+        batchId: nextBatchId,
+        batchEnrollments: nextEnrollments,
         monthlyFee: nextFee,
+        fatherName: nextFatherName,
+        guardianName: nextGuardianName,
         initials: updates.name ? getInitials(updates.name) : s.initials,
         feeHistory: nextHistory,
       };
@@ -732,11 +1061,21 @@ export function toggleStudentActive(data: AppData, studentId: string): AppData {
   };
 }
 
+export function toggleBatchActive(data: AppData, batchId: string): AppData {
+  return {
+    ...data,
+    batches: data.batches.map((b) =>
+      b.id === batchId ? { ...b, active: !isBatchActive(b) } : b
+    ),
+  };
+}
+
 export function transferStudentBatch(
   data: AppData,
   studentId: string,
   targetBatchId: string,
-  updateFeeToBatchDefault: boolean
+  updateFeeToBatchDefault: boolean,
+  sourceBatchId?: string
 ): AppData {
   const targetBatch = data.batches.find((b) => b.id === targetBatchId);
   if (!targetBatch) return data;
@@ -745,7 +1084,41 @@ export function transferStudentBatch(
     ...data,
     students: data.students.map((s) => {
       if (s.id !== studentId) return s;
-      const nextFee = updateFeeToBatchDefault ? targetBatch.monthlyFee : s.monthlyFee;
+      const existing = getStudentEnrollments(s);
+      const fromId = sourceBatchId || existing[0]?.batchId || s.batchId;
+      if (fromId === targetBatch.id) return s;
+
+      const sourceEntry = existing.find((e) => e.batchId === fromId) || existing[0];
+      const alreadyInTarget = existing.some((e) => e.batchId === targetBatch.id);
+
+      let nextEnrollments: StudentBatchEnrollment[];
+      if (alreadyInTarget) {
+        // Remove the source enrollment to prevent duplicates; optionally update target fee
+        nextEnrollments = existing
+          .filter((e) => e.batchId !== fromId)
+          .map((e) =>
+            e.batchId === targetBatch.id && updateFeeToBatchDefault
+              ? { ...e, monthlyFee: targetBatch.monthlyFee }
+              : e
+          );
+      } else {
+        nextEnrollments = existing.map((e) =>
+          e.batchId === fromId
+            ? {
+                batchId: targetBatch.id,
+                monthlyFee: updateFeeToBatchDefault
+                  ? targetBatch.monthlyFee
+                  : sourceEntry?.monthlyFee ?? targetBatch.monthlyFee,
+                joinedDate: e.joinedDate,
+              }
+            : e
+        );
+      }
+
+      const normalized = normalizeEnrollments(nextEnrollments, s.joinedDate);
+      const primaryId = normalized[0]?.batchId || targetBatch.id;
+      const primaryBatch = data.batches.find((b) => b.id === primaryId) || targetBatch;
+      const nextFee = sumEnrollmentFees(normalized);
       const feeChanged = nextFee !== s.monthlyFee;
       const nextHistory = feeChanged
         ? [
@@ -762,9 +1135,10 @@ export function transferStudentBatch(
 
       return {
         ...s,
-        batchId: targetBatch.id,
-        classId: targetBatch.classId,
-        className: targetBatch.className,
+        batchId: primaryId,
+        batchEnrollments: normalized,
+        classId: primaryBatch.classId,
+        className: primaryBatch.className,
         monthlyFee: nextFee,
         feeHistory: nextHistory,
       };
@@ -776,6 +1150,14 @@ export function deleteStudent(data: AppData, studentId: string): AppData {
   return {
     ...data,
     students: data.students.filter((s) => s.id !== studentId),
+    otherFeeItems: data.otherFeeItems.map((item) =>
+      item.studentIds.includes(studentId)
+        ? {
+            ...item,
+            studentIds: item.studentIds.filter((id) => id !== studentId),
+          }
+        : item
+    ),
   };
 }
 
@@ -797,7 +1179,7 @@ export function createOtherFeeItem(
     studentIds = [payload.targetId];
   } else if (payload.assignedScope === 'batch') {
     studentIds = activeStudents
-      .filter((s) => s.batchId === payload.targetId)
+      .filter((s) => isStudentInBatch(s, payload.targetId))
       .map((s) => s.id);
   } else {
     studentIds = activeStudents
@@ -904,11 +1286,12 @@ export function buildGuardianReminderMessage(
   student: Student
 ): string {
   const ledger = computeStudentLedgerSummary(data, student);
-  const batchName = getBatchName(data.batches, student.batchId);
+  const batchName = getStudentBatchNames(data.batches, student);
   const template = data.settings.smsTemplate?.trim() || DEFAULT_SMS_TEMPLATE;
+  const guardianLabel = student.guardianName || student.fatherName || 'অভিভাবক';
 
   return template
-    .replaceAll('{guardianName}', student.guardianName)
+    .replaceAll('{guardianName}', guardianLabel)
     .replaceAll('{studentName}', student.name)
     .replaceAll('{className}', student.className)
     .replaceAll('{batchName}', batchName)
@@ -921,13 +1304,36 @@ export function buildGuardianReminderMessage(
     .replaceAll('{phone}', data.settings.phone);
 }
 
-export function buildNotifications(data: AppData): NotificationItem[] {
+export function buildNotifications(
+  data: AppData,
+  referenceDateISO = getTodayISO()
+): NotificationItem[] {
   const items: NotificationItem[] = [];
   const activeStudents = data.students.filter((s) => s.active);
 
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
+
+  const defaultDueDay = Math.min(
+    31,
+    Math.max(1, Math.round(data.settings.defaultPaymentDueDay || 10))
+  );
+  const todayDay = Number(referenceDateISO.slice(8, 10)) || new Date().getDate();
+  const refMonth = referenceDateISO.slice(0, 7);
+
   for (const s of activeStudents) {
-    const batchName = getBatchName(data.batches, s.batchId);
-    const currentDue = Math.max(0, s.monthlyFee - s.paidThisMonth);
+    const batchName = getStudentBatchNames(data.batches, s);
+    const currentDue = getStudentCurrentMonthTuitionDue(s, activeMonthKey);
+    const dueDay = Math.min(31, Math.max(1, Math.round(s.paymentDueDay || defaultDueDay)));
+    const tracking = computeStudentMonthlyTracking(data, s, activeMonthKey);
+    const dueMonthEntries = tracking.months.filter((m) => !m.isAdvance && m.due > 0);
+    const dueMonthLabels = dueMonthEntries.map((m) => m.label);
+    const dueMonthsCount = dueMonthLabels.length;
+    const isDueDateReached =
+      activeMonthKey < refMonth || (activeMonthKey === refMonth && todayDay >= dueDay);
+    const dueDateISO = `${activeMonthKey}-${String(dueDay).padStart(2, '0')}`;
 
     if (s.previousDue > 0) {
       items.push({
@@ -942,6 +1348,11 @@ export function buildNotifications(data: AppData): NotificationItem[] {
         title: 'মেয়াদোত্তীর্ণ পূর্বের বকেয়া বেতন',
         subtitle: `${s.className} · ${batchName}`,
         amount: s.previousDue,
+        dueDay,
+        dueDateISO,
+        isDueDateReached: true,
+        dueMonthsCount: Math.max(1, dueMonthsCount),
+        dueMonthLabels,
       });
     }
 
@@ -955,9 +1366,16 @@ export function buildNotifications(data: AppData): NotificationItem[] {
         batchName,
         guardianName: s.guardianName,
         phone: s.phone,
-        title: `${data.settings.activeMonthLabel} মাসের বেতন বাকি`,
+        title: isDueDateReached
+          ? `${data.settings.activeMonthLabel} মাসের বেতন পরিশোধের সময় হয়েছে`
+          : `${data.settings.activeMonthLabel} মাসের বেতন বাকি`,
         subtitle: `${s.className} · ${batchName}`,
         amount: currentDue,
+        dueDay,
+        dueDateISO,
+        isDueDateReached,
+        dueMonthsCount: Math.max(1, dueMonthsCount),
+        dueMonthLabels: dueMonthLabels.length > 0 ? dueMonthLabels : [data.settings.activeMonthLabel],
       });
     }
 
@@ -992,12 +1410,19 @@ export function buildNotifications(data: AppData): NotificationItem[] {
         subtitle: `${fee.category} · ${batchName}`,
         amount: due,
         dueDateISO: fee.dueDateISO,
+        isDueDateReached: fee.dueDateISO ? fee.dueDateISO <= referenceDateISO : false,
         otherFeeId: fee.id,
       });
     }
   }
 
-  return items;
+  // Sort: due-date reached & overdue items first, then higher amounts
+  return items.sort((a, b) => {
+    const aUrgent = a.kind === 'overdue' || a.isDueDateReached ? 1 : 0;
+    const bUrgent = b.kind === 'overdue' || b.isDueDateReached ? 1 : 0;
+    if (aUrgent !== bUrgent) return bUrgent - aUrgent;
+    return b.amount - a.amount;
+  });
 }
 
 function escapeCSVCell(v: string | number): string {
@@ -1024,10 +1449,12 @@ export function exportStudentsCSV(data: AppData): string {
     return [
       s.name,
       s.className,
-      getBatchName(data.batches, s.batchId),
+      getStudentBatchNames(data.batches, s),
       s.joinedDate,
       s.studentPhone || '',
-      `${s.guardianName} (${s.guardianRelation})`,
+      s.guardianName || s.fatherName
+        ? `${s.guardianName || s.fatherName} (${s.guardianRelation})`
+        : '',
       s.phone,
       s.active ? 'সক্রিয়' : 'নিষ্ক্রিয়',
       s.monthlyFee,
@@ -1124,6 +1551,11 @@ export function parseAndValidateBackup(raw: string): {
       address: String(rawSettings.address || ''),
       activeMonthKey: derivedMonthKey,
       activeMonthLabel: rawActiveLabel,
+      defaultPaymentDueDay:
+        typeof rawSettings.defaultPaymentDueDay === 'number' &&
+        Number.isFinite(rawSettings.defaultPaymentDueDay)
+          ? Math.min(31, Math.max(1, Math.round(rawSettings.defaultPaymentDueDay)))
+          : 10,
       lastAutoRolloverAt:
         typeof rawSettings.lastAutoRolloverAt === 'string'
           ? rawSettings.lastAutoRolloverAt
@@ -1137,6 +1569,10 @@ export function parseAndValidateBackup(raw: string): {
         typeof rawSettings.logoDataUrl === 'string' ? rawSettings.logoDataUrl : undefined,
       lastBackupAt:
         typeof rawSettings.lastBackupAt === 'string' ? rawSettings.lastBackupAt : undefined,
+      balanceResets:
+        rawSettings.balanceResets && typeof rawSettings.balanceResets === 'object'
+          ? (rawSettings.balanceResets as BalanceResetOffsets)
+          : undefined,
     };
 
     // Derive Classes if upgrading from v1
@@ -1172,6 +1608,7 @@ export function parseAndValidateBackup(raw: string): {
         time: String(b.time || ''),
         room: String(b.room || ''),
         monthlyFee: Number(b.monthlyFee) || 0,
+        active: typeof b.active === 'boolean' ? b.active : true,
       };
     });
 
@@ -1188,27 +1625,56 @@ export function parseAndValidateBackup(raw: string): {
 
     const students: Student[] = (parsed.students as Array<Record<string, unknown>>).map(
       (s) => {
+        const joinedDate = String(s.joinedDate || getTodayISO());
         const bId = String(s.batchId || batches[0]?.id || '');
-        const cls = findBatchClass(bId, String(s.className || ''));
+        const rawEnrollments = Array.isArray(s.batchEnrollments)
+          ? normalizeEnrollments(s.batchEnrollments as StudentBatchEnrollment[], joinedDate)
+          : [];
+        const enrollments =
+          rawEnrollments.length > 0
+            ? rawEnrollments
+            : [
+                {
+                  batchId: bId,
+                  monthlyFee: Number(s.monthlyFee) || 0,
+                  joinedDate,
+                },
+              ];
+        const primaryBatchId = enrollments[0]?.batchId || bId;
+        const cls = findBatchClass(primaryBatchId, String(s.className || ''));
+        const fatherName = typeof s.fatherName === 'string' && s.fatherName.trim() ? s.fatherName.trim() : undefined;
+        const monthlyFee =
+          rawEnrollments.length > 0 ? sumEnrollmentFees(enrollments) : Number(s.monthlyFee) || 0;
         return {
           id: String(s.id),
           name: String(s.name || ''),
           initials: String(s.initials || getInitials(String(s.name || ''))),
           classId: typeof s.classId === 'string' ? s.classId : cls.classId,
           className: String(s.className || cls.className),
-          batchId: bId,
-          monthlyFee: Number(s.monthlyFee) || 0,
+          batchId: primaryBatchId,
+          batchEnrollments: enrollments,
+          monthlyFee,
           paidThisMonth: Number(s.paidThisMonth) || 0,
           previousDue: Number(s.previousDue) || 0,
+          paymentDueDay:
+            typeof s.paymentDueDay === 'number' && Number.isFinite(s.paymentDueDay)
+              ? Math.min(31, Math.max(1, Math.round(s.paymentDueDay)))
+              : undefined,
+          fatherName,
           studentPhone: typeof s.studentPhone === 'string' ? s.studentPhone : undefined,
-          guardianName: String(s.guardianName || ''),
+          guardianName: String(s.guardianName || fatherName || ''),
           guardianRelation: String(s.guardianRelation || 'বাবা'),
           phone: String(s.phone || ''),
           address: typeof s.address === 'string' ? s.address : undefined,
-          joinedDate: String(s.joinedDate || getTodayISO()),
+          joinedDate,
           avatarTone: String(s.avatarTone || AVATAR_TONES[0]),
           active: typeof s.active === 'boolean' ? s.active : true,
           feeHistory: Array.isArray(s.feeHistory) ? s.feeHistory : [],
+          tuitionWaivedThroughMonthKey:
+            typeof s.tuitionWaivedThroughMonthKey === 'string' &&
+            /^\d{4}-\d{2}$/.test(s.tuitionWaivedThroughMonthKey)
+              ? s.tuitionWaivedThroughMonthKey
+              : undefined,
         };
       }
     );
@@ -1240,6 +1706,8 @@ export function parseAndValidateBackup(raw: string): {
           id: String(p.id),
           studentId: String(p.studentId || ''),
           studentNameSnapshot: String(p.studentNameSnapshot || ''),
+          batchNameSnapshot:
+            typeof p.batchNameSnapshot === 'string' ? p.batchNameSnapshot : undefined,
           amount: Number(p.amount) || 0,
           dateISO: String(p.dateISO || getTodayISO()),
           dateLabel: String(p.dateLabel || formatDateBn(String(p.dateISO || getTodayISO()))),
@@ -1260,6 +1728,10 @@ export function parseAndValidateBackup(raw: string): {
           note: typeof p.note === 'string' ? p.note : undefined,
           appliedToPreviousDue: Number(p.appliedToPreviousDue) || 0,
           appliedToCurrentMonth: Number(p.appliedToCurrentMonth) || 0,
+          status: p.status === 'voided' ? 'voided' : 'active',
+          voidReason: typeof p.voidReason === 'string' ? p.voidReason : undefined,
+          voidedAtISO: typeof p.voidedAtISO === 'string' ? p.voidedAtISO : undefined,
+          updatedAtISO: typeof p.updatedAtISO === 'string' ? p.updatedAtISO : undefined,
         };
       }
     );
@@ -1278,8 +1750,110 @@ export function parseAndValidateBackup(raw: string): {
         method: mm.method,
         mobileProvider: mm.mobileProvider,
         note: typeof e.note === 'string' ? e.note : undefined,
+        teacherSalaryPaymentId:
+          typeof e.teacherSalaryPaymentId === 'string'
+            ? e.teacherSalaryPaymentId
+            : undefined,
+        status: e.status === 'voided' ? 'voided' : 'active',
+        voidReason: typeof e.voidReason === 'string' ? e.voidReason : undefined,
+        voidedAtISO: typeof e.voidedAtISO === 'string' ? e.voidedAtISO : undefined,
+        updatedAtISO: typeof e.updatedAtISO === 'string' ? e.updatedAtISO : undefined,
       };
     });
+
+    const incomes: IncomeRecord[] = Array.isArray(parsed.incomes)
+      ? (parsed.incomes as Array<Record<string, unknown>>).map((inc) => {
+          const mm = migrateMethod(inc.method, inc.mobileProvider);
+          return {
+            id: String(inc.id),
+            title: String(inc.title || ''),
+            category: String(inc.category || 'অন্যান্য আয়') as IncomeCategory,
+            amount: Number(inc.amount) || 0,
+            dateISO: String(inc.dateISO || getTodayISO()),
+            dateLabel: String(inc.dateLabel || formatDateBn(String(inc.dateISO || getTodayISO()))),
+            method: mm.method,
+            mobileProvider: mm.mobileProvider,
+            note: typeof inc.note === 'string' ? inc.note : undefined,
+            status: inc.status === 'voided' ? 'voided' : 'active',
+            voidReason: typeof inc.voidReason === 'string' ? inc.voidReason : undefined,
+            voidedAtISO: typeof inc.voidedAtISO === 'string' ? inc.voidedAtISO : undefined,
+            updatedAtISO: typeof inc.updatedAtISO === 'string' ? inc.updatedAtISO : undefined,
+          };
+        })
+      : [];
+
+    const teachers: TeacherStaff[] = Array.isArray(parsed.teachers)
+      ? (parsed.teachers as Array<Record<string, unknown>>).map((t) => ({
+          id: String(t.id),
+          name: String(t.name || ''),
+          phone: String(t.phone || ''),
+          subject: typeof t.subject === 'string' ? t.subject : undefined,
+          address: typeof t.address === 'string' ? t.address : undefined,
+          joinedDate: String(t.joinedDate || getTodayISO()),
+          monthlySalary: Math.max(0, Number(t.monthlySalary) || 0),
+          active: typeof t.active === 'boolean' ? t.active : true,
+          note: typeof t.note === 'string' ? t.note : undefined,
+        }))
+      : [];
+
+    const teacherSalaries: TeacherSalaryPayment[] = Array.isArray(parsed.teacherSalaries)
+      ? (parsed.teacherSalaries as Array<Record<string, unknown>>).map((sp) => {
+          const mm = migrateMethod(sp.method, sp.mobileProvider);
+          const dateISO = String(sp.dateISO || getTodayISO());
+          const monthKey =
+            typeof sp.monthKey === 'string' && /^\d{4}-\d{2}$/.test(sp.monthKey)
+              ? sp.monthKey
+              : dateISO.slice(0, 7);
+          return {
+            id: String(sp.id),
+            teacherId: String(sp.teacherId || ''),
+            teacherNameSnapshot: String(sp.teacherNameSnapshot || ''),
+            monthKey,
+            monthLabel: String(sp.monthLabel || formatMonthLabelBn(monthKey)),
+            amount: Number(sp.amount) || 0,
+            dateISO,
+            dateLabel: String(sp.dateLabel || formatDateBn(dateISO)),
+            method: mm.method,
+            mobileProvider: mm.mobileProvider,
+            note: typeof sp.note === 'string' ? sp.note : undefined,
+            expenseId: typeof sp.expenseId === 'string' ? sp.expenseId : undefined,
+            status: sp.status === 'voided' ? 'voided' : 'active',
+            voidReason: typeof sp.voidReason === 'string' ? sp.voidReason : undefined,
+            voidedAtISO: typeof sp.voidedAtISO === 'string' ? sp.voidedAtISO : undefined,
+            updatedAtISO: typeof sp.updatedAtISO === 'string' ? sp.updatedAtISO : undefined,
+          };
+        })
+      : [];
+
+    const refunds: RefundRecord[] = Array.isArray(parsed.refunds)
+      ? (parsed.refunds as Array<Record<string, unknown>>).map((rf) => {
+          const mm = migrateMethod(rf.method, rf.mobileProvider);
+          const dateISO = String(rf.dateISO || getTodayISO());
+          return {
+            id: String(rf.id),
+            studentId: String(rf.studentId || ''),
+            studentNameSnapshot: String(rf.studentNameSnapshot || ''),
+            amount: Number(rf.amount) || 0,
+            dateISO,
+            dateLabel: String(rf.dateLabel || formatDateBn(dateISO)),
+            reason: String(rf.reason || 'অন্যান্য') as RefundReason,
+            feeType: rf.feeType === 'tuition' || rf.feeType === 'other' ? rf.feeType : undefined,
+            relatedPaymentId:
+              typeof rf.relatedPaymentId === 'string' ? rf.relatedPaymentId : undefined,
+            method: mm.method,
+            mobileProvider: mm.mobileProvider,
+            note: typeof rf.note === 'string' ? rf.note : undefined,
+            status: rf.status === 'voided' ? 'voided' : 'active',
+            voidReason: typeof rf.voidReason === 'string' ? rf.voidReason : undefined,
+            voidedAtISO: typeof rf.voidedAtISO === 'string' ? rf.voidedAtISO : undefined,
+            updatedAtISO: typeof rf.updatedAtISO === 'string' ? rf.updatedAtISO : undefined,
+          };
+        })
+      : [];
+
+    const auditLogs: AuditLogEntry[] = Array.isArray(parsed.auditLogs)
+      ? (parsed.auditLogs as AuditLogEntry[])
+      : [];
 
     const otherFeeItems: OtherFeeItem[] = Array.isArray(parsed.otherFeeItems)
       ? (parsed.otherFeeItems as OtherFeeItem[])
@@ -1295,7 +1869,12 @@ export function parseAndValidateBackup(raw: string): {
         students,
         otherFeeItems,
         payments,
+        incomes,
         expenses,
+        teachers,
+        teacherSalaries,
+        refunds,
+        auditLogs,
         attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
       },
     };
@@ -1312,12 +1891,13 @@ export function resetMonthlyBillingCycle(
   const resolvedKey =
     nextMonthKey || parseMonthLabelToKey(nextMonthLabel) || getCurrentMonthKey();
 
+  const prevMonthKey = shiftMonthKey(resolvedKey, -1);
   const nextStudents = data.students.map((s) => {
     if (!s.active) return s;
-    const unpaidCurrent = Math.max(0, s.monthlyFee - s.paidThisMonth);
+    const unpaidCurrent = getStudentCurrentMonthTuitionDue(s, prevMonthKey);
     const advanceForNext = data.payments
       .filter((p) => {
-        if (p.studentId !== s.id || p.feeType !== 'tuition') return false;
+        if (!isActiveRec(p) || p.studentId !== s.id || p.feeType !== 'tuition') return false;
         const pKey = p.forMonthKey || parseMonthLabelToKey(p.monthLabel);
         return pKey === resolvedKey;
       })
@@ -1353,6 +1933,7 @@ function getLocalDateTimeString(now = new Date()): string {
 export interface AutoRolloverResult {
   data: AppData;
   rolledOver: boolean;
+  yearRolledOver: boolean;
   monthsAdvanced: number;
   fromMonthLabel?: string;
   toMonthLabel?: string;
@@ -1360,7 +1941,8 @@ export interface AutoRolloverResult {
 
 /**
  * Automatically rolls over monthly tuition counters when the device's local
- * calendar month advances past settings.activeMonthKey.
+ * calendar month advances past settings.activeMonthKey, and automatically clears
+ * expired monthly / yearly manual reset offsets on new month / new year boundaries.
  * Past payment records are NEVER deleted, so 6-month and yearly reports remain complete.
  */
 export function applyAutoMonthlyRolloverIfNeeded(
@@ -1368,6 +1950,7 @@ export function applyAutoMonthlyRolloverIfNeeded(
   now = new Date()
 ): AutoRolloverResult {
   const currentMonthKey = getCurrentMonthKey(now);
+  const currentYear = currentMonthKey.slice(0, 4);
   const storedMonthKey =
     data.settings.activeMonthKey && /^\d{4}-\d{2}$/.test(data.settings.activeMonthKey)
       ? data.settings.activeMonthKey
@@ -1385,17 +1968,20 @@ export function applyAutoMonthlyRolloverIfNeeded(
           },
         },
         rolledOver: false,
+        yearRolledOver: false,
         monthsAdvanced: 0,
       };
     }
-    return { data, rolledOver: false, monthsAdvanced: 0 };
+    return { data, rolledOver: false, yearRolledOver: false, monthsAdvanced: 0 };
   }
 
   // If device clock moved backward relative to storedMonthKey, never wipe data
   if (storedMonthKey > currentMonthKey) {
-    return { data, rolledOver: false, monthsAdvanced: 0 };
+    return { data, rolledOver: false, yearRolledOver: false, monthsAdvanced: 0 };
   }
 
+  const storedYear = storedMonthKey.slice(0, 4);
+  const yearRolledOver = currentYear > storedYear;
   const fromMonthLabel = data.settings.activeMonthLabel || formatMonthLabelBn(storedMonthKey);
   let cursor = storedMonthKey;
   let working = data;
@@ -1409,6 +1995,24 @@ export function applyAutoMonthlyRolloverIfNeeded(
     monthsAdvanced += 1;
   }
 
+  // Expire monthly (and yearly if new calendar year) manual reset offsets automatically
+  const prevResets = working.settings.balanceResets;
+  const nextResets: BalanceResetOffsets | undefined = prevResets
+    ? {
+        ...prevResets,
+        monthlyIncomeOffset: undefined,
+        monthlyTuitionOffset: undefined,
+        monthlyOtherOffset: undefined,
+        monthlyResetMonthKey: undefined,
+        ...(yearRolledOver
+          ? {
+              yearlyIncomeOffset: undefined,
+              yearlyResetYearKey: undefined,
+            }
+          : {}),
+      }
+    : undefined;
+
   // Ensure settings reflect exact device local month key
   const finalData: AppData = {
     ...working,
@@ -1417,12 +2021,14 @@ export function applyAutoMonthlyRolloverIfNeeded(
       activeMonthKey: currentMonthKey,
       activeMonthLabel: formatMonthLabelBn(currentMonthKey),
       lastAutoRolloverAt: getLocalDateTimeString(now),
+      balanceResets: nextResets,
     },
   };
 
   return {
     data: finalData,
     rolledOver: true,
+    yearRolledOver,
     monthsAdvanced,
     fromMonthLabel,
     toMonthLabel: finalData.settings.activeMonthLabel,
@@ -1449,9 +2055,11 @@ function shiftLocalISODate(dateISO: string, deltaDays: number): string {
 export function getPaymentsByPeriod(
   payments: PaymentRecord[],
   period: CollectionPeriod,
-  referenceDateISO = getTodayISO()
+  referenceDateISO = getTodayISO(),
+  includeVoided = false
 ): PaymentRecord[] {
-  const sorted = [...payments].sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+  const base = includeVoided ? payments : payments.filter(isActiveRec);
+  const sorted = [...base].sort((a, b) => b.dateISO.localeCompare(a.dateISO));
   if (period === 'all') return sorted;
   if (period === 'today') {
     return sorted.filter((p) => p.dateISO === referenceDateISO);
@@ -1512,7 +2120,8 @@ export function summarizePayments(payments: PaymentRecord[]): PaymentSummaryStat
 export function computeMonthlyIncomeBreakdown(
   payments: PaymentRecord[],
   monthsCount = 6,
-  referenceDateISO = getTodayISO()
+  referenceDateISO = getTodayISO(),
+  incomes: IncomeRecord[] = []
 ): MonthlyIncomePoint[] {
   const refMonth = referenceDateISO.slice(0, 7);
   const points: MonthlyIncomePoint[] = [];
@@ -1521,19 +2130,26 @@ export function computeMonthlyIncomeBreakdown(
     const monthKey = shiftMonthKey(refMonth, offset);
     let tuitionIncome = 0;
     let otherIncome = 0;
+    let extraIncome = 0;
     let count = 0;
     for (const p of payments) {
-      if (p.dateISO.slice(0, 7) !== monthKey) continue;
+      if (!isActiveRec(p) || p.dateISO.slice(0, 7) !== monthKey) continue;
       count += 1;
       if (p.feeType === 'tuition') tuitionIncome += p.amount;
       else otherIncome += p.amount;
+    }
+    for (const inc of incomes) {
+      if (!isActiveRec(inc) || inc.dateISO.slice(0, 7) !== monthKey) continue;
+      count += 1;
+      extraIncome += inc.amount;
     }
     points.push({
       monthKey,
       label: formatMonthLabelBn(monthKey),
       tuitionIncome,
       otherIncome,
-      totalIncome: tuitionIncome + otherIncome,
+      extraIncome,
+      totalIncome: tuitionIncome + otherIncome + extraIncome,
       count,
     });
   }
@@ -1572,7 +2188,9 @@ export function computeStudentMonthlyTracking(
       ? student.joinedDate.slice(0, 7)
       : currentMonthKey;
 
-  const studentPayments = data.payments.filter((p) => p.studentId === student.id);
+  const studentPayments = data.payments.filter(
+    (p) => p.studentId === student.id && isActiveRec(p)
+  );
   const tuitionPaidByMonth = new Map<string, number>();
   let totalTuitionCollected = 0;
   let totalOtherCollected = 0;
@@ -1612,31 +2230,38 @@ export function computeStudentMonthlyTracking(
       paid = student.paidThisMonth;
     }
 
+    const isWaived = Boolean(
+      student.tuitionWaivedThroughMonthKey &&
+        cursor <= student.tuitionWaivedThroughMonthKey &&
+        paid === 0
+    );
     const expected = student.monthlyFee;
-    const due = Math.max(0, expected - paid);
+    const due = isWaived ? 0 : Math.max(0, expected - paid);
     const status: PaymentStatus =
-      expected === 0 || paid >= expected
+      isWaived || expected === 0 || paid >= expected
         ? 'paid'
         : paid > 0
           ? 'partial'
           : 'due';
 
     if (!isAdvance) {
-      totalMonthsElapsed += 1;
-      if (status === 'paid') paidMonthsCount += 1;
-      else if (status === 'partial') {
-        partialMonthsCount += 1;
-        dueMonthsCount += 1;
-      } else {
-        dueMonthsCount += 1;
+      if (!isWaived) {
+        totalMonthsElapsed += 1;
+        if (status === 'paid') paidMonthsCount += 1;
+        else if (status === 'partial') {
+          partialMonthsCount += 1;
+          dueMonthsCount += 1;
+        } else {
+          dueMonthsCount += 1;
+        }
       }
     } else if (paid > 0) {
       advanceMonthsCount += 1;
       if (status === 'paid') paidMonthsCount += 1;
     }
 
-    // Include all elapsed months, plus future advance months only if money was actually paid
-    if (!isAdvance || paid > 0) {
+    // Include elapsed non-waived months, plus future advance months only if money was actually paid
+    if ((!isAdvance && !isWaived) || paid > 0) {
       months.push({
         monthKey: cursor,
         label: formatMonthLabelBn(cursor),
@@ -1675,18 +2300,279 @@ export function getDueStudentsByFilter(
   data: AppData,
   filter: DueListFilter
 ): Student[] {
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
   return data.students
     .filter((s) => {
       if (!s.active) return false;
-      const due = getStudentDue(s, data.otherFeeItems);
+      const due = getStudentDue(s, data.otherFeeItems, activeMonthKey);
       if (due <= 0) return false;
       if (filter === 'all') return true;
-      return getStudentStatus(s, data.otherFeeItems) === filter;
+      return getStudentStatus(s, data.otherFeeItems, activeMonthKey) === filter;
     })
     .sort(
       (a, b) =>
-        getStudentDue(b, data.otherFeeItems) - getStudentDue(a, data.otherFeeItems)
+        getStudentDue(b, data.otherFeeItems, activeMonthKey) -
+        getStudentDue(a, data.otherFeeItems, activeMonthKey)
     );
 }
+
+/**
+ * Clears all income/collection payments and expenses, resetting net cash,
+ * daily/monthly/6-month/yearly income and total collected to 0.
+ * Keeps classes, batches, students, and fee definitions.
+ */
+export function clearCollectionsAndExpenses(data: AppData): AppData {
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      balanceResets: undefined,
+    },
+    payments: [],
+    incomes: [],
+    expenses: [],
+    teacherSalaries: [],
+    refunds: [],
+    students: data.students.map((s) => ({
+      ...s,
+      paidThisMonth: 0,
+    })),
+    otherFeeItems: data.otherFeeItems.map((item) => ({
+      ...item,
+      paidByStudent: {},
+    })),
+  };
+}
+
+/**
+ * Clears all outstanding dues (previous tuition due, current month tuition due,
+ * and unpaid other fee balances) while keeping collected payment/expense history.
+ * Future months resume normal monthly tuition billing automatically.
+ */
+export function clearAllDues(data: AppData): AppData {
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
+
+  const nextOtherFeeItems: OtherFeeItem[] = data.otherFeeItems
+    .map((item) => {
+      const paidStudentIds = item.studentIds.filter(
+        (id) => (item.paidByStudent[id] || 0) > 0
+      );
+      if (paidStudentIds.length === 0) return null;
+      const adjustedAmount = Math.min(
+        item.amount,
+        ...paidStudentIds.map((id) => item.paidByStudent[id] || 0)
+      );
+      return {
+        ...item,
+        amount: adjustedAmount,
+        studentIds: paidStudentIds,
+      };
+    })
+    .filter((item): item is OtherFeeItem => item !== null);
+
+  return {
+    ...data,
+    students: data.students.map((s) => ({
+      ...s,
+      previousDue: 0,
+      tuitionWaivedThroughMonthKey: activeMonthKey,
+    })),
+    otherFeeItems: nextOtherFeeItems,
+  };
+}
+
+/**
+ * Clears ALL financial records and balances (net cash, monthly/6-month/yearly income,
+ * all payments/collections, expenses, other fees, and all student dues -> 0)
+ * while keeping classes, batches, students, and center settings intact.
+ */
+export function clearAllFinancials(data: AppData): AppData {
+  const activeMonthKey =
+    data.settings.activeMonthKey ||
+    parseMonthLabelToKey(data.settings.activeMonthLabel) ||
+    getCurrentMonthKey();
+
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      balanceResets: undefined,
+    },
+    payments: [],
+    incomes: [],
+    expenses: [],
+    teacherSalaries: [],
+    refunds: [],
+    otherFeeItems: [],
+    students: data.students.map((s) => ({
+      ...s,
+      previousDue: 0,
+      paidThisMonth: 0,
+      tuitionWaivedThroughMonthKey: activeMonthKey,
+    })),
+  };
+}
+
+/**
+ * Non-destructively resets ONLY the current month's displayed income counters to 0.
+ * Payment receipts remain intact for 6-month/yearly reports and student ledgers.
+ * Offset automatically expires at the start of the next local calendar month.
+ */
+export function resetMonthlyIncomeCounter(
+  data: AppData,
+  referenceDateISO = getTodayISO()
+): AppData {
+  const refMonth = referenceDateISO.slice(0, 7);
+  let monthlyIncome = 0;
+  let monthlyTuition = 0;
+  let monthlyOther = 0;
+  for (const p of data.payments) {
+    if (!isActiveRec(p) || p.dateISO.slice(0, 7) !== refMonth) continue;
+    monthlyIncome += p.amount;
+    if (p.feeType === 'tuition') monthlyTuition += p.amount;
+    else monthlyOther += p.amount;
+  }
+  for (const inc of data.incomes || []) {
+    if (!isActiveRec(inc) || inc.dateISO.slice(0, 7) !== refMonth) continue;
+    monthlyIncome += inc.amount;
+  }
+
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      balanceResets: {
+        ...data.settings.balanceResets,
+        monthlyIncomeOffset: monthlyIncome,
+        monthlyTuitionOffset: monthlyTuition,
+        monthlyOtherOffset: monthlyOther,
+        monthlyResetMonthKey: refMonth,
+        lastMonthlyResetAt: getLocalDateTimeString(new Date()),
+      },
+    },
+  };
+}
+
+/**
+ * Non-destructively resets ONLY the current year's displayed income counter to 0.
+ * Payment receipts remain intact; offset automatically expires on Jan 1 next year.
+ */
+export function resetYearlyIncomeCounter(
+  data: AppData,
+  referenceDateISO = getTodayISO()
+): AppData {
+  const refYear = referenceDateISO.slice(0, 4);
+  const paymentYear = data.payments
+    .filter((p) => isActiveRec(p) && p.dateISO.slice(0, 4) === refYear)
+    .reduce((sum, p) => sum + p.amount, 0);
+  const extraYear = (data.incomes || [])
+    .filter((i) => isActiveRec(i) && i.dateISO.slice(0, 4) === refYear)
+    .reduce((sum, i) => sum + i.amount, 0);
+  const yearlyIncome = paymentYear + extraYear;
+
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      balanceResets: {
+        ...data.settings.balanceResets,
+        yearlyIncomeOffset: yearlyIncome,
+        yearlyResetYearKey: refYear,
+        lastYearlyResetAt: getLocalDateTimeString(new Date()),
+      },
+    },
+  };
+}
+
+/**
+ * Non-destructively resets ONLY the displayed all-time total income (totalCollected) to 0.
+ * Past payment receipts and student ledgers remain completely intact.
+ */
+export function resetTotalIncomeCounter(data: AppData): AppData {
+  let tuitionCollected = 0;
+  let otherFeeCollected = 0;
+  for (const p of data.payments) {
+    if (!isActiveRec(p)) continue;
+    if (p.feeType === 'tuition') tuitionCollected += p.amount;
+    else otherFeeCollected += p.amount;
+  }
+  const extraTotal = (data.incomes || [])
+    .filter(isActiveRec)
+    .reduce((sum, i) => sum + i.amount, 0);
+
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      balanceResets: {
+        ...data.settings.balanceResets,
+        totalIncomeOffset: tuitionCollected + otherFeeCollected + extraTotal,
+        totalTuitionOffset: tuitionCollected,
+        totalOtherOffset: otherFeeCollected,
+        lastTotalResetAt: getLocalDateTimeString(new Date()),
+      },
+    },
+  };
+}
+
+/**
+ * Non-destructively resets ONLY the displayed net cash / net profit (netBalance) to 0.
+ * Future collections increase and expenses/refunds decrease it normally from 0.
+ */
+export function resetNetBalanceCounter(data: AppData): AppData {
+  const rawCollected = data.payments
+    .filter(isActiveRec)
+    .reduce((sum, p) => sum + p.amount, 0);
+  const rawExtra = (data.incomes || [])
+    .filter(isActiveRec)
+    .reduce((sum, i) => sum + i.amount, 0);
+  const rawExpense = data.expenses
+    .filter(isActiveRec)
+    .reduce((sum, e) => sum + e.amount, 0);
+  const rawRefunds = (data.refunds || [])
+    .filter(isActiveRec)
+    .reduce((sum, r) => sum + r.amount, 0);
+  const rawNet = rawCollected + rawExtra - rawExpense - rawRefunds;
+
+  return {
+    ...data,
+    settings: {
+      ...data.settings,
+      balanceResets: {
+        ...data.settings.balanceResets,
+        netBalanceOffset: rawNet,
+        lastNetResetAt: getLocalDateTimeString(new Date()),
+      },
+    },
+  };
+}
+
+/**
+ * Factory resets all app data (classes, batches, students, attendance, payments,
+ * expenses, other fees) while preserving center profile branding & SMS template.
+ */
+export function resetAllAppData(data: AppData, now = new Date()): AppData {
+  const empty = createEmptyAppData(now);
+  return {
+    ...empty,
+    settings: {
+      ...empty.settings,
+      centerName: data.settings.centerName,
+      directorName: data.settings.directorName,
+      phone: data.settings.phone,
+      address: data.settings.address,
+      receiptNote: data.settings.receiptNote,
+      smsTemplate: data.settings.smsTemplate,
+      logoDataUrl: data.settings.logoDataUrl,
+    },
+  };
+}
+
 
 

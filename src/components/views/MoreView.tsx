@@ -3,10 +3,13 @@ import {
   CalendarSync,
   Download,
   ImagePlus,
+  RotateCcw,
   Save,
   Smartphone,
   Trash2,
   Upload,
+  UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
@@ -18,8 +21,9 @@ import {
   getDeviceTimeZone,
 } from '../../data/coachingData';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
-import type { AppData, CenterSettings } from '../../types';
+import type { AppData, CenterSettings, DashboardSummary, TeacherAccount } from '../../types';
 import {
+  formatCurrency,
   getTodayISO,
   parseAndValidateBackup,
   serializeBackup,
@@ -28,14 +32,37 @@ import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface MoreViewProps {
   data: AppData;
+  summary: DashboardSummary;
   notificationCount: number;
   onOpenNotifications: () => void;
   onUpdateSettings: (settings: CenterSettings) => void;
   onRolloverMonth: (nextMonth: string) => void;
   onRestoreBackup: (restored: AppData) => void;
   onMarkBackupDone: () => void;
+  onClearCollections: () => void;
+  onClearDues: () => void;
+  onClearAllFinancials: () => void;
+  onFactoryReset: () => void;
+  onResetMonthlyIncome: () => void;
+  onResetYearlyIncome: () => void;
+  onResetTotalIncome: () => void;
+  onResetNetBalance: () => void;
+  teachers: TeacherAccount[];
+  activeTeacherId: string;
+  onSwitchTeacher: (teacherId: string) => void;
+  onCreateTeacher: (name: string, phone?: string) => void;
   onToast: (message: string) => void;
 }
+
+type ResetAction =
+  | 'monthly_only'
+  | 'yearly_only'
+  | 'total_only'
+  | 'net_only'
+  | 'collections'
+  | 'dues'
+  | 'all_finances'
+  | 'factory';
 
 const SMS_CHIPS = [
   { token: '{guardianName}', label: 'অভিভাবক' },
@@ -82,22 +109,39 @@ async function compressLogoFile(file: File): Promise<string> {
 
 export function MoreView({
   data,
+  summary,
   notificationCount,
   onOpenNotifications,
   onUpdateSettings,
   onRolloverMonth,
   onRestoreBackup,
   onMarkBackupDone,
+  onClearCollections,
+  onClearDues,
+  onClearAllFinancials,
+  onFactoryReset,
+  onResetMonthlyIncome,
+  onResetYearlyIncome,
+  onResetTotalIncome,
+  onResetNetBalance,
+  teachers,
+  activeTeacherId,
+  onSwitchTeacher,
+  onCreateTeacher,
   onToast,
 }: MoreViewProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 
   const [form, setForm] = useState<CenterSettings>(data.settings);
+  const [newTeacherOpen, setNewTeacherOpen] = useState(false);
+  const [newTeacherName, setNewTeacherName] = useState('');
+  const [newTeacherPhone, setNewTeacherPhone] = useState('');
   const [nextMonth, setNextMonth] = useState(
     MONTH_OPTIONS.find((m) => m !== data.settings.activeMonthLabel) || MONTH_OPTIONS[0]
   );
   const [confirmRollover, setConfirmRollover] = useState(false);
   const [pendingRestore, setPendingRestore] = useState<AppData | null>(null);
+  const [pendingReset, setPendingReset] = useState<ResetAction | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -111,6 +155,10 @@ export function MoreView({
       directorName: form.directorName.trim(),
       phone: form.phone.trim(),
       address: form.address.trim(),
+      defaultPaymentDueDay: Math.min(
+        31,
+        Math.max(1, Math.round(Number(form.defaultPaymentDueDay) || 10))
+      ),
       receiptNote: form.receiptNote.trim(),
       smsTemplate: form.smsTemplate.trim() || DEFAULT_SMS_TEMPLATE,
     });
@@ -235,6 +283,111 @@ export function MoreView({
         </span>
       </button>
 
+      {/* Isolated Teacher Accounts Switcher */}
+      <section className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-[#11221B]">শিক্ষক অ্যাকাউন্ট</h2>
+            <p className="text-xs text-[#687E76] mt-0.5">
+              প্রত্যেক শিক্ষকের শিক্ষার্থী, ব্যাচ ও বেতন হিসাব আলাদাভাবে সংরক্ষিত থাকে।
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setNewTeacherOpen((prev) => !prev)}
+            className="min-h-[38px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            নতুন শিক্ষক
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {teachers.map((t) => {
+            const isCurrent = t.id === activeTeacherId;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  if (!isCurrent) onSwitchTeacher(t.id);
+                }}
+                className={`px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isCurrent
+                    ? 'bg-[#F0F8F4] border-[#0F6B50]'
+                    : 'bg-white border-[#DCE6E1] hover:bg-[#F8FBFA]'
+                }`}
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#11221B] truncate">{t.name}</p>
+                  <p className="text-[11px] text-[#687E76] truncate font-mono">
+                    {t.phone || (isCurrent ? 'সক্রিয় অ্যাকাউন্ট' : 'সুইচ করতে ট্যাপ করুন')}
+                  </p>
+                </div>
+                {isCurrent && (
+                  <span className="px-2 py-0.5 rounded-md bg-[#0F6B50] text-white text-[10px] font-bold flex items-center gap-1 shrink-0">
+                    <UserCheck className="w-3 h-3" />
+                    সক্রিয়
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {newTeacherOpen && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!newTeacherName.trim()) {
+                onToast('শিক্ষকের নাম লিখুন');
+                return;
+              }
+              onCreateTeacher(newTeacherName.trim(), newTeacherPhone.trim() || undefined);
+              setNewTeacherName('');
+              setNewTeacherPhone('');
+              setNewTeacherOpen(false);
+            }}
+            className="p-3.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] space-y-2.5"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={newTeacherName}
+                onChange={(e) => setNewTeacherName(e.target.value)}
+                placeholder="শিক্ষকের নাম *"
+                aria-label="নতুন শিক্ষকের নাম"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-sm outline-none focus:border-[#0F6B50]"
+              />
+              <input
+                type="tel"
+                inputMode="tel"
+                value={newTeacherPhone}
+                onChange={(e) => setNewTeacherPhone(e.target.value)}
+                placeholder="মোবাইল নম্বর (ঐচ্ছিক)"
+                aria-label="নতুন শিক্ষকের মোবাইল নম্বর"
+                className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-sm font-mono outline-none focus:border-[#0F6B50]"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setNewTeacherOpen(false)}
+                className="min-h-[38px] px-3.5 rounded-xl bg-white border border-[#DCE6E1] text-xs font-semibold text-[#445C53] cursor-pointer"
+              >
+                বাতিল
+              </button>
+              <button
+                type="submit"
+                className="min-h-[38px] px-4 rounded-xl bg-[#0F6B50] text-white text-xs font-bold cursor-pointer"
+              >
+                তৈরি ও চালু করুন
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
+
       {/* Center Settings Form */}
       <form
         onSubmit={handleSaveSettings}
@@ -344,17 +497,39 @@ export function MoreView({
           </div>
         </div>
 
-        <div className="space-y-1">
-          <label htmlFor="set-receipt-note" className="text-xs font-semibold text-[#445C53]">
-            রশিদের নিচের বার্তা
-          </label>
-          <input
-            id="set-receipt-note"
-            type="text"
-            value={form.receiptNote}
-            onChange={(e) => setForm({ ...form, receiptNote: e.target.value })}
-            className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="space-y-1">
+            <label htmlFor="set-due-day" className="text-xs font-semibold text-[#445C53]">
+              ডিফল্ট বেতন দেওয়ার তারিখ (১–৩১)
+            </label>
+            <input
+              id="set-due-day"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={31}
+              value={form.defaultPaymentDueDay ?? 10}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  defaultPaymentDueDay: e.target.value ? Number(e.target.value) : 10,
+                })
+              }
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm font-mono outline-none focus:border-[#0F6B50]"
+            />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <label htmlFor="set-receipt-note" className="text-xs font-semibold text-[#445C53]">
+              রশিদের নিচের বার্তা
+            </label>
+            <input
+              id="set-receipt-note"
+              type="text"
+              value={form.receiptNote}
+              onChange={(e) => setForm({ ...form, receiptNote: e.target.value })}
+              className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+            />
+          </div>
         </div>
 
         {/* Editable SMS Template */}
@@ -412,15 +587,15 @@ export function MoreView({
         <p className="text-xs text-[#687E76] leading-relaxed">
           বর্তমান মাস <strong className="text-[#11221B]">{data.settings.activeMonthLabel}</strong>-এর
           মাসিক আদায় <strong className="text-[#0F6B50]">মোবাইলের ডিফল্ট টাইমজোন</strong> অনুযায়ী
-          প্রতি মাসের ১ তারিখে স্বয়ংক্রিয়ভাবে নতুন ০ থেকে শুরু হবে এবং পুরোনো সব পেমেন্ট ৬ মাস ও বাৎসরিক
-          রিপোর্টে সুরক্ষিত থাকবে।
+          প্রতি মাসের ১ তারিখে এবং বাৎসরিক আয় প্রতি বছর ১ জানুয়ারিতে স্বয়ংক্রিয়ভাবে নতুন ০ থেকে শুরু
+          হবে। পুরোনো সব পেমেন্ট রশিদ রিপোর্টে সুরক্ষিত থাকবে।
         </p>
         <div className="px-3 py-2 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span className="text-[#445C53] font-medium">
             ডিভাইস টাইমজোন: <strong className="font-mono text-[#11221B]">{getDeviceTimeZone()}</strong>
           </span>
           <span className="text-[#0F6B50] font-semibold">
-            অটো মাসিক রিসেট চালু আছে
+            মাসিক ও বাৎসরিক অটো রিসেট চালু আছে
           </span>
         </div>
         <div className="flex flex-col sm:flex-row gap-2.5">
@@ -494,6 +669,155 @@ export function MoreView({
         </div>
       </div>
 
+      {/* Clear Balances & Reset Financial Records */}
+      <div className="bg-white rounded-2xl border border-[#F5C6C6] p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center gap-2">
+          <span className="w-8 h-8 rounded-xl bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center shrink-0">
+            <RotateCcw className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#11221B]">
+              হিসাব ক্লিয়ার ও ব্যালেন্স জিরো (০)
+            </h3>
+            <p className="text-[11px] text-[#687E76]">
+              ক্লিয়ার করার আগে চাইলে উপরের ব্যাকআপ ডাউনলোড করে সংরক্ষণ করতে পারেন।
+            </p>
+          </div>
+        </div>
+
+        {/* Live snapshot of current balances */}
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div className="p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]">
+            <p className="text-[10px] text-[#687E76]">নিট মুনাফা / ক্যাশ</p>
+            <p className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#11221B]">
+              {formatCurrency(summary.netBalance)}
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]">
+            <p className="text-[10px] text-[#687E76]">মাসিক আয়</p>
+            <p className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#0F6B50]">
+              {formatCurrency(summary.monthlyIncome)}
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]">
+            <p className="text-[10px] text-[#687E76]">বাৎসরিক আয়</p>
+            <p className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#0F6B50]">
+              {formatCurrency(summary.yearlyIncome)}
+            </p>
+          </div>
+          <div className="p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]">
+            <p className="text-[10px] text-[#687E76]">মোট আয় / সংগ্রহ</p>
+            <p className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#11221B]">
+              {formatCurrency(summary.totalCollected)}
+            </p>
+          </div>
+          <div className="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[#FEECEC]/60 border border-[#F5C6C6]">
+            <p className="text-[10px] text-[#B91C1C]">মোট বকেয়া</p>
+            <p className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#B91C1C]">
+              {formatCurrency(summary.totalDue)}
+            </p>
+          </div>
+        </div>
+
+        {/* Independent per-metric zeroing (keeps payment receipts & student records safe) */}
+        <div className="space-y-2 pt-1">
+          <p className="text-[11px] font-bold text-[#445C53]">
+            নির্দিষ্ট হিসাব আলাদাভাবে ০ করুন (রশিদ ও ইতিহাস মুছবে না)
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setPendingReset('monthly_only')}
+              className="min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span>মাসিক আয় ০ করুন</span>
+              <span className="text-[11px] text-[#0F6B50] font-mono font-bold shrink-0">
+                {formatCurrency(summary.monthlyIncome)}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingReset('yearly_only')}
+              className="min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span>বাৎসরিক আয় ০ করুন</span>
+              <span className="text-[11px] text-[#0F6B50] font-mono font-bold shrink-0">
+                {formatCurrency(summary.yearlyIncome)}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingReset('total_only')}
+              className="min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span>মোট আয় ০ করুন</span>
+              <span className="text-[11px] text-[#11221B] font-mono font-bold shrink-0">
+                {formatCurrency(summary.totalCollected)}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingReset('net_only')}
+              className="min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span>নেট মুনাফা / ক্যাশ ০ করুন</span>
+              <span className="text-[11px] text-[#11221B] font-mono font-bold shrink-0">
+                {formatCurrency(summary.netBalance)}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-[#F1E2E2]">
+          <p className="text-[11px] font-bold text-[#B91C1C]">
+            স্থায়ীভাবে রেকর্ড মুছে ০ করুন
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setPendingReset('collections')}
+              className="min-h-[44px] px-3.5 rounded-xl border border-[#DCE6E1] bg-[#F8FBFA] hover:bg-[#EAF2EE] text-[#11221B] text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span>আয়, খরচ ও সংগ্রহ ০ করুন</span>
+              <span className="text-[10px] text-[#687E76] font-mono shrink-0">
+                {data.payments.length + data.expenses.length}টি
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPendingReset('dues')}
+              className="min-h-[44px] px-3.5 rounded-xl border border-[#DCE6E1] bg-[#F8FBFA] hover:bg-[#EAF2EE] text-[#11221B] text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
+            >
+              <span>সকল বকেয়া ০ করুন</span>
+              <span className="text-[10px] text-[#B91C1C] font-mono shrink-0">
+                {formatCurrency(summary.totalDue)}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={() => setPendingReset('all_finances')}
+            className="min-h-[46px] px-4 rounded-xl bg-[#B91C1C] hover:opacity-90 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-opacity cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4" />
+            সব হিসাব ও বকেয়া ০ করুন
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPendingReset('factory')}
+            className="min-h-[46px] px-4 rounded-xl border border-[#F5C6C6] bg-[#FEECEC] hover:bg-[#FBD6D6] text-[#B91C1C] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" />
+            সম্পূর্ণ অ্যাপ রিসেট (সব মুছুন)
+          </button>
+        </div>
+      </div>
+
       {/* About Section — হিসাবি (Hishabi) */}
       <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 flex items-center gap-3.5">
         <img
@@ -539,6 +863,118 @@ export function MoreView({
             setPendingRestore(null);
           }}
           onCancel={() => setPendingRestore(null)}
+        />
+      )}
+
+      {pendingReset === 'monthly_only' && (
+        <ConfirmDialog
+          title="মাসিক আয় ০ করবেন?"
+          description={`এই মাসের (${data.settings.activeMonthLabel}) মাসিক আয় (${formatCurrency(summary.monthlyIncome)}) এখন ০ হবে এবং পরের পেমেন্ট থেকে নতুন করে হিসাব হবে। পুরোনো রশিদ, ৬ মাস ও বাৎসরিক আয় অক্ষত থাকবে।`}
+          confirmLabel="হ্যাঁ, ০ করুন"
+          danger={false}
+          onConfirm={() => {
+            onResetMonthlyIncome();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'yearly_only' && (
+        <ConfirmDialog
+          title="বাৎসরিক আয় ০ করবেন?"
+          description={`চলতি বছরের বাৎসরিক আয় (${formatCurrency(summary.yearlyIncome)}) এখন ০ হবে। নতুন বছর (১ জানুয়ারি) শুরু হলে এটি আবার স্বয়ংক্রিয়ভাবে ০ থেকে হিসাব হবে। পুরোনো রশিদ অক্ষত থাকবে।`}
+          confirmLabel="হ্যাঁ, ০ করুন"
+          danger={false}
+          onConfirm={() => {
+            onResetYearlyIncome();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'total_only' && (
+        <ConfirmDialog
+          title="মোট আয় ০ করবেন?"
+          description={`সর্বমোট আয় (${formatCurrency(summary.totalCollected)}) এখন ০ হবে এবং এরপরের পেমেন্ট থেকে নতুন করে গণনা হবে। শিক্ষার্থীর রশিদ ও বকেয়া অক্ষত থাকবে।`}
+          confirmLabel="হ্যাঁ, ০ করুন"
+          danger={false}
+          onConfirm={() => {
+            onResetTotalIncome();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'net_only' && (
+        <ConfirmDialog
+          title="নেট মুনাফা / ক্যাশ ০ করবেন?"
+          description={`বর্তমান নেট মুনাফা / ক্যাশ (${formatCurrency(summary.netBalance)}) এখন ০ হবে। এরপর নতুন আয় বাড়বে ও খরচ কমবে ০ থেকে। কোনো রশিদ বা শিক্ষার্থীর তথ্য মুছবে না।`}
+          confirmLabel="হ্যাঁ, ০ করুন"
+          danger={false}
+          onConfirm={() => {
+            onResetNetBalance();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'collections' && (
+        <ConfirmDialog
+          title="আয়, খরচ ও সংগ্রহ ০ করবেন?"
+          description={`সব পেমেন্ট (${data.payments.length}টি) ও খরচ (${data.expenses.length}টি) মুছে নিট ক্যাশ, মাসিক আয়, ৬ মাসের আয়, বাৎসরিক আয় এবং মোট সংগ্রহ ০ হবে। শিক্ষার্থী ও ব্যাচ অক্ষত থাকবে।`}
+          confirmLabel="হ্যাঁ, ০ করুন"
+          danger={true}
+          onConfirm={() => {
+            onClearCollections();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'dues' && (
+        <ConfirmDialog
+          title="সকল বকেয়া ০ করবেন?"
+          description={`সকল শিক্ষার্থীর পূর্বের ও চলতি মাসের (${data.settings.activeMonthLabel}) বেতন বকেয়া এবং অপরিশোধিত অন্যান্য ফি ০ হবে (${formatCurrency(summary.totalDue)} → ৳ 0)। আগামী মাস থেকে নতুন বেতন স্বাভাবিকভাবে হিসাব হবে।`}
+          confirmLabel="হ্যাঁ, বকেয়া ০ করুন"
+          danger={true}
+          onConfirm={() => {
+            onClearDues();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'all_finances' && (
+        <ConfirmDialog
+          title="সব হিসাব ও বকেয়া ০ করবেন?"
+          description="নিট ক্যাশ, মাসিক আয়, ৬ মাসের আয়, বাৎসরিক আয়, সকল সংগ্রহ/পেমেন্ট, খরচ, অন্যান্য ফি এবং সব শিক্ষার্থীর বকেয়া মুছে সম্পূর্ণ ৳ 0 করা হবে। শুধু ক্লাস, ব্যাচ, শিক্ষার্থী ও সেটিংস অক্ষত থাকবে।"
+          confirmLabel="হ্যাঁ, সব ০ করুন"
+          danger={true}
+          onConfirm={() => {
+            onClearAllFinancials();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
+        />
+      )}
+
+      {pendingReset === 'factory' && (
+        <ConfirmDialog
+          title="সম্পূর্ণ অ্যাপ রিসেট করবেন?"
+          description="সকল শিক্ষার্থী, ক্লাস, ব্যাচ, হাজিরা, পেমেন্ট, খরচ, অন্যান্য ফি ও বকেয়া স্থায়ীভাবে মুছে অ্যাপটি একদম নতুন অবস্থায় চলে যাবে। শুধু প্রতিষ্ঠানের নাম, লোগো ও ঠিকানা সংরক্ষিত থাকবে।"
+          confirmLabel="হ্যাঁ, সব মুছে ফেলুন"
+          danger={true}
+          onConfirm={() => {
+            onFactoryReset();
+            setPendingReset(null);
+          }}
+          onCancel={() => setPendingReset(null)}
         />
       )}
     </div>

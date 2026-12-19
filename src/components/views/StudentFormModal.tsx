@@ -1,16 +1,29 @@
-import { X } from 'lucide-react';
-import { useState } from 'react';
-import type { Batch, CoachingClass, Student } from '../../types';
-import { getTodayISO } from '../../utils/coachingLogic';
+import { Check, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type {
+  Batch,
+  CoachingClass,
+  Student,
+  StudentBatchEnrollment,
+} from '../../types';
+import {
+  formatCurrency,
+  getStudentEnrollments,
+  getTodayISO,
+  isBatchActive,
+} from '../../utils/coachingLogic';
 
-interface StudentFormValues {
+export interface StudentFormValues {
   name: string;
   classId: string;
   className: string;
   batchId: string;
+  batchEnrollments: StudentBatchEnrollment[];
   monthlyFee: number;
   previousDue: number;
+  paymentDueDay?: number;
   joinedDate: string;
+  fatherName?: string;
   studentPhone?: string;
   guardianName: string;
   guardianRelation: string;
@@ -33,55 +46,84 @@ export function StudentFormModal({
   onSave,
   onClose,
 }: StudentFormModalProps) {
-  const defaultBatch = initialStudent
-    ? batches.find((b) => b.id === initialStudent.batchId) || batches[0]
-    : batches[0];
-  const defaultClass = initialStudent
-    ? classes.find((c) => c.id === initialStudent.classId) || classes[0]
-    : classes.find((c) => c.id === defaultBatch?.classId) || classes[0];
+  const initialEnrollments = useMemo(
+    () => (initialStudent ? getStudentEnrollments(initialStudent) : []),
+    [initialStudent]
+  );
+  const initialEnrolledIds = useMemo(
+    () => new Set(initialEnrollments.map((e) => e.batchId)),
+    [initialEnrollments]
+  );
+
+  // Show all active batches, plus any already-enrolled closed batch when editing
+  const selectableBatches = useMemo(
+    () => batches.filter((b) => isBatchActive(b) || initialEnrolledIds.has(b.id)),
+    [batches, initialEnrolledIds]
+  );
 
   const [name, setName] = useState(initialStudent?.name || '');
-  const [classId, setClassId] = useState(defaultClass?.id || '');
-  const [batchId, setBatchId] = useState(defaultBatch?.id || '');
   const [joinedDate, setJoinedDate] = useState(
     initialStudent?.joinedDate || getTodayISO()
   );
-  const [monthlyFee, setMonthlyFee] = useState(
-    String(initialStudent?.monthlyFee ?? defaultBatch?.monthlyFee ?? 1500)
-  );
+
+  // Map of batchId -> fee string for every currently selected batch
+  const [selectedBatchFees, setSelectedBatchFees] = useState<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    if (initialStudent) {
+      for (const e of initialEnrollments) {
+        map[e.batchId] = String(e.monthlyFee);
+      }
+    } else {
+      const firstActive = batches.find(isBatchActive);
+      if (firstActive) {
+        map[firstActive.id] = String(firstActive.monthlyFee);
+      }
+    }
+    return map;
+  });
+
   const [previousDue, setPreviousDue] = useState(
     String(initialStudent?.previousDue ?? 0)
   );
-  const [studentPhone, setStudentPhone] = useState(initialStudent?.studentPhone || '');
-  const [guardianName, setGuardianName] = useState(initialStudent?.guardianName || '');
+  const [paymentDueDay, setPaymentDueDay] = useState(
+    initialStudent?.paymentDueDay ? String(initialStudent.paymentDueDay) : ''
+  );
+  const [fatherName, setFatherName] = useState(
+    initialStudent?.fatherName || initialStudent?.guardianName || ''
+  );
   const [guardianRelation, setGuardianRelation] = useState(
     initialStudent?.guardianRelation || 'বাবা'
   );
   const [phone, setPhone] = useState(initialStudent?.phone || '');
+  const [studentPhone, setStudentPhone] = useState(initialStudent?.studentPhone || '');
   const [address, setAddress] = useState(initialStudent?.address || '');
   const [error, setError] = useState<string | null>(null);
 
-  const classBatches = batches.filter((b) => b.classId === classId);
-  const availableBatches = classBatches.length > 0 ? classBatches : batches;
+  const selectedBatchIds = Object.keys(selectedBatchFees);
+  const totalMonthlyFee = selectedBatchIds.reduce((sum, id) => {
+    const val = Number(selectedBatchFees[id]);
+    return sum + (Number.isFinite(val) && val > 0 ? Math.round(val) : 0);
+  }, 0);
 
-  const handleClassChange = (nextClassId: string) => {
-    setClassId(nextClassId);
-    const matching = batches.filter((b) => b.classId === nextClassId);
-    if (matching.length > 0) {
-      setBatchId(matching[0].id);
-      if (!initialStudent) setMonthlyFee(String(matching[0].monthlyFee));
-    }
+  const toggleBatch = (batch: Batch) => {
+    setSelectedBatchFees((prev) => {
+      if (batch.id in prev) {
+        const next = { ...prev };
+        delete next[batch.id];
+        return next;
+      }
+      return {
+        ...prev,
+        [batch.id]: String(batch.monthlyFee),
+      };
+    });
   };
 
-  const handleBatchChange = (nextBatchId: string) => {
-    setBatchId(nextBatchId);
-    const chosen = batches.find((b) => b.id === nextBatchId);
-    if (chosen) {
-      setClassId(chosen.classId);
-      if (!initialStudent) {
-        setMonthlyFee(String(chosen.monthlyFee));
-      }
-    }
+  const updateBatchFee = (batchId: string, feeStr: string) => {
+    setSelectedBatchFees((prev) => ({
+      ...prev,
+      [batchId]: feeStr,
+    }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -90,45 +132,64 @@ export function StudentFormModal({
       setError('শিক্ষার্থীর নাম লিখুন।');
       return;
     }
-    if (!batchId) {
-      setError('শিক্ষার্থী যোগ করার আগে "ব্যাচ" ট্যাব থেকে একটি ক্লাস ও ব্যাচ তৈরি করুন।');
+    if (selectedBatchIds.length === 0) {
+      setError('অন্তত একটি ব্যাচ নির্বাচন করুন। ব্যাচ না থাকলে "ব্যাচ" ট্যাব থেকে আগে ব্যাচ তৈরি করুন।');
       return;
     }
-    const feeNum = Number(monthlyFee);
-    if (!Number.isFinite(feeNum) || feeNum <= 0) {
-      setError('সঠিক মাসিক বেতনের পরিমাণ লিখুন।');
-      return;
+
+    const enrollments: StudentBatchEnrollment[] = [];
+    for (const id of selectedBatchIds) {
+      const feeNum = Number(selectedBatchFees[id]);
+      if (!Number.isFinite(feeNum) || feeNum <= 0) {
+        const bName = batches.find((b) => b.id === id)?.name || 'নির্বাচিত ব্যাচ';
+        setError(`"${bName}" ব্যাচের জন্য সঠিক মাসিক বেতনের পরিমাণ লিখুন।`);
+        return;
+      }
+      enrollments.push({
+        batchId: id,
+        monthlyFee: Math.round(feeNum),
+        joinedDate:
+          initialEnrollments.find((item) => item.batchId === id)?.joinedDate ||
+          joinedDate ||
+          getTodayISO(),
+      });
     }
+
     const dueNum = Number(previousDue || 0);
     if (!Number.isFinite(dueNum) || dueNum < 0) {
       setError('পূর্বের বকেয়া ঋণাত্মক হতে পারবে না।');
       return;
     }
-    if (!guardianName.trim()) {
-      setError('অভিভাবকের নাম লিখুন।');
-      return;
-    }
     if (!phone.trim() || phone.trim().length < 8) {
-      setError('সঠিক অভিভাবকের মোবাইল নম্বর লিখুন।');
+      setError('সঠিক মোবাইল নম্বর লিখুন।');
       return;
     }
 
-    const chosenClass = classes.find((c) => c.id === classId);
-    const chosenBatch = batches.find((b) => b.id === batchId);
+    const primaryBatch = batches.find((b) => b.id === enrollments[0].batchId);
+    const chosenClass =
+      classes.find((c) => c.id === primaryBatch?.classId) ||
+      classes.find((c) => c.id === initialStudent?.classId);
+    const cleanFather = fatherName.trim();
 
     setError(null);
     onSave({
       name: name.trim(),
-      classId: chosenClass?.id || chosenBatch?.classId || classId,
-      className: chosenClass?.name || chosenBatch?.className || 'সাধারণ শ্রেণি',
-      batchId,
-      monthlyFee: Math.round(feeNum),
+      classId: chosenClass?.id || primaryBatch?.classId || '',
+      className: chosenClass?.name || primaryBatch?.className || 'সাধারণ শ্রেণি',
+      batchId: enrollments[0].batchId,
+      batchEnrollments: enrollments,
+      monthlyFee: enrollments.reduce((sum, item) => sum + item.monthlyFee, 0),
       previousDue: Math.round(dueNum),
+      paymentDueDay:
+        paymentDueDay.trim() && Number.isFinite(Number(paymentDueDay))
+          ? Math.min(31, Math.max(1, Math.round(Number(paymentDueDay))))
+          : undefined,
       joinedDate: joinedDate || getTodayISO(),
-      studentPhone: studentPhone.trim() || undefined,
-      guardianName: guardianName.trim(),
+      fatherName: cleanFather || undefined,
+      guardianName: cleanFather,
       guardianRelation: guardianRelation.trim() || 'বাবা',
       phone: phone.trim(),
+      studentPhone: studentPhone.trim() || undefined,
       address: address.trim() || undefined,
     });
   };
@@ -169,6 +230,7 @@ export function StudentFormModal({
             </p>
           )}
 
+          {/* Name & Admission Date */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2 space-y-1">
               <label htmlFor="st-name" className="text-xs font-semibold text-[#445C53]">
@@ -197,57 +259,110 @@ export function StudentFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label htmlFor="st-class" className="text-xs font-semibold text-[#445C53]">
-                ক্লাস নির্বাচন *
-              </label>
-              <select
-                id="st-class"
-                value={classId}
-                onChange={(e) => handleClassChange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] bg-white outline-none focus:border-[#0F6B50]"
-              >
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+          {/* Multi-batch Selection with Per-Batch Monthly Fee */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-[#445C53]">
+                ব্যাচ নির্বাচন ও মাসিক বেতন *
+              </span>
+              <span className="text-[11px] text-[#0F6B50] font-semibold">
+                একাধিক ব্যাচ যোগ করা যাবে
+              </span>
             </div>
-            <div className="space-y-1">
-              <label htmlFor="st-batch" className="text-xs font-semibold text-[#445C53]">
-                ব্যাচ নির্বাচন *
-              </label>
-              <select
-                id="st-batch"
-                value={batchId}
-                onChange={(e) => handleBatchChange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] bg-white outline-none focus:border-[#0F6B50]"
-              >
-                {availableBatches.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+
+            {selectableBatches.length === 0 ? (
+              <div className="p-3.5 rounded-xl bg-[#FEF3E2] border border-[#B45309]/20 text-xs text-[#92400E] font-medium">
+                কোনো চালু ব্যাচ পাওয়া যায়নি। শিক্ষার্থী ভর্তির আগে <strong>ব্যাচ</strong> ট্যাব থেকে অন্তত একটি ব্যাচ তৈরি বা চালু করুন।
+              </div>
+            ) : (
+              <div className="space-y-2 max-h-[220px] overflow-y-auto pr-0.5">
+                {selectableBatches.map((batch) => {
+                  const isSelected = batch.id in selectedBatchFees;
+                  const closed = !isBatchActive(batch);
+                  return (
+                    <div
+                      key={batch.id}
+                      className={`p-3 rounded-xl border transition-colors ${
+                        isSelected
+                          ? 'bg-[#F0F8F4] border-[#0F6B50]'
+                          : 'bg-white border-[#DCE6E1] hover:border-[#0F6B50]/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleBatch(batch)}
+                          aria-pressed={isSelected}
+                          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer"
+                        >
+                          <span
+                            className={`w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition-colors ${
+                              isSelected
+                                ? 'bg-[#0F6B50] border-[#0F6B50] text-white'
+                                : 'bg-white border-[#B9CCC4]'
+                            }`}
+                          >
+                            {isSelected && <Check className="w-3.5 h-3.5" />}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#11221B] truncate">
+                              {batch.name}
+                              {closed && (
+                                <span className="ml-1.5 text-[10px] font-semibold text-[#687E76]">
+                                  (বন্ধ)
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-[11px] text-[#687E76] truncate">
+                              {batch.className} · {batch.time || 'নির্ধারিত সময়'}
+                            </p>
+                          </div>
+                        </button>
+
+                        {!isSelected ? (
+                          <span className="text-xs font-mono font-semibold text-[#687E76] shrink-0">
+                            {formatCurrency(batch.monthlyFee)}
+                          </span>
+                        ) : (
+                          <div className="flex items-center gap-1 shrink-0">
+                            <label
+                              htmlFor={`batch-fee-${batch.id}`}
+                              className="text-[11px] font-semibold text-[#0B533E]"
+                            >
+                              ৳
+                            </label>
+                            <input
+                              id={`batch-fee-${batch.id}`}
+                              type="number"
+                              inputMode="numeric"
+                              aria-label={`${batch.name} ব্যাচের মাসিক বেতন`}
+                              value={selectedBatchFees[batch.id]}
+                              onChange={(e) => updateBatchFee(batch.id, e.target.value)}
+                              className="w-24 px-2 py-1.5 rounded-lg border border-[#0F6B50]/40 bg-white text-sm font-mono font-bold text-[#11221B] text-right outline-none focus:border-[#0F6B50]"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {selectedBatchIds.length > 0 && (
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#E3F2EC] border border-[#0F6B50]/15 flex items-center justify-between gap-2 text-xs">
+                <span className="text-[#0B533E] font-semibold">
+                  মোট মাসিক বেতন ({selectedBatchIds.length}টি ব্যাচ)
+                </span>
+                <span className="text-sm font-bold font-mono tabular-nums text-[#0B533E]">
+                  {formatCurrency(totalMonthlyFee)}
+                </span>
+              </div>
+            )}
           </div>
 
+          {/* Previous Due & Monthly Payment Due Day */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label htmlFor="st-fee" className="text-xs font-semibold text-[#445C53]">
-                মাসিক বেতন (৳) *
-              </label>
-              <input
-                id="st-fee"
-                type="number"
-                inputMode="numeric"
-                value={monthlyFee}
-                onChange={(e) => setMonthlyFee(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]"
-              />
-            </div>
             <div className="space-y-1">
               <label htmlFor="st-due" className="text-xs font-semibold text-[#445C53]">
                 পূর্বের বকেয়া (৳)
@@ -261,18 +376,35 @@ export function StudentFormModal({
                 className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]"
               />
             </div>
+            <div className="space-y-1">
+              <label htmlFor="st-dueday" className="text-xs font-semibold text-[#445C53]">
+                বেতনের তারিখ (১–৩১, ঐচ্ছিক)
+              </label>
+              <input
+                id="st-dueday"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={31}
+                value={paymentDueDay}
+                onChange={(e) => setPaymentDueDay(e.target.value)}
+                placeholder="যেমন: 10"
+                className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]"
+              />
+            </div>
           </div>
 
+          {/* Optional Father / Guardian Name & Relation */}
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2 space-y-1">
               <label htmlFor="st-guardian" className="text-xs font-semibold text-[#445C53]">
-                অভিভাবকের নাম *
+                পিতার / অভিভাবকের নাম (ঐচ্ছিক)
               </label>
               <input
                 id="st-guardian"
                 type="text"
-                value={guardianName}
-                onChange={(e) => setGuardianName(e.target.value)}
+                value={fatherName}
+                onChange={(e) => setFatherName(e.target.value)}
                 placeholder="যেমন: মো. করিম"
                 className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] outline-none focus:border-[#0F6B50]"
               />
@@ -294,10 +426,11 @@ export function StudentFormModal({
             </div>
           </div>
 
+          {/* Mobile numbers */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label htmlFor="st-phone" className="text-xs font-semibold text-[#445C53]">
-                অভিভাবকের মোবাইল *
+                মোবাইল নম্বর *
               </label>
               <input
                 id="st-phone"
@@ -311,7 +444,7 @@ export function StudentFormModal({
             </div>
             <div className="space-y-1">
               <label htmlFor="st-sphone" className="text-xs font-semibold text-[#445C53]">
-                শিক্ষার্থীর মোবাইল (ঐচ্ছিক)
+                বিকল্প মোবাইল (ঐচ্ছিক)
               </label>
               <input
                 id="st-sphone"
@@ -325,6 +458,7 @@ export function StudentFormModal({
             </div>
           </div>
 
+          {/* Optional Address */}
           <div className="space-y-1">
             <label htmlFor="st-addr" className="text-xs font-semibold text-[#445C53]">
               ঠিকানা (ঐচ্ছিক)

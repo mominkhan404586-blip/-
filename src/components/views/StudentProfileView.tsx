@@ -24,6 +24,9 @@ import {
   getMethodDisplayBn,
   getStatusLabelBn,
   getStudentAttendanceStats,
+  getStudentBatchNames,
+  getStudentEnrollments,
+  isBatchActive,
 } from '../../utils/coachingLogic';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 
@@ -36,7 +39,8 @@ interface StudentProfileViewProps {
   onTransferBatch: (
     studentId: string,
     targetBatchId: string,
-    updateFeeToBatchDefault: boolean
+    updateFeeToBatchDefault: boolean,
+    sourceBatchId?: string
   ) => void;
   onDeleteStudent: (studentId: string) => void;
   onPayNow: (
@@ -67,8 +71,16 @@ export function StudentProfileView({
   const [confirmDeleteStudent, setConfirmDeleteStudent] = useState(false);
   const [confirmReversePaymentId, setConfirmReversePaymentId] = useState<string | null>(null);
   const [transferOpen, setTransferOpen] = useState(false);
+  const enrollments = getStudentEnrollments(student);
+  const enrolledBatchIds = new Set(enrollments.map((e) => e.batchId));
+  const availableTransferBatches = data.batches.filter(
+    (b) => isBatchActive(b) && !enrolledBatchIds.has(b.id)
+  );
+  const [sourceBatchId, setSourceBatchId] = useState(
+    enrollments[0]?.batchId || student.batchId
+  );
   const [targetBatchId, setTargetBatchId] = useState(
-    data.batches.find((b) => b.id !== student.batchId)?.id || student.batchId
+    availableTransferBatches[0]?.id || ''
   );
   const [updateFee, setUpdateFee] = useState(true);
 
@@ -157,7 +169,7 @@ export function StudentProfileView({
                 </span>
               </div>
               <p className="text-sm text-[#445C53] mt-0.5">
-                {student.className} · {getBatchName(data.batches, student.batchId)}
+                {student.className} · {getStudentBatchNames(data.batches, student)}
               </p>
               <p className="text-xs text-[#687E76] mt-0.5">
                 ভর্তি: {formatDateBn(student.joinedDate)}
@@ -187,12 +199,14 @@ export function StudentProfileView({
             <button
               type="button"
               onClick={() => {
+                const defaultSrc = enrollments[0]?.batchId || student.batchId;
+                setSourceBatchId(defaultSrc);
                 setTargetBatchId(
-                  data.batches.find((b) => b.id !== student.batchId)?.id || student.batchId
+                  data.batches.find((b) => isBatchActive(b) && b.id !== defaultSrc)?.id || ''
                 );
                 setTransferOpen(true);
               }}
-              disabled={data.batches.length < 2}
+              disabled={data.batches.filter(isBatchActive).length < 2 && enrollments.length < 2}
               className="min-h-[42px] rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#EAF2EE] disabled:opacity-50 cursor-pointer"
             >
               <ArrowRightLeft className="w-3.5 h-3.5 shrink-0" />
@@ -213,18 +227,62 @@ export function StudentProfileView({
           </div>
         </section>
 
-        {/* Guardian Info */}
+        {/* Guardian / Father Info */}
         <div className="px-4 py-3 rounded-2xl bg-white border border-[#DCE6E1] flex items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs text-[#687E76]">
-              অভিভাবক ({student.guardianRelation})
+              পিতা / অভিভাবক ({student.guardianRelation})
             </p>
-            <p className="text-sm font-bold text-[#11221B]">{student.guardianName}</p>
+            <p className="text-sm font-bold text-[#11221B] truncate">
+              {student.guardianName || student.fatherName || 'উল্লেখ করা হয়নি'}
+            </p>
           </div>
-          <span className="text-sm font-mono font-semibold text-[#445C53] tabular-nums">
+          <span className="text-sm font-mono font-semibold text-[#445C53] tabular-nums shrink-0">
             {student.phone}
           </span>
         </div>
+
+        {/* Enrolled Batches Breakdown (when enrolled in 1 or more batches) */}
+        {enrollments.length > 0 && (
+          <section className="p-4 rounded-2xl bg-white border border-[#DCE6E1] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[#11221B]">
+                ভর্তিকৃত ব্যাচ সমূহ ({enrollments.length}টি)
+              </h2>
+              <button
+                type="button"
+                onClick={onEditStudent}
+                className="text-xs font-semibold text-[#0F6B50] hover:underline cursor-pointer no-print"
+              >
+                ব্যাচ যোগ / পরিবর্তন
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {enrollments.map((enr) => {
+                const bt = data.batches.find((b) => b.id === enr.batchId);
+                return (
+                  <div
+                    key={enr.batchId}
+                    className="px-3.5 py-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#11221B] truncate">
+                        {bt ? bt.name : 'মুছে ফেলা ব্যাচ'}
+                        {bt && !isBatchActive(bt) ? ' (বন্ধ)' : ''}
+                      </p>
+                      <p className="text-[11px] text-[#687E76] truncate">
+                        {bt ? `${bt.className} · ${bt.time}` : 'পুরোনো রেকর্ড'}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold font-mono text-[#0F6B50] shrink-0">
+                      {formatCurrency(enr.monthlyFee)}/মাস
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Separate Financial Ledgers: Tuition Fee vs Other Fees */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -587,27 +645,57 @@ export function StudentProfileView({
               </button>
             </div>
             <div className="p-5 space-y-3.5">
-              <p className="text-xs text-[#687E76]">
-                বর্তমান ব্যাচ: <strong className="text-[#11221B]">{getBatchName(data.batches, student.batchId)}</strong>
-              </p>
+              {enrollments.length > 1 ? (
+                <div className="space-y-1">
+                  <label htmlFor="source-batch" className="text-xs font-semibold text-[#445C53]">
+                    কোন ব্যাচ থেকে স্থানান্তর করবেন
+                  </label>
+                  <select
+                    id="source-batch"
+                    value={sourceBatchId}
+                    onChange={(e) => {
+                      const nextSrc = e.target.value;
+                      setSourceBatchId(nextSrc);
+                    }}
+                    className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]"
+                  >
+                    {enrollments.map((enr) => (
+                      <option key={enr.batchId} value={enr.batchId}>
+                        {getBatchName(data.batches, enr.batchId)} ({formatCurrency(enr.monthlyFee)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <p className="text-xs text-[#687E76]">
+                  বর্তমান ব্যাচ:{' '}
+                  <strong className="text-[#11221B]">
+                    {getBatchName(data.batches, sourceBatchId)}
+                  </strong>
+                </p>
+              )}
               <div className="space-y-1">
                 <label htmlFor="transfer-batch" className="text-xs font-semibold text-[#445C53]">
                   নতুন ব্যাচ নির্বাচন করুন
                 </label>
-                <select
-                  id="transfer-batch"
-                  value={targetBatchId}
-                  onChange={(e) => setTargetBatchId(e.target.value)}
-                  className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]"
-                >
-                  {data.batches
-                    .filter((b) => b.id !== student.batchId)
-                    .map((b) => (
+                {availableTransferBatches.length === 0 ? (
+                  <p className="p-3 rounded-xl bg-[#F8FBFA] border border-[#DCE6E1] text-xs text-[#687E76]">
+                    স্থানান্তরের জন্য অন্য কোনো চালু ব্যাচ নেই। প্রথমে নতুন একটি ব্যাচ তৈরি বা চালু করুন।
+                  </p>
+                ) : (
+                  <select
+                    id="transfer-batch"
+                    value={targetBatchId}
+                    onChange={(e) => setTargetBatchId(e.target.value)}
+                    className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]"
+                  >
+                    {availableTransferBatches.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name} ({b.className} · {formatCurrency(b.monthlyFee)})
                       </option>
                     ))}
-                </select>
+                  </select>
+                )}
               </div>
               {targetBatch && (
                 <label className="flex items-start gap-2 text-xs text-[#445C53] cursor-pointer">
@@ -618,7 +706,7 @@ export function StudentProfileView({
                     className="mt-0.5 accent-[#0F6B50]"
                   />
                   <span>
-                    মাসিক বেতন নতুন ব্যাচের নির্ধারিত ফি ({formatCurrency(targetBatch.monthlyFee)})-এ পরিবর্তন করুন
+                    এই ব্যাচের মাসিক বেতন নতুন ব্যাচের নির্ধারিত ফি ({formatCurrency(targetBatch.monthlyFee)})-এ পরিবর্তন করুন
                   </span>
                 </label>
               )}
@@ -632,11 +720,13 @@ export function StudentProfileView({
                 </button>
                 <button
                   type="button"
+                  disabled={!targetBatchId}
                   onClick={() => {
-                    onTransferBatch(student.id, targetBatchId, updateFee);
+                    if (!targetBatchId) return;
+                    onTransferBatch(student.id, targetBatchId, updateFee, sourceBatchId);
                     setTransferOpen(false);
                   }}
-                  className="min-h-[42px] rounded-xl bg-[#0F6B50] text-white text-xs font-bold cursor-pointer"
+                  className="min-h-[42px] rounded-xl bg-[#0F6B50] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
                 >
                   স্থানান্তর করুন
                 </button>

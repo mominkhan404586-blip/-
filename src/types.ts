@@ -1,6 +1,14 @@
 export type NavTab = 'home' | 'students' | 'batches' | 'accounts' | 'more';
 
-export type AccountsSubTab = 'collect' | 'other_fees' | 'ledger' | 'expenses' | 'reports';
+export type AccountsSubTab =
+  | 'collect'
+  | 'other_fees'
+  | 'ledger'
+  | 'expenses'
+  | 'teachers'
+  | 'refunds'
+  | 'audit'
+  | 'reports';
 
 export type PaymentStatus = 'paid' | 'partial' | 'due';
 
@@ -10,6 +18,8 @@ export type PaymentMethod = 'cash' | 'mobile_banking';
 export type MobileProvider = 'bKash' | 'Nagad' | 'Rocket' | 'Other';
 
 export type FeeType = 'tuition' | 'other';
+
+export type RecordStatus = 'active' | 'voided';
 
 export type OtherFeeCategory =
   | 'ভর্তি ফি'
@@ -29,6 +39,31 @@ export type ExpenseCategory =
   | 'প্রিন্ট ও শিট'
   | 'আপ্যায়ন ও অন্যান্য';
 
+export type IncomeCategory =
+  | 'অন্যান্য আয়'
+  | 'ভর্তি ফর্ম বিক্রি'
+  | 'বই ও নোট বিক্রি'
+  | 'বিশেষ ব্যাচ / কোচিং'
+  | 'অনুদান ও অন্যান্য';
+
+export type RefundReason =
+  | 'অতিরিক্ত জমা'
+  | 'ভর্তি বাতিল'
+  | 'ভুল পেমেন্ট'
+  | 'ব্যাচ বন্ধ'
+  | 'অন্যান্য';
+
+export type AuditEntityType =
+  | 'payment'
+  | 'income'
+  | 'expense'
+  | 'refund'
+  | 'teacher_salary'
+  | 'teacher'
+  | 'student';
+
+export type AuditAction = 'create' | 'edit' | 'void' | 'restore';
+
 export type AssignScope = 'student' | 'batch' | 'class';
 
 export type NotificationKind =
@@ -38,6 +73,27 @@ export type NotificationKind =
   | 'sheet_fee'
   | 'other_fee';
 
+export interface BalanceResetOffsets {
+  monthlyIncomeOffset?: number;
+  monthlyTuitionOffset?: number;
+  monthlyOtherOffset?: number;
+  monthlyResetMonthKey?: string; // YYYY-MM; auto-clears when month changes
+
+  yearlyIncomeOffset?: number;
+  yearlyResetYearKey?: string; // YYYY; auto-clears when calendar year changes
+
+  totalIncomeOffset?: number;
+  totalTuitionOffset?: number;
+  totalOtherOffset?: number;
+
+  netBalanceOffset?: number;
+
+  lastMonthlyResetAt?: string;
+  lastYearlyResetAt?: string;
+  lastTotalResetAt?: string;
+  lastNetResetAt?: string;
+}
+
 export interface CenterSettings {
   centerName: string;
   directorName: string; // শিক্ষক / পরিচালকের নাম
@@ -45,17 +101,57 @@ export interface CenterSettings {
   address: string;
   activeMonthLabel: string;
   activeMonthKey?: string; // YYYY-MM in device local timezone for auto monthly reset
+  defaultPaymentDueDay?: number; // 1–31 default monthly tuition due day
   lastAutoRolloverAt?: string; // local ISO timestamp of last auto month reset
   receiptNote: string;
   smsTemplate: string;
   logoDataUrl?: string;
   lastBackupAt?: string;
+  balanceResets?: BalanceResetOffsets;
 }
 
 export interface CoachingClass {
   id: string;
   name: string;
   description?: string;
+}
+
+export interface TeacherAccount {
+  id: string;
+  name: string;
+  phone?: string;
+  createdAtISO: string;
+}
+
+export interface TeacherStaff {
+  id: string;
+  name: string;
+  phone: string;
+  subject?: string;
+  address?: string;
+  joinedDate: string;
+  monthlySalary: number;
+  active: boolean;
+  note?: string;
+}
+
+export interface TeacherSalaryPayment {
+  id: string;
+  teacherId: string;
+  teacherNameSnapshot: string;
+  monthKey: string; // YYYY-MM
+  monthLabel: string;
+  amount: number;
+  dateISO: string;
+  dateLabel: string;
+  method: PaymentMethod;
+  mobileProvider?: MobileProvider;
+  note?: string;
+  expenseId?: string; // linked ExpenseRecord so salary is never double-counted
+  status?: RecordStatus;
+  voidReason?: string;
+  voidedAtISO?: string;
+  updatedAtISO?: string;
 }
 
 export interface Batch {
@@ -68,6 +164,13 @@ export interface Batch {
   time: string;
   room: string;
   monthlyFee: number;
+  active?: boolean; // undefined/true = সক্রিয়, false = বন্ধ
+}
+
+export interface StudentBatchEnrollment {
+  batchId: string;
+  monthlyFee: number;
+  joinedDate?: string;
 }
 
 export interface FeeChangeRecord {
@@ -84,19 +187,23 @@ export interface Student {
   initials: string;
   classId: string;
   className: string;
-  batchId: string;
-  monthlyFee: number;
+  batchId: string; // primary batch (always kept synced with batchEnrollments[0].batchId)
+  batchEnrollments?: StudentBatchEnrollment[]; // supports 1 or multiple batches with separate fees
+  monthlyFee: number; // total monthly fee across all enrolled batches
   paidThisMonth: number;
   previousDue: number;
+  paymentDueDay?: number; // 1–31 monthly due date for reminders
+  fatherName?: string; // optional father's name
   studentPhone?: string;
   guardianName: string;
   guardianRelation: string;
-  phone: string; // Guardian phone
+  phone: string; // primary mobile / guardian phone
   address?: string;
   joinedDate: string;
   avatarTone: string;
   active: boolean;
   feeHistory: FeeChangeRecord[];
+  tuitionWaivedThroughMonthKey?: string; // YYYY-MM; months <= this key have 0 tuition due after clearing dues
 }
 
 export interface OtherFeeItem {
@@ -117,6 +224,7 @@ export interface PaymentRecord {
   id: string;
   studentId: string;
   studentNameSnapshot: string;
+  batchNameSnapshot?: string;
   amount: number;
   dateISO: string;
   dateLabel: string;
@@ -132,6 +240,26 @@ export interface PaymentRecord {
   note?: string; // reference/notes
   appliedToPreviousDue: number;
   appliedToCurrentMonth: number;
+  status?: RecordStatus; // undefined/'active' = valid, 'voided' = cancelled
+  voidReason?: string;
+  voidedAtISO?: string;
+  updatedAtISO?: string;
+}
+
+export interface IncomeRecord {
+  id: string;
+  title: string;
+  category: IncomeCategory;
+  amount: number;
+  dateISO: string;
+  dateLabel: string;
+  method: PaymentMethod;
+  mobileProvider?: MobileProvider;
+  note?: string;
+  status?: RecordStatus;
+  voidReason?: string;
+  voidedAtISO?: string;
+  updatedAtISO?: string;
 }
 
 export interface ExpenseRecord {
@@ -144,6 +272,44 @@ export interface ExpenseRecord {
   method: PaymentMethod;
   mobileProvider?: MobileProvider;
   note?: string;
+  teacherSalaryPaymentId?: string; // links to TeacherSalaryPayment to prevent double-counting
+  status?: RecordStatus;
+  voidReason?: string;
+  voidedAtISO?: string;
+  updatedAtISO?: string;
+}
+
+export interface RefundRecord {
+  id: string;
+  studentId: string;
+  studentNameSnapshot: string;
+  amount: number;
+  dateISO: string;
+  dateLabel: string;
+  reason: RefundReason;
+  feeType?: FeeType;
+  relatedPaymentId?: string;
+  method: PaymentMethod;
+  mobileProvider?: MobileProvider;
+  note?: string;
+  status?: RecordStatus;
+  voidReason?: string;
+  voidedAtISO?: string;
+  updatedAtISO?: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  entityType: AuditEntityType;
+  entityId: string;
+  action: AuditAction;
+  summary: string;
+  beforeSnapshot?: string;
+  afterSnapshot?: string;
+  reason?: string;
+  performedBy: string;
+  timestampISO: string; // local YYYY-MM-DDTHH:mm:ss
+  timestampLabel: string;
 }
 
 export interface AttendanceSession {
@@ -162,7 +328,12 @@ export interface AppData {
   students: Student[];
   otherFeeItems: OtherFeeItem[];
   payments: PaymentRecord[];
+  incomes?: IncomeRecord[];
   expenses: ExpenseRecord[];
+  teachers?: TeacherStaff[];
+  teacherSalaries?: TeacherSalaryPayment[];
+  refunds?: RefundRecord[];
+  auditLogs?: AuditLogEntry[];
   attendance: AttendanceSession[];
 }
 
@@ -183,6 +354,7 @@ export interface StudentLedgerSummary {
   otherFeesAssignedTotal: number;
   otherFeesPaid: number;
   otherFeesDue: number;
+  totalRefunded: number;
   totalPaidAll: number;
   totalDueAll: number;
   otherFeeDetails: StudentOtherFeeDue[];
@@ -194,6 +366,7 @@ export interface MonthlyIncomePoint {
   label: string;
   tuitionIncome: number;
   otherIncome: number;
+  extraIncome: number;
   totalIncome: number;
   count: number;
 }
@@ -225,24 +398,43 @@ export interface StudentMonthlyTracking {
 }
 
 export interface DashboardSummary {
-  totalStudents: number;
+  totalStudents: number; // active students count (preserved for backwards compat)
+  allStudentsCount: number; // active + inactive total students
   inactiveStudents: number;
   totalClasses: number;
-  activeBatches: number;
+  activeBatches: number; // open/active batches only
+  totalBatches: number; // active + closed batches
   monthlyExpectedTuition: number;
   tuitionCollected: number;
   otherFeeCollected: number;
-  totalCollected: number;
+  extraIncomeTotal: number; // active IncomeRecord sum
+  totalCollected: number; // tuition + other + extra (after display reset offsets)
+  grossIncomeRaw: number; // tuition + other + extra (before offsets)
   dailyIncome: number;
+  dailyExtraIncome: number;
+  dailyExpense: number;
+  dailyRefund: number;
+  dailyProfit: number;
   monthlyIncome: number;
   monthlyTuitionIncome: number;
   monthlyOtherIncome: number;
+  monthlyExtraIncome: number;
+  monthlyExpense: number;
+  monthlyRefund: number;
+  monthlyProfit: number;
   sixMonthIncome: number;
   sixMonthPotentialIncome: number;
   yearlyIncome: number;
+  yearlyExtraIncome: number;
+  yearlyExpense: number;
+  yearlyRefund: number;
+  yearlyProfit: number;
   yearlyPotentialIncome: number;
-  totalExpense: number;
-  netBalance: number;
+  totalExpense: number; // active ExpenseRecord sum (includes linked teacher salaries ONCE)
+  totalRefunds: number; // active RefundRecord sum
+  totalTeacherSalaryPaid: number; // active TeacherSalaryPayment sum (subset of totalExpense)
+  totalTeacherSalaryDue: number; // sum of active teachers' unpaid monthly salaries for active month
+  netBalance: number; // grossIncomeRaw - totalExpense - totalRefunds - netBalanceOffset
   tuitionDueTotal: number;
   otherFeeDueTotal: number;
   totalDue: number;
@@ -304,4 +496,8 @@ export interface NotificationItem {
   amount: number;
   dueDateISO?: string;
   otherFeeId?: string;
+  dueMonthsCount?: number;
+  dueMonthLabels?: string[];
+  dueDay?: number;
+  isDueDateReached?: boolean;
 }

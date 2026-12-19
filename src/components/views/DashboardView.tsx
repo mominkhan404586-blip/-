@@ -11,10 +11,11 @@ import {
 import type { AppData, BatchSummary, DashboardSummary } from '../../types';
 import {
   formatCurrency,
-  getBatchName,
   getShortMethodBn,
+  getStudentBatchNames,
   getStudentDue,
   getStudentStatus,
+  isBatchActive,
   type CollectionPeriod,
 } from '../../utils/coachingLogic';
 
@@ -47,15 +48,18 @@ export function DashboardView({
   onOpenReceipt,
   onOpenDetail,
 }: DashboardViewProps) {
+  const activeMonthKey = data.settings.activeMonthKey;
   const dueStudents = data.students
-    .filter((s) => s.active && getStudentDue(s, data.otherFeeItems) > 0)
+    .filter((s) => s.active && getStudentDue(s, data.otherFeeItems, activeMonthKey) > 0)
     .sort(
       (a, b) =>
-        getStudentDue(b, data.otherFeeItems) - getStudentDue(a, data.otherFeeItems)
+        getStudentDue(b, data.otherFeeItems, activeMonthKey) -
+        getStudentDue(a, data.otherFeeItems, activeMonthKey)
     )
     .slice(0, 5);
 
   const recentPayments = data.payments.slice(0, 4);
+  const activeBatchSummaries = batchSummaries.filter((item) => isBatchActive(item.batch));
 
   return (
     <div className="space-y-5">
@@ -126,7 +130,7 @@ export function DashboardView({
               {summary.totalStudents} জন
             </p>
             <p className="text-[11px] text-[#0F6B50] font-medium truncate">
-              {summary.totalClasses} ক্লাস · {summary.activeBatches} ব্যাচ
+              মোট {summary.allStudentsCount} জন · {summary.totalBatches} ব্যাচ
             </p>
           </div>
         </button>
@@ -136,7 +140,7 @@ export function DashboardView({
             <Wallet className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs text-[#687E76] truncate">নিট ক্যাশ ব্যালেন্স</p>
+            <p className="text-xs text-[#687E76] truncate">নিট ক্যাশ / মুনাফা</p>
             <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#11221B]">
               {formatCurrency(summary.netBalance)}
             </p>
@@ -261,8 +265,8 @@ export function DashboardView({
               </p>
             ) : (
               dueStudents.map((st) => {
-                const due = getStudentDue(st, data.otherFeeItems);
-                const status = getStudentStatus(st, data.otherFeeItems);
+                const due = getStudentDue(st, data.otherFeeItems, activeMonthKey);
+                const status = getStudentStatus(st, data.otherFeeItems, activeMonthKey);
                 return (
                   <button
                     key={st.id}
@@ -285,7 +289,7 @@ export function DashboardView({
                           {st.name}
                         </p>
                         <p className="text-xs text-[#687E76] truncate">
-                          {st.className} · {getBatchName(data.batches, st.batchId)}
+                          {st.className} · {getStudentBatchNames(data.batches, st)}
                         </p>
                       </div>
                     </div>
@@ -321,17 +325,17 @@ export function DashboardView({
             </button>
           </div>
           <div className="space-y-2">
-            {batchSummaries.length === 0 ? (
+            {activeBatchSummaries.length === 0 ? (
               <div className="p-6 rounded-2xl bg-white border border-[#DCE6E1] text-center space-y-1.5">
                 <p className="text-sm font-semibold text-[#11221B]">
-                  এখনো কোনো ব্যাচ নেই
+                  {batchSummaries.length === 0 ? 'এখনো কোনো ব্যাচ নেই' : 'কোনো চালু ব্যাচ নেই'}
                 </p>
                 <p className="text-xs text-[#687E76]">
-                  "পরিচালনা" বাটনে ক্লিক করে নতুন ক্লাস ও ব্যাচ তৈরি করুন।
+                  "পরিচালনা" বাটনে ক্লিক করে নতুন ক্লাস ও ব্যাচ তৈরি বা চালু করুন।
                 </p>
               </div>
             ) : (
-              batchSummaries.slice(0, 3).map((item) => (
+              activeBatchSummaries.slice(0, 3).map((item) => (
                 <button
                   key={item.batch.id}
                   type="button"

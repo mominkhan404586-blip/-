@@ -148,7 +148,20 @@ export function NotificationCenterModal({
                         >
                           {badge.label}
                         </span>
-                        {item.dueDateISO && (
+                        {item.dueDay && (
+                          <span
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                              item.isDueDateReached
+                                ? 'bg-[#FEECEC] text-[#B91C1C]'
+                                : 'bg-[#EAF2EE] text-[#445C53]'
+                            }`}
+                          >
+                            {item.isDueDateReached
+                              ? `তারিখ পার (${item.dueDay} তারিখ)`
+                              : `নির্ধারিত তারিখ: প্রতি মাসের ${item.dueDay}`}
+                          </span>
+                        )}
+                        {item.dueDateISO && !item.dueDay && (
                           <span className="text-[11px] text-[#687E76] font-mono">
                             শেষ তারিখ: {formatDateBn(item.dueDateISO)}
                           </span>
@@ -167,6 +180,12 @@ export function NotificationCenterModal({
                       <p className="text-xs text-[#687E76] truncate">
                         {item.title} · {item.subtitle}
                       </p>
+                      {(item.dueMonthsCount || 0) > 0 && item.dueMonthLabels && item.dueMonthLabels.length > 0 && (
+                        <p className="text-[11px] text-[#B45309] font-semibold mt-1">
+                          বকেয়া মাস ({item.dueMonthsCount}টি): {item.dueMonthLabels.slice(0, 4).join(', ')}
+                          {item.dueMonthLabels.length > 4 ? '...' : ''}
+                        </p>
+                      )}
                     </div>
                     <p className="text-sm font-bold font-mono tabular-nums text-[#B91C1C] shrink-0">
                       {formatCurrency(item.amount)}

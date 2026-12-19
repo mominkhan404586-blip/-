@@ -17,11 +17,12 @@ import type {
 import {
   computeStudentLedgerSummary,
   formatCurrency,
-  getBatchName,
   getDueStudentsByFilter,
   getPaymentsByPeriod,
   getShortMethodBn,
+  getStudentBatchNames,
   getTodayISO,
+  isBatchActive,
   summarizePayments,
   type CollectionPeriod,
   type DueListFilter,
@@ -138,7 +139,7 @@ export function DashboardDetailModal({
       ? `এই মাসে ${paymentsByPeriod.month.length}টি · ৬ মাসে ${paymentsByPeriod.six_months.length}টি · বাৎসরিক ${paymentsByPeriod.year.length}টি`
       : mode === 'due'
         ? `মোট ${allDueStudents.length} জন শিক্ষার্থীর বকেয়া রয়েছে`
-        : `সক্রিয় ${summary.totalStudents} জন · নিষ্ক্রিয় ${summary.inactiveStudents} জন · ${summary.activeBatches}টি ব্যাচ`;
+        : `সক্রিয় ${summary.totalStudents} জন · মোট ${summary.allStudentsCount} জন · মোট ${summary.totalBatches}টি ব্যাচ (চালু ${summary.activeBatches})`;
 
   return (
     <div
@@ -318,7 +319,11 @@ export function DashboardDetailModal({
                           </div>
                           <p className="text-xs text-[#445C53] mt-0.5 truncate">
                             {pay.categoryLabel} · {pay.monthLabel}
-                            {stu ? ` · ${stu.className} · ${getBatchName(data.batches, stu.batchId)}` : ''}
+                            {stu
+                              ? ` · ${stu.className} · ${getStudentBatchNames(data.batches, stu)}`
+                              : pay.batchNameSnapshot
+                                ? ` · ${pay.batchNameSnapshot}`
+                                : ''}
                           </p>
                           <p className="text-[11px] text-[#687E76] mt-0.5">
                             {getShortMethodBn(pay.method, pay.mobileProvider)} · {pay.dateLabel}
@@ -413,7 +418,7 @@ export function DashboardDetailModal({
                 <div className="space-y-2.5">
                   {visibleDueStudents.map((st) => {
                     const ledger = computeStudentLedgerSummary(data, st);
-                    const batchName = getBatchName(data.batches, st.batchId);
+                    const batchName = getStudentBatchNames(data.batches, st);
                     const defaultFeeType: FeeType =
                       ledger.totalTuitionDue > 0 ? 'tuition' : 'other';
                     const defaultOtherFeeId =
@@ -554,6 +559,11 @@ export function DashboardDetailModal({
                       <div className="min-w-0">
                         <p className="text-sm font-bold text-[#11221B] truncate">
                           {bs.batch.name}
+                          {!isBatchActive(bs.batch) && (
+                            <span className="ml-1.5 text-[10px] font-semibold text-[#687E76]">
+                              (বন্ধ)
+                            </span>
+                          )}
                         </p>
                         <p className="text-xs text-[#687E76] truncate">
                           {bs.batch.className} · {bs.batch.schedule} · {bs.batch.time}

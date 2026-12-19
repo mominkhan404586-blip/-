@@ -11,14 +11,13 @@ import { AccountsView, type PreselectedPayment } from './components/views/Accoun
 import { BatchesView } from './components/views/BatchesView';
 import { DashboardView } from './components/views/DashboardView';
 import { MoreView } from './components/views/MoreView';
-import { StudentFormModal } from './components/views/StudentFormModal';
+import { StudentFormModal, type StudentFormValues } from './components/views/StudentFormModal';
 import { StudentProfileView } from './components/views/StudentProfileView';
 import { StudentsView } from './components/views/StudentsView';
 import {
   APP_NAME_BN,
   APP_NAME_EN,
   LEGACY_STORAGE_KEYS,
-  STORAGE_KEY,
   createEmptyAppData,
 } from './data/coachingData';
 import type {
@@ -30,6 +29,7 @@ import type {
   CoachingClass,
   ExpenseCategory,
   FeeType,
+  IncomeCategory,
   MobileProvider,
   NavTab,
   OtherFeeCategory,
@@ -37,58 +37,99 @@ import type {
   PaymentMethod,
   PaymentRecord,
   PaymentStatus,
+  RefundReason,
   Student,
 } from './types';
 import {
   addStudent,
   applyAutoMonthlyRolloverIfNeeded,
   buildNotifications,
+  clearAllDues,
+  clearAllFinancials,
+  clearCollectionsAndExpenses,
   computeBatchSummaries,
   computeClassSummaries,
   computeDashboardSummary,
   computeStudentLedgerSummary,
   createOtherFeeItem,
-  deleteExpense,
   deleteOtherFeeItem,
   deleteStudent,
-  getBatchName,
+  formatCurrency,
+  getStudentBatchNames,
   parseAndValidateBackup,
   recordPayment,
+  resetAllAppData,
   resetMonthlyBillingCycle,
-  reversePayment,
+  resetMonthlyIncomeCounter,
+  resetNetBalanceCounter,
+  resetTotalIncomeCounter,
+  resetYearlyIncomeCounter,
   saveBatchAttendance,
-  saveExpense,
+  toggleBatchActive,
   toggleStudentActive,
   transferStudentBatch,
   updateStudent,
   type CollectionPeriod,
 } from './utils/coachingLogic';
+import {
+  addExpenseRecord,
+  addIncomeRecord,
+  addRefundRecord,
+  addTeacherStaff,
+  appendAuditLog,
+  deleteTeacherStaff,
+  editPayment,
+  editTeacherSalaryPayment,
+  recordTeacherSalaryPayment,
+  toggleTeacherStaffActive,
+  updateExpenseRecord,
+  updateIncomeRecord,
+  updateRefundRecord,
+  updateTeacherStaff,
+  voidExpenseRecord,
+  voidIncomeRecord,
+  voidPayment,
+  voidRefundRecord,
+  voidTeacherSalaryPayment,
+} from './utils/financeOperations';
+import {
+  DEFAULT_TEACHER_ID,
+  addTeacherAccount,
+  getTeacherStorageKey,
+  loadTeacherRegistry,
+  renameTeacherAccount,
+  saveTeacherRegistry,
+  type TeacherRegistry,
+} from './utils/teacherAccounts';
 
 /**
  * Loads persisted user data without ever seeding demo or sample records.
  * Migrates real user data safely from any legacy storage key if present.
  */
-function loadInitialData(): AppData {
+function loadInitialDataForTeacher(teacherId: string): AppData {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const key = getTeacherStorageKey(teacherId);
+    const raw = window.localStorage.getItem(key);
     if (raw) {
       const check = parseAndValidateBackup(raw);
       if (check.valid && check.data) return check.data;
     }
 
-    for (const oldKey of LEGACY_STORAGE_KEYS) {
-      const legacyRaw = window.localStorage.getItem(oldKey);
-      if (!legacyRaw) continue;
-      const check = parseAndValidateBackup(legacyRaw);
-      if (check.valid && check.data) {
-        // Skip unmodified legacy demo fixture so first-time users start completely clean
-        const looksLikeOldDemo =
-          check.data.settings.centerName === 'প্রজ্ঞা একাডেমি' &&
-          check.data.students.some((s) => s.id === 'st-1' && s.name === 'তানভীর আহমেদ') &&
-          check.data.students.length === 7 &&
-          check.data.payments.length <= 6;
-        if (!looksLikeOldDemo) {
-          return check.data;
+    if (teacherId === DEFAULT_TEACHER_ID) {
+      for (const oldKey of LEGACY_STORAGE_KEYS) {
+        const legacyRaw = window.localStorage.getItem(oldKey);
+        if (!legacyRaw) continue;
+        const check = parseAndValidateBackup(legacyRaw);
+        if (check.valid && check.data) {
+          // Skip unmodified legacy demo fixture so first-time users start completely clean
+          const looksLikeOldDemo =
+            check.data.settings.centerName === 'প্রজ্ঞা একাডেমি' &&
+            check.data.students.some((s) => s.id === 'st-1' && s.name === 'তানভীর আহমেদ') &&
+            check.data.students.length === 7 &&
+            check.data.payments.length <= 6;
+          if (!looksLikeOldDemo) {
+            return check.data;
+          }
         }
       }
     }
@@ -100,7 +141,10 @@ function loadInitialData(): AppData {
 }
 
 export default function App() {
-  const [data, setData] = useState<AppData>(loadInitialData);
+  const [teacherRegistry, setTeacherRegistry] = useState<TeacherRegistry>(loadTeacherRegistry);
+  const [data, setData] = useState<AppData>(() =>
+    loadInitialDataForTeacher(loadTeacherRegistry().activeTeacherId)
+  );
   const [showSplash, setShowSplash] = useState(true);
   const [splashFading, setSplashFading] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>('home');
@@ -139,14 +183,19 @@ export default function App() {
     };
   }, []);
 
-  // Persist every state change offline to localStorage
+  // Persist teacher registry and active teacher's isolated database offline
+  useEffect(() => {
+    saveTeacherRegistry(teacherRegistry);
+  }, [teacherRegistry]);
+
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      const storageKey = getTeacherStorageKey(teacherRegistry.activeTeacherId);
+      window.localStorage.setItem(storageKey, JSON.stringify(data));
     } catch {
       // storage full or unavailable
     }
-  }, [data]);
+  }, [data, teacherRegistry.activeTeacherId]);
 
   // Automatic monthly rollover using device's default local timezone
   useEffect(() => {
@@ -156,7 +205,9 @@ export default function App() {
         if (res.rolledOver && res.toMonthLabel) {
           window.setTimeout(() => {
             showToast(
-              `নতুন মাস "${res.toMonthLabel}" শুরু হয়েছে — মাসিক আদায় নতুন করে ০ থেকে শুরু`
+              res.yearRolledOver
+                ? `নতুন বছর ও "${res.toMonthLabel}" শুরু হয়েছে — মাসিক ও বাৎসরিক আয় ০ থেকে শুরু`
+                : `নতুন মাস "${res.toMonthLabel}" শুরু হয়েছে — মাসিক আদায় নতুন করে ০ থেকে শুরু`
             );
           }, 300);
         }
@@ -298,16 +349,61 @@ export default function App() {
     setActiveTab('accounts');
   };
 
+  const activeTeacherName = useMemo(() => {
+    const found = teacherRegistry.teachers.find(
+      (t) => t.id === teacherRegistry.activeTeacherId
+    );
+    return found?.name?.trim() || data.settings.directorName?.trim() || 'প্রধান শিক্ষক';
+  }, [teacherRegistry, data.settings.directorName]);
+
   const handleRecordPayment = (input: PaymentInput): PaymentRecord => {
     const { nextData, receipt } = recordPayment(data, input);
-    setData(nextData);
+    const auditedData: AppData = {
+      ...nextData,
+      auditLogs: appendAuditLog(nextData, {
+        entityType: 'payment',
+        entityId: receipt.id,
+        action: 'create',
+        summary: `পেমেন্ট গ্রহণ: ${receipt.studentNameSnapshot} · ${receipt.receiptNo} (${formatCurrency(receipt.amount)})`,
+        afterSnapshot: `${receipt.studentNameSnapshot} · ${receipt.categoryLabel} · ${formatCurrency(receipt.amount)} · ${receipt.dateLabel}`,
+        performedBy: activeTeacherName,
+      }),
+    };
+    setData(auditedData);
     showToast(`পেমেন্ট সফল: ${receipt.receiptNo}`);
     return receipt;
   };
 
+  const handleEditPayment = (
+    paymentId: string,
+    updates: {
+      amount: number;
+      dateISO: string;
+      forMonthKey?: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      transactionId?: string;
+      note?: string;
+    },
+    reason: string
+  ) => {
+    try {
+      setData((prev) =>
+        editPayment(prev, paymentId, updates, reason, activeTeacherName).nextData
+      );
+      showToast('পেমেন্ট সংশোধন ও অডিট লগ সংরক্ষিত হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'পেমেন্ট সংশোধন করা যায়নি');
+    }
+  };
+
+  const handleVoidPayment = (paymentId: string, reason = 'বাতিল করা হয়েছে') => {
+    setData((prev) => voidPayment(prev, paymentId, reason, activeTeacherName));
+    showToast('পেমেন্ট বাতিল (Void) করে বকেয়া হালনাগাদ করা হয়েছে');
+  };
+
   const handleReversePayment = (paymentId: string) => {
-    setData((prev) => reversePayment(prev, paymentId));
-    showToast('পেমেন্ট বাতিল করে বকেয়া হালনাগাদ করা হয়েছে');
+    handleVoidPayment(paymentId, 'শিক্ষার্থীর প্রোফাইল থেকে বাতিল');
   };
 
   const handleSaveClass = (cls: Omit<CoachingClass, 'id'>, editId?: string) => {
@@ -352,28 +448,24 @@ export default function App() {
     }
   };
 
+  const handleToggleBatchActive = (batchId: string) => {
+    const target = data.batches.find((b) => b.id === batchId);
+    const wasActive = target?.active !== false;
+    setData((prev) => toggleBatchActive(prev, batchId));
+    showToast(
+      wasActive ? 'ব্যাচটি বন্ধ করা হয়েছে (লেনদেনের ইতিহাস সংরক্ষিত)' : 'ব্যাচটি পুনরায় চালু করা হয়েছে'
+    );
+  };
+
   const handleDeleteBatch = (batchId: string) => {
     setData((prev) => ({
       ...prev,
       batches: prev.batches.filter((b) => b.id !== batchId),
     }));
-    showToast('ব্যাচ মুছে ফেলা হয়েছে');
+    showToast('ব্যাচ মুছে ফেলা হয়েছে (পূর্বের লেনদেন সংরক্ষিত)');
   };
 
-  const handleSaveStudent = (values: {
-    name: string;
-    classId: string;
-    className: string;
-    batchId: string;
-    monthlyFee: number;
-    previousDue: number;
-    joinedDate: string;
-    studentPhone?: string;
-    guardianName: string;
-    guardianRelation: string;
-    phone: string;
-    address?: string;
-  }) => {
+  const handleSaveStudent = (values: StudentFormValues) => {
     if (studentModalMode === 'edit' && selectedStudent) {
       setData((prev) => updateStudent(prev, selectedStudent.id, values));
       showToast('শিক্ষার্থীর তথ্য হালনাগাদ হয়েছে');
@@ -395,10 +487,17 @@ export default function App() {
   const handleTransferStudentBatch = (
     studentId: string,
     targetBatchId: string,
-    updateFeeToBatchDefault: boolean
+    updateFeeToBatchDefault: boolean,
+    sourceBatchId?: string
   ) => {
     setData((prev) =>
-      transferStudentBatch(prev, studentId, targetBatchId, updateFeeToBatchDefault)
+      transferStudentBatch(
+        prev,
+        studentId,
+        targetBatchId,
+        updateFeeToBatchDefault,
+        sourceBatchId
+      )
     );
     showToast('ব্যাচ পরিবর্তন সম্পন্ন হয়েছে');
   };
@@ -439,6 +538,49 @@ export default function App() {
     showToast(`হাজিরা সংরক্ষিত (উপস্থিত ${presentIds.length}, অনুপস্থিত ${absentIds.length})`);
   };
 
+  const handleAddIncome = (payload: {
+    title: string;
+    category: IncomeCategory;
+    amount: number;
+    dateISO: string;
+    method: PaymentMethod;
+    mobileProvider?: MobileProvider;
+    note?: string;
+  }) => {
+    try {
+      setData((prev) => addIncomeRecord(prev, payload, activeTeacherName).nextData);
+      showToast('অন্যান্য আয় সংরক্ষিত হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'আয় সংরক্ষণ করা যায়নি');
+    }
+  };
+
+  const handleUpdateIncome = (
+    incomeId: string,
+    payload: {
+      title: string;
+      category: IncomeCategory;
+      amount: number;
+      dateISO: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    reason?: string
+  ) => {
+    try {
+      setData((prev) => updateIncomeRecord(prev, incomeId, payload, reason, activeTeacherName));
+      showToast('আয়ের তথ্য সংশোধন হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'আয় সংশোধন করা যায়নি');
+    }
+  };
+
+  const handleVoidIncome = (incomeId: string, reason: string) => {
+    setData((prev) => voidIncomeRecord(prev, incomeId, reason, activeTeacherName));
+    showToast('আয়ের এন্ট্রি বাতিল (Void) করা হয়েছে');
+  };
+
   const handleAddExpense = (payload: {
     title: string;
     category: ExpenseCategory;
@@ -448,17 +590,246 @@ export default function App() {
     dateISO: string;
     note?: string;
   }) => {
-    setData((prev) => saveExpense(prev, payload));
-    showToast('খরচ সংরক্ষিত হয়েছে');
+    try {
+      setData((prev) => addExpenseRecord(prev, payload, activeTeacherName).nextData);
+      showToast('খরচ সংরক্ষিত হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'খরচ সংরক্ষণ করা যায়নি');
+    }
   };
 
-  const handleDeleteExpense = (expenseId: string) => {
-    setData((prev) => deleteExpense(prev, expenseId));
-    showToast('খরচের এন্ট্রি মুছে ফেলা হয়েছে');
+  const handleUpdateExpense = (
+    expenseId: string,
+    payload: {
+      title: string;
+      category: ExpenseCategory;
+      amount: number;
+      dateISO: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    reason?: string
+  ) => {
+    try {
+      setData((prev) => updateExpenseRecord(prev, expenseId, payload, reason, activeTeacherName));
+      showToast('খরচের তথ্য সংশোধন হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'খরচ সংশোধন করা যায়নি');
+    }
+  };
+
+  const handleVoidExpense = (expenseId: string, reason: string) => {
+    setData((prev) => voidExpenseRecord(prev, expenseId, reason, activeTeacherName));
+    showToast('খরচের এন্ট্রি বাতিল (Void) করা হয়েছে');
+  };
+
+  const handleAddTeacher = (payload: {
+    name: string;
+    phone: string;
+    subject?: string;
+    address?: string;
+    joinedDate: string;
+    monthlySalary: number;
+    note?: string;
+  }) => {
+    try {
+      setData((prev) => addTeacherStaff(prev, payload, activeTeacherName).nextData);
+      showToast(`শিক্ষক "${payload.name}" যুক্ত হয়েছেন`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'শিক্ষক যোগ করা যায়নি');
+    }
+  };
+
+  const handleUpdateTeacher = (
+    teacherId: string,
+    payload: {
+      name: string;
+      phone: string;
+      subject?: string;
+      address?: string;
+      joinedDate: string;
+      monthlySalary: number;
+      note?: string;
+    }
+  ) => {
+    try {
+      setData((prev) => updateTeacherStaff(prev, teacherId, payload, activeTeacherName));
+      showToast('শিক্ষকের তথ্য হালনাগাদ হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'তথ্য হালনাগাদ করা যায়নি');
+    }
+  };
+
+  const handleToggleTeacherActive = (teacherId: string) => {
+    setData((prev) => toggleTeacherStaffActive(prev, teacherId, activeTeacherName));
+    showToast('শিক্ষকের অবস্থা হালনাগাদ হয়েছে');
+  };
+
+  const handleDeleteTeacher = (teacherId: string) => {
+    setData((prev) => deleteTeacherStaff(prev, teacherId, activeTeacherName));
+    showToast('শিক্ষক তালিকা থেকে অপসারণ হয়েছে (বেতন ইতিহাস সংরক্ষিত)');
+  };
+
+  const handlePaySalary = (payload: {
+    teacherId: string;
+    monthKey: string;
+    amount: number;
+    dateISO: string;
+    method: PaymentMethod;
+    mobileProvider?: MobileProvider;
+    note?: string;
+  }) => {
+    try {
+      setData((prev) => recordTeacherSalaryPayment(prev, payload, activeTeacherName).nextData);
+      showToast('শিক্ষক সম্মানী ও খরচ সংরক্ষিত হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'সম্মানী সংরক্ষণ করা যায়নি');
+    }
+  };
+
+  const handleEditSalary = (
+    salaryId: string,
+    payload: {
+      monthKey: string;
+      amount: number;
+      dateISO: string;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    reason?: string
+  ) => {
+    try {
+      setData((prev) =>
+        editTeacherSalaryPayment(prev, salaryId, payload, reason, activeTeacherName)
+      );
+      showToast('শিক্ষক সম্মানী ও সংযুক্ত খরচ সংশোধন হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'সম্মানী সংশোধন করা যায়নি');
+    }
+  };
+
+  const handleVoidSalary = (salaryId: string, reason: string) => {
+    setData((prev) => voidTeacherSalaryPayment(prev, salaryId, reason, activeTeacherName));
+    showToast('শিক্ষক সম্মানী ও সংযুক্ত খরচ বাতিল (Void) হয়েছে');
+  };
+
+  const handleAddRefund = (payload: {
+    studentId: string;
+    studentNameSnapshot?: string;
+    amount: number;
+    dateISO: string;
+    reason: RefundReason;
+    relatedPaymentId?: string;
+    method: PaymentMethod;
+    mobileProvider?: MobileProvider;
+    note?: string;
+  }) => {
+    try {
+      setData((prev) => addRefundRecord(prev, payload, activeTeacherName).nextData);
+      showToast('রিফান্ড রেকর্ড সংরক্ষিত ও ব্যালেন্স সমন্বয় হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'রিফান্ড সংরক্ষণ করা যায়নি');
+    }
+  };
+
+  const handleUpdateRefund = (
+    refundId: string,
+    payload: {
+      amount: number;
+      dateISO: string;
+      reason: RefundReason;
+      method: PaymentMethod;
+      mobileProvider?: MobileProvider;
+      note?: string;
+    },
+    editReason?: string
+  ) => {
+    try {
+      setData((prev) =>
+        updateRefundRecord(prev, refundId, payload, editReason, activeTeacherName)
+      );
+      showToast('রিফান্ড সংশোধন হয়েছে');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'রিফান্ড সংশোধন করা যায়নি');
+    }
+  };
+
+  const handleVoidRefund = (refundId: string, reason: string) => {
+    setData((prev) => voidRefundRecord(prev, refundId, reason, activeTeacherName));
+    showToast('রিফান্ড বাতিল (Void) করা হয়েছে');
   };
 
   const handleUpdateSettings = (settings: CenterSettings) => {
     setData((prev) => ({ ...prev, settings }));
+    if (settings.directorName.trim()) {
+      setTeacherRegistry((prev) =>
+        renameTeacherAccount(
+          prev,
+          prev.activeTeacherId,
+          settings.directorName,
+          settings.phone || undefined
+        )
+      );
+    }
+  };
+
+  const handleSwitchTeacher = (teacherId: string) => {
+    if (teacherId === teacherRegistry.activeTeacherId) return;
+    // Save current teacher data immediately before loading the target teacher's database
+    try {
+      window.localStorage.setItem(
+        getTeacherStorageKey(teacherRegistry.activeTeacherId),
+        JSON.stringify(data)
+      );
+    } catch {
+      // ignore storage errors
+    }
+    const nextReg: TeacherRegistry = {
+      ...teacherRegistry,
+      activeTeacherId: teacherId,
+    };
+    saveTeacherRegistry(nextReg);
+    setTeacherRegistry(nextReg);
+    setData(loadInitialDataForTeacher(teacherId));
+    setSelectedStudentId(null);
+    setPreselectedPayment(null);
+    setStudentSearch('');
+    setStudentBatchFilter('all');
+    const teacherName = nextReg.teachers.find((t) => t.id === teacherId)?.name || 'শিক্ষক';
+    showToast(`${teacherName}-এর অ্যাকাউন্টে পরিবর্তন হয়েছে`);
+  };
+
+  const handleCreateTeacher = (name: string, phone?: string) => {
+    try {
+      window.localStorage.setItem(
+        getTeacherStorageKey(teacherRegistry.activeTeacherId),
+        JSON.stringify(data)
+      );
+    } catch {
+      // ignore storage errors
+    }
+    const { registry: nextReg, created } = addTeacherAccount(teacherRegistry, name, phone);
+    const freshData = createEmptyAppData();
+    freshData.settings.directorName = created.name;
+    if (created.phone) freshData.settings.phone = created.phone;
+    try {
+      window.localStorage.setItem(
+        getTeacherStorageKey(created.id),
+        JSON.stringify(freshData)
+      );
+    } catch {
+      // ignore storage errors
+    }
+    saveTeacherRegistry(nextReg);
+    setTeacherRegistry(nextReg);
+    setData(freshData);
+    setSelectedStudentId(null);
+    setPreselectedPayment(null);
+    setStudentSearch('');
+    setStudentBatchFilter('all');
+    showToast(`নতুন শিক্ষক অ্যাকাউন্ট "${created.name}" চালু হয়েছে`);
   };
 
   const handleRolloverMonth = (nextMonth: string) => {
@@ -471,6 +842,50 @@ export default function App() {
     setSelectedStudentId(null);
     setActiveTab('home');
     showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
+  };
+
+  const handleClearCollections = () => {
+    setData((prev) => clearCollectionsAndExpenses(prev));
+    showToast('আয়, খরচ, নিট ক্যাশ ও সকল সংগ্রহ ০ করা হয়েছে');
+  };
+
+  const handleClearDues = () => {
+    setData((prev) => clearAllDues(prev));
+    showToast('সকল শিক্ষার্থীর বকেয়া ০ করা হয়েছে');
+  };
+
+  const handleClearAllFinancials = () => {
+    setData((prev) => clearAllFinancials(prev));
+    setSelectedStudentId(null);
+    showToast('সব হিসাব, সংগ্রহ ও বকেয়া ০ করা হয়েছে');
+  };
+
+  const handleFactoryReset = () => {
+    setData((prev) => resetAllAppData(prev));
+    setSelectedStudentId(null);
+    setPreselectedPayment(null);
+    setActiveTab('home');
+    showToast('অ্যাপটি সম্পূর্ণ রিসেট করে নতুন অবস্থায় নেওয়া হয়েছে');
+  };
+
+  const handleResetMonthlyIncome = () => {
+    setData((prev) => resetMonthlyIncomeCounter(prev));
+    showToast('মাসিক আয় ০ করা হয়েছে');
+  };
+
+  const handleResetYearlyIncome = () => {
+    setData((prev) => resetYearlyIncomeCounter(prev));
+    showToast('বাৎসরিক আয় ০ করা হয়েছে');
+  };
+
+  const handleResetTotalIncome = () => {
+    setData((prev) => resetTotalIncomeCounter(prev));
+    showToast('মোট আয় ০ করা হয়েছে');
+  };
+
+  const handleResetNetBalance = () => {
+    setData((prev) => resetNetBalanceCounter(prev));
+    showToast('নেট মুনাফা / ক্যাশ ০ করা হয়েছে');
   };
 
   const handleOpenReceiptById = (paymentId: string) => {
@@ -577,6 +992,7 @@ export default function App() {
               onActiveFilterChange={setStudentActiveFilter}
               onSelectStudent={setSelectedStudentId}
               onOpenAddStudent={() => setStudentModalMode('add')}
+              onDeleteStudent={handleDeleteStudent}
             />
           ))}
 
@@ -588,6 +1004,7 @@ export default function App() {
             onSaveClass={handleSaveClass}
             onDeleteClass={handleDeleteClass}
             onSaveBatch={handleSaveBatch}
+            onToggleBatchActive={handleToggleBatchActive}
             onDeleteBatch={handleDeleteBatch}
             onSaveAttendance={handleSaveAttendance}
             onSelectStudent={handleOpenStudent}
@@ -605,11 +1022,26 @@ export default function App() {
             preselectedPayment={preselectedPayment}
             onClearPreselectedPayment={() => setPreselectedPayment(null)}
             onRecordPayment={handleRecordPayment}
-            onReversePayment={handleReversePayment}
+            onEditPayment={handleEditPayment}
+            onVoidPayment={handleVoidPayment}
             onCreateOtherFee={handleCreateOtherFee}
             onDeleteOtherFee={handleDeleteOtherFee}
+            onAddIncome={handleAddIncome}
+            onUpdateIncome={handleUpdateIncome}
+            onVoidIncome={handleVoidIncome}
             onAddExpense={handleAddExpense}
-            onDeleteExpense={handleDeleteExpense}
+            onUpdateExpense={handleUpdateExpense}
+            onVoidExpense={handleVoidExpense}
+            onAddTeacher={handleAddTeacher}
+            onUpdateTeacher={handleUpdateTeacher}
+            onToggleTeacherActive={handleToggleTeacherActive}
+            onDeleteTeacher={handleDeleteTeacher}
+            onPaySalary={handlePaySalary}
+            onEditSalary={handleEditSalary}
+            onVoidSalary={handleVoidSalary}
+            onAddRefund={handleAddRefund}
+            onUpdateRefund={handleUpdateRefund}
+            onVoidRefund={handleVoidRefund}
             onOpenReceipt={setActiveReceipt}
             onSelectStudent={handleOpenStudent}
             onToast={showToast}
@@ -618,7 +1050,9 @@ export default function App() {
 
         {activeTab === 'more' && (
           <MoreView
+            key={teacherRegistry.activeTeacherId}
             data={data}
+            summary={summary}
             notificationCount={notifications.length}
             onOpenNotifications={() => setNotifOpen(true)}
             onUpdateSettings={handleUpdateSettings}
@@ -633,6 +1067,18 @@ export default function App() {
                 },
               }))
             }
+            onClearCollections={handleClearCollections}
+            onClearDues={handleClearDues}
+            onClearAllFinancials={handleClearAllFinancials}
+            onFactoryReset={handleFactoryReset}
+            onResetMonthlyIncome={handleResetMonthlyIncome}
+            onResetYearlyIncome={handleResetYearlyIncome}
+            onResetTotalIncome={handleResetTotalIncome}
+            onResetNetBalance={handleResetNetBalance}
+            teachers={teacherRegistry.teachers}
+            activeTeacherId={teacherRegistry.activeTeacherId}
+            onSwitchTeacher={handleSwitchTeacher}
+            onCreateTeacher={handleCreateTeacher}
             onToast={showToast}
           />
         )}
@@ -658,7 +1104,9 @@ export default function App() {
             ledger={receiptLedger}
             settings={data.settings}
             batchName={
-              receiptStudent ? getBatchName(data.batches, receiptStudent.batchId) : '—'
+              receiptStudent
+                ? getStudentBatchNames(data.batches, receiptStudent)
+                : activeReceipt.batchNameSnapshot || '—'
             }
             onClose={() => setActiveReceipt(null)}
           />

@@ -1,8 +1,10 @@
 import type {
   AppData,
   ExpenseCategory,
+  IncomeCategory,
   MobileProvider,
   OtherFeeCategory,
+  RefundReason,
 } from '../types';
 
 export const APP_NAME_BN = 'হিসাবি';
@@ -34,6 +36,22 @@ export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'বিদ্যুৎ ও ইন্টারনেট',
   'প্রিন্ট ও শিট',
   'আপ্যায়ন ও অন্যান্য',
+];
+
+export const INCOME_CATEGORIES: IncomeCategory[] = [
+  'অন্যান্য আয়',
+  'ভর্তি ফর্ম বিক্রি',
+  'বই ও নোট বিক্রি',
+  'বিশেষ ব্যাচ / কোচিং',
+  'অনুদান ও অন্যান্য',
+];
+
+export const REFUND_REASONS: RefundReason[] = [
+  'অতিরিক্ত জমা',
+  'ভর্তি বাতিল',
+  'ভুল পেমেন্ট',
+  'ব্যাচ বন্ধ',
+  'অন্যান্য',
 ];
 
 export const MOBILE_PROVIDERS: { id: MobileProvider; label: string }[] = [
@@ -169,6 +187,7 @@ export function createEmptyAppData(now = new Date()): AppData {
       address: '',
       activeMonthKey,
       activeMonthLabel: formatMonthLabelBn(activeMonthKey),
+      defaultPaymentDueDay: 10,
       receiptNote: 'পেমেন্ট পরিশোধের জন্য ধন্যবাদ। রশিদটি সংরক্ষণ করুন।',
       smsTemplate: DEFAULT_SMS_TEMPLATE,
     },
@@ -177,7 +196,12 @@ export function createEmptyAppData(now = new Date()): AppData {
     students: [],
     otherFeeItems: [],
     payments: [],
+    incomes: [],
     expenses: [],
+    teachers: [],
+    teacherSalaries: [],
+    refunds: [],
+    auditLogs: [],
     attendance: [],
   };
 }
