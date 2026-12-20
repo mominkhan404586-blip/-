@@ -1,13 +1,23 @@
-name: Build BatchFee Android APK
+name: Build & Release BatchFee Android APK
 
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: batchfee-android-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-apk:
+  build-and-release:
+    name: Build BatchFee.apk & Publish Release
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -17,9 +27,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
-      - name: Setup Java 21
+      - name: Setup Java 21 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -28,30 +37,64 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Ensure Android SDK 35 & Build Tools are installed
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build web bundle
-        run: npm run build
+      - name: Install dependencies (safe without lockfile & resolves peer deps)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps --no-audit --no-fund
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
+
+      - name: Build web assets
+        run: |
+          npm run build
+          test -f dist/index.html
 
       - name: Sync Capacitor Android project
-        run: npx cap sync android
-
-      - name: Prepare Gradle environment
         run: |
+          npx cap sync android
           rm -f android/local.properties
           chmod +x android/gradlew
 
-      - name: Build BatchFee APK (Debug installable)
+      - name: Build installable BatchFee APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - name: Rename APK to BatchFee.apk
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/BatchFee.apk
+      - name: Package BatchFee.apk
+        run: |
+          mkdir -p release-output
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/BatchFee.apk
+          ls -lh release-output/BatchFee.apk
+          test -s release-output/BatchFee.apk
 
-      - name: Upload BatchFee APK artifact
+      - name: Upload APK as Workflow Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BatchFee-Android-APK
-          path: android/app/build/outputs/apk/debug/BatchFee.apk
-          retention-days: 30
+          path: release-output/BatchFee.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish BatchFee.apk to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('BatchFee {0}', github.ref_name) || 'BatchFee Android APK (Latest)' }}
+          body: |
+            **BatchFee — Smart Fee Management** (Android APK)
+
+            - নিচের **BatchFee.apk** ফাইলে ক্লিক করে সরাসরি ডাউনলোড ও আপনার Android ফোনে ইনস্টল করুন।
+            - প্যাকেজ নাম: `com.hishabi.app` (আপনার পূর্বের সব অফলাইন ডেটা অক্ষত থাকবে)।
+            - বিল্ড নম্বর: `#${{ github.run_number }}`
+          files: release-output/BatchFee.apk
+          draft: false
+          prerelease: false
+          make_latest: 'true'
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
