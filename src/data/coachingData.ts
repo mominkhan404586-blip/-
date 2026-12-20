@@ -19,7 +19,7 @@ import {
 
 export const APP_NAME_BN = 'BatchFee';
 export const APP_NAME_EN = 'BatchFee';
-export const APP_VERSION = '1.0.0';
+export const APP_VERSION = '1.0.2';
 
 export const STORAGE_KEY = 'hishabi_coaching_db_v2';
 export const LEGACY_STORAGE_KEYS = ['pratyay_coaching_db_v1'];

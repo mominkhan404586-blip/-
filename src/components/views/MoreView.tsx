@@ -1,3 +1,5 @@
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import {
   Bell,
   CalendarSync,
@@ -6,6 +8,7 @@ import {
   ImagePlus,
   Monitor,
   Moon,
+  RefreshCw,
   RotateCcw,
   Save,
   Smartphone,
@@ -15,7 +18,7 @@ import {
   UserCheck,
   UserPlus,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   APP_NAME_EN,
   APP_VERSION,
@@ -159,9 +162,113 @@ export function MoreView({
   const [pendingRestore, setPendingRestore] = useState<AppData | null>(null);
   const [pendingReset, setPendingReset] = useState<ResetAction | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
+  const [installedVersion, setInstalledVersion] = useState(APP_VERSION);
+  const [installedBuild, setInstalledBuild] = useState<number | null>(null);
+  const [updateChecking, setUpdateChecking] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<{
+    status: 'idle' | 'latest' | 'available' | 'error';
+    latestVersion?: string;
+    latestBuild?: number;
+    downloadUrl?: string;
+    message?: string;
+  }>({ status: 'idle' });
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    const readNativeInfo = async () => {
+      try {
+        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('App')) {
+          const info = await Promise.resolve(CapacitorApp.getInfo());
+          if (!active || !info) return;
+          if (info.version) setInstalledVersion(info.version);
+          const parsedBuild = Number(info.build);
+          if (Number.isFinite(parsedBuild) && parsedBuild > 0) {
+            setInstalledBuild(parsedBuild);
+          }
+        }
+      } catch {
+        // fallback cleanly to APP_VERSION on web or older devices
+      }
+    };
+    void readNativeInfo();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleCheckForUpdate = async () => {
+    if (updateChecking) return;
+    setUpdateChecking(true);
+    try {
+      const resp = await fetch(
+        'https://api.github.com/repos/mominkhan404586-blip/-/releases/latest',
+        { headers: { Accept: 'application/vnd.github+json' } }
+      );
+      if (!resp.ok) {
+        throw new Error('আপডেট তথ্য পাওয়া যায়নি।');
+      }
+      const rel = (await resp.json()) as {
+        name?: string;
+        body?: string;
+        html_url?: string;
+        assets?: { name?: string; browser_download_url?: string }[];
+      };
+      const apkAsset = rel.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'));
+      const downloadUrl =
+        apkAsset?.browser_download_url ||
+        'https://github.com/mominkhan404586-blip/-/releases/download/latest/BatchFee.apk';
+
+      const codeMatch = rel.body?.match(/versionCode\s*`?(\d+)`?/i);
+      const verMatch =
+        rel.body?.match(/v(\d+\.\d+\.\d+)/i) || rel.name?.match(/v(\d+\.\d+\.\d+)/i);
+      const latestBuild = codeMatch ? Number(codeMatch[1]) : undefined;
+      const latestVersion = verMatch ? verMatch[1] : undefined;
+
+      const isNewerByCode =
+        latestBuild !== undefined &&
+        installedBuild !== null &&
+        latestBuild > installedBuild;
+      const isNewerByVer = (() => {
+        if (!latestVersion) return false;
+        const a = latestVersion.split('.').map(Number);
+        const b = installedVersion.split('.').map(Number);
+        for (let i = 0; i < 3; i += 1) {
+          const av = a[i] || 0;
+          const bv = b[i] || 0;
+          if (av !== bv) return av > bv;
+        }
+        return false;
+      })();
+
+      if (isNewerByCode || isNewerByVer) {
+        setUpdateInfo({
+          status: 'available',
+          latestVersion,
+          latestBuild,
+          downloadUrl,
+          message: `নতুন আপডেট পাওয়া গেছে${latestVersion ? ` (v${latestVersion})` : ''}। পুরোনো অ্যাপ আনইনস্টল না করেই সরাসরি আপডেট করুন।`,
+        });
+      } else {
+        setUpdateInfo({
+          status: 'latest',
+          latestVersion: latestVersion || installedVersion,
+          latestBuild,
+          downloadUrl,
+          message: 'আপনি ইতিমধ্যেই সর্বশেষ সংস্করণ ব্যবহার করছেন।',
+        });
+      }
+    } catch {
+      setUpdateInfo({
+        status: 'error',
+        message: 'ইন্টারনেট সংযোগ নেই বা এই মুহূর্তে আপডেট যাচাই করা যায়নি।',
+      });
+    } finally {
+      setUpdateChecking(false);
+    }
+  };
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
@@ -950,23 +1057,68 @@ export function MoreView({
         </div>
       </div>
 
-      {/* About Section — BatchFee */}
-      <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 flex items-center gap-3.5">
-        <img
-          src="/batchfee-logo.png"
-          alt={APP_NAME_EN}
-          className="w-14 h-14 rounded-2xl object-contain shrink-0"
-        />
-        <div className="min-w-0">
-          <p className="text-base font-bold text-[#11221B]">
-            Batch<span className="text-[#F97316]">Fee</span>
-          </p>
-          <p className="text-xs text-[#687E76] mt-0.5">
-            Smart Fee Management · সংস্করণ {APP_VERSION}
-          </p>
-          <p className="text-[11px] text-[#0F6B50] font-medium mt-0.5">
-            সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।
-          </p>
+      {/* About & In-Place Update Section — BatchFee */}
+      <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3.5">
+        <div className="flex items-center gap-3.5">
+          <img
+            src="/batchfee-logo.png"
+            alt={APP_NAME_EN}
+            className="w-14 h-14 rounded-2xl object-contain shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold text-[#11221B]">
+              Batch<span className="text-[#F97316]">Fee</span>
+            </p>
+            <p className="text-xs text-[#687E76] mt-0.5">
+              Smart Fee Management · সংস্করণ {installedVersion}
+              {installedBuild ? ` (Build ${installedBuild})` : ''}
+            </p>
+            <p className="text-[11px] text-[#0F6B50] font-medium mt-0.5">
+              সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-[#EAF2EE] space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-[#445C53]">
+              আপডেট করলে পুরোনো অ্যাপ মুছতে হবে না—সব ডেটা অক্ষত থাকবে।
+            </p>
+            <button
+              type="button"
+              onClick={handleCheckForUpdate}
+              disabled={updateChecking}
+              className="min-h-[38px] px-3.5 rounded-xl bg-[#E3F2EC] hover:bg-[#D4EAE1] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${updateChecking ? 'animate-spin' : ''}`} />
+              {updateChecking ? 'চেক হচ্ছে...' : 'আপডেট চেক করুন'}
+            </button>
+          </div>
+
+          {updateInfo.status !== 'idle' && (
+            <div
+              className={`rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2 border ${
+                updateInfo.status === 'available'
+                  ? 'bg-[#FFF2E6] border-[#F97316]/40 text-[#9A3412]'
+                  : updateInfo.status === 'latest'
+                  ? 'bg-[#E3F2EC] border-[#0F6B50]/25 text-[#0B533E]'
+                  : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53]'
+              }`}
+            >
+              <span className="font-medium">{updateInfo.message}</span>
+              {updateInfo.status === 'available' && updateInfo.downloadUrl && (
+                <a
+                  href={updateInfo.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[34px] px-3 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  আপডেট ডাউনলোড
+                </a>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

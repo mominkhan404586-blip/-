@@ -99,14 +99,58 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           chmod +x android/gradlew
 
+      - name: Restore persistent debug keystore fallback
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: batchfee-debug-keystore-v1
+
+      - name: Prepare signing and version metadata
+        id: build_meta
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VER_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VER_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          echo "version_code=${VER_CODE}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/batchfee-release.jks"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/batchfee-release.jks" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+            echo "Using permanent release keystore for seamless in-place updates (v${VER_NAME} / code ${VER_CODE})."
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "Release keystore secrets not set yet; using cached debug keystore so updates stay compatible (v${VER_NAME} / code ${VER_CODE})."
+          fi
+
       - name: Build installable BatchFee APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          VER_CODE="${{ steps.build_meta.outputs.version_code }}"
+          VER_NAME="${{ steps.build_meta.outputs.version_name }}"
+          if [ "${{ steps.build_meta.outputs.mode }}" = "release" ]; then
+            ./gradlew assembleRelease -PbatchfeeVersionCode="${VER_CODE}" -PbatchfeeVersionName="${VER_NAME}" --no-daemon --stacktrace
+          else
+            ./gradlew assembleDebug -PbatchfeeVersionCode="${VER_CODE}" -PbatchfeeVersionName="${VER_NAME}" --no-daemon --stacktrace
+          fi
 
       - name: Package BatchFee.apk
         run: |
           mkdir -p release-output
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-output/BatchFee.apk
+          if [ "${{ steps.build_meta.outputs.mode }}" = "release" ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk release-output/BatchFee.apk
+          else
+            cp android/app/build/outputs/apk/debug/app-debug.apk release-output/BatchFee.apk
+          fi
+          rm -f "${RUNNER_TEMP}/batchfee-release.jks"
           ls -lh release-output/BatchFee.apk
           test -s release-output/BatchFee.apk
 
@@ -122,13 +166,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('BatchFee {0}', github.ref_name) || 'BatchFee Android APK (Latest)' }}
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('BatchFee {0}', github.ref_name) || format('BatchFee v{0} (Build #{1})', steps.build_meta.outputs.version_name, github.run_number) }}
           body: |
             **BatchFee — Smart Fee Management** (Android APK)
 
-            - নিচের **BatchFee.apk** ফাইলে ক্লিক করে সরাসরি ডাউনলোড ও আপনার Android ফোনে ইনস্টল করুন।
-            - প্যাকেজ নাম: `com.hishabi.app` (আপনার পূর্বের সব অফলাইন ডেটা অক্ষত থাকবে)।
-            - বিল্ড নম্বর: `#${{ github.run_number }}`
+            - ভার্সন: `v${{ steps.build_meta.outputs.version_name }}` (versionCode `${{ steps.build_meta.outputs.version_code }}`)
+            - সাইনিং ধরন: `${{ steps.build_meta.outputs.mode == 'release' && 'Permanent Release Key' || 'Cached Debug Key' }}`
+            - প্যাকেজ নাম: `com.hishabi.app` (পুরোনো অ্যাপ আনইনস্টল না করেই সরাসরি **Update** করা যাবে এবং আপনার সব অফলাইন ডেটা অক্ষত থাকবে।)
+            - নিচের **BatchFee.apk** ফাইলে ট্যাপ করে সরাসরি ডাউনলোড করুন।
           files: release-output/BatchFee.apk
           draft: false
           prerelease: false

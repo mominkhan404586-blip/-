@@ -216,6 +216,9 @@ html.dark .bg-\[\#FFF2E6\] {
 html.dark .text-\[\#EA580C\] {
   color: #fb923c !important;
 }
+html.dark .text-\[\#9A3412\] {
+  color: #fdba74 !important;
+}
 
 /* Borders */
 html.dark .border-\[\#DCE6E1\],
