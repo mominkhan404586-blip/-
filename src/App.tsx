@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { SplashScreen } from '@capacitor/splash-screen';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DashboardDetailModal,
   type DashboardDetailMode,
@@ -188,16 +191,11 @@ export default function App() {
   // Brief branded BatchFee splash screen on cold launch (also explicitly dismiss native SplashScreen)
   useEffect(() => {
     try {
-      const win = window as unknown as {
-        Capacitor?: {
-          Plugins?: {
-            SplashScreen?: { hide?: () => Promise<void> | void };
-          };
-        };
-      };
-      win.Capacitor?.Plugins?.SplashScreen?.hide?.();
+      if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('SplashScreen')) {
+        void Promise.resolve(SplashScreen.hide()).catch(() => {});
+      }
     } catch {
-      // ignore on web
+      // ignore if native plugin is unavailable
     }
     const fadeTimer = window.setTimeout(() => setSplashFading(true), 300);
     const hideTimer = window.setTimeout(() => setShowSplash(false), 550);
@@ -300,11 +298,11 @@ export default function App() {
     };
   }, []);
 
-  // Android hardware / gesture Back Button support via Capacitor App plugin (when running inside APK)
+  // Android hardware / gesture Back Button support via official @capacitor/app plugin.
+  // Stores the latest handler in a ref so the native listener is registered once cleanly.
+  const backButtonHandlerRef = useRef<() => boolean>(() => false);
   useEffect(() => {
-    let cleanup: (() => void) | undefined;
-
-    const handleBackAction = () => {
+    backButtonHandlerRef.current = () => {
       if (dashboardDetailMode) {
         setDashboardDetailMode(null);
         return true;
@@ -335,45 +333,6 @@ export default function App() {
       }
       return false;
     };
-
-    const win = window as unknown as {
-      Capacitor?: {
-        Plugins?: {
-          App?: {
-            addListener?: (
-              event: string,
-              cb: () => void
-            ) => Promise<{ remove: () => void }>;
-            exitApp?: () => void;
-          };
-        };
-      };
-    };
-
-    const capApp = win.Capacitor?.Plugins?.App;
-    if (capApp?.addListener) {
-      let handle: { remove: () => void } | undefined;
-      capApp
-        .addListener('backButton', () => {
-          const handled = handleBackAction();
-          if (!handled && capApp.exitApp) {
-            capApp.exitApp();
-          }
-        })
-        .then((h) => {
-          handle = h;
-        })
-        .catch(() => {});
-      cleanup = () => {
-        try {
-          handle?.remove();
-        } catch {
-          // ignore cleanup errors
-        }
-      };
-    }
-
-    return cleanup;
   }, [
     dashboardDetailMode,
     notifOpen,
@@ -383,6 +342,56 @@ export default function App() {
     selectedStudentId,
     activeTab,
   ]);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !Capacitor.isPluginAvailable('App')) {
+      return undefined;
+    }
+
+    let disposed = false;
+    let listenerHandle: PluginListenerHandle | undefined;
+
+    const registerBackButtonListener = async () => {
+      try {
+        // Promise.resolve safely handles both Promise-based (@capacitor/app wrapper)
+        // and synchronous native bridge handles so ".then is not a function" can never occur.
+        const handle = await Promise.resolve(
+          CapacitorApp.addListener('backButton', () => {
+            try {
+              const handled = backButtonHandlerRef.current();
+              if (!handled) {
+                void Promise.resolve(CapacitorApp.exitApp()).catch(() => {});
+              }
+            } catch {
+              // keep UI responsive even if back handler throws
+            }
+          })
+        );
+        if (disposed) {
+          if (typeof handle?.remove === 'function') {
+            void Promise.resolve(handle.remove()).catch(() => {});
+          }
+        } else {
+          listenerHandle = handle;
+        }
+      } catch {
+        // safely fall back if native App listener is unavailable on this device
+      }
+    };
+
+    void registerBackButtonListener();
+
+    return () => {
+      disposed = true;
+      try {
+        if (typeof listenerHandle?.remove === 'function') {
+          void Promise.resolve(listenerHandle.remove()).catch(() => {});
+        }
+      } catch {
+        // ignore cleanup errors
+      }
+    };
+  }, []);
 
   const showToast = (message: string) => {
     setToast(message);
