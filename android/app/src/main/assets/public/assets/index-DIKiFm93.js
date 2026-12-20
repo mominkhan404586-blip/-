@@ -1,5 +1,27 @@
 // \0rolldown/runtime.js
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJSMin = (cb, mod) => () => (mod || (cb((mod = { exports: {} }).exports, mod, mod.exports), cb = null), mod.exports);
+var __copyProps = (to, from, except, desc) => {
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
+	}
+	return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+	value: mod,
+	enumerable: true
+}) : target, mod));
 // \0vite/modulepreload-polyfill.js
 (function polyfill() {
 	const relList = document.createElement("link").relList;
@@ -11460,14 +11482,14 @@ var defaultAttributes = {
 	strokeLinejoin: "round"
 };
 // node_modules/lucide-react/dist/esm/Icon.js
-var import_react = require_react();
+var import_react$1 = /* @__PURE__ */ __toESM(require_react()), import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
-var Icon = import_react.forwardRef(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode, ...rest }, ref) => import_react.createElement("svg", {
+var Icon = import_react$1.forwardRef(({ color = "currentColor", size = 24, strokeWidth = 2, absoluteStrokeWidth, className = "", children, iconNode, ...rest }, ref) => import_react$1.createElement("svg", {
 	ref,
 	...defaultAttributes,
 	width: size,
@@ -11477,7 +11499,7 @@ var Icon = import_react.forwardRef(({ color = "currentColor", size = 24, strokeW
 	className: mergeClasses("lucide", className),
 	...!children && !hasA11yProp(rest) && { "aria-hidden": "true" },
 	...rest
-}, [...iconNode.map(([tag, attrs]) => import_react.createElement(tag, attrs)), ...Array.isArray(children) ? children : [children]]));
+}, [...iconNode.map(([tag, attrs]) => import_react$1.createElement(tag, attrs)), ...Array.isArray(children) ? children : [children]]));
 // node_modules/lucide-react/dist/esm/createLucideIcon.js
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -11486,7 +11508,7 @@ var Icon = import_react.forwardRef(({ color = "currentColor", size = 24, strokeW
 * See the LICENSE file in the root directory of this source tree.
 */
 var createLucideIcon = (iconName, iconNode) => {
-	const Component = import_react.forwardRef(({ className, ...props }, ref) => import_react.createElement(Icon, {
+	const Component = import_react$1.forwardRef(({ className, ...props }, ref) => import_react$1.createElement(Icon, {
 		ref,
 		iconNode,
 		className: mergeClasses(`lucide-${toKebabCase(toPascalCase(iconName))}`, `lucide-${iconName}`, className),
@@ -11551,6 +11573,47 @@ var ArrowUpRight = createLucideIcon("arrow-up-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Ban = createLucideIcon("ban", [["path", {
+	d: "M4.929 4.929 19.07 19.071",
+	key: "196cmz"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "10",
+	key: "1mglay"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Banknote = createLucideIcon("banknote", [
+	["rect", {
+		width: "20",
+		height: "12",
+		x: "2",
+		y: "6",
+		rx: "2",
+		key: "9lu3g6"
+	}],
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "2",
+		key: "1c9p78"
+	}],
+	["path", {
+		d: "M6 12h.01M18 12h.01",
+		key: "113zkx"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Bell = createLucideIcon("bell", [["path", {
 	d: "M10.268 21a2 2 0 0 0 3.464 0",
 	key: "vwvbt9"
@@ -11571,6 +11634,58 @@ var BookOpen = createLucideIcon("book-open", [["path", {
 	d: "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
 	key: "ruj8y"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CalendarDays = createLucideIcon("calendar-days", [
+	["path", {
+		d: "M8 2v4",
+		key: "1cmpym"
+	}],
+	["path", {
+		d: "M16 2v4",
+		key: "4m81vk"
+	}],
+	["rect", {
+		width: "18",
+		height: "18",
+		x: "3",
+		y: "4",
+		rx: "2",
+		key: "1hopcy"
+	}],
+	["path", {
+		d: "M3 10h18",
+		key: "8toen8"
+	}],
+	["path", {
+		d: "M8 14h.01",
+		key: "6423bh"
+	}],
+	["path", {
+		d: "M12 14h.01",
+		key: "1etili"
+	}],
+	["path", {
+		d: "M16 14h.01",
+		key: "1gbofw"
+	}],
+	["path", {
+		d: "M8 18h.01",
+		key: "lrp35t"
+	}],
+	["path", {
+		d: "M12 18h.01",
+		key: "mhygvu"
+	}],
+	["path", {
+		d: "M16 18h.01",
+		key: "kzsmim"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -11665,6 +11780,52 @@ var ChevronDown = createLucideIcon("chevron-down", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronLeft = createLucideIcon("chevron-left", [["path", {
+	d: "m15 18-6-6 6-6",
+	key: "1wnfg3"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronRight = createLucideIcon("chevron-right", [["path", {
+	d: "m9 18 6-6-6-6",
+	key: "mthhwq"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronsLeft = createLucideIcon("chevrons-left", [["path", {
+	d: "m11 17-5-5 5-5",
+	key: "13zhaf"
+}], ["path", {
+	d: "m18 17-5-5 5-5",
+	key: "h8a8et"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronsRight = createLucideIcon("chevrons-right", [["path", {
+	d: "m6 17 5-5-5-5",
+	key: "xnjwq"
+}], ["path", {
+	d: "m13 17 5-5-5-5",
+	key: "17xmmf"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Copy = createLucideIcon("copy", [["rect", {
 	width: "14",
 	height: "14",
@@ -11723,6 +11884,21 @@ var Download = createLucideIcon("download", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Eye = createLucideIcon("eye", [["path", {
+	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+	key: "1nclc0"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var FileSpreadsheet = createLucideIcon("file-spreadsheet", [
 	["path", {
 		d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
@@ -11747,6 +11923,28 @@ var FileSpreadsheet = createLucideIcon("file-spreadsheet", [
 	["path", {
 		d: "M14 17h2",
 		key: "10kma7"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Globe = createLucideIcon("globe", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",
+		key: "13o1zl"
+	}],
+	["path", {
+		d: "M2 12h20",
+		key: "9i4pu4"
 	}]
 ]);
 /**
@@ -11848,12 +12046,65 @@ var MessageSquare = createLucideIcon("message-square", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Monitor = createLucideIcon("monitor", [
+	["rect", {
+		width: "20",
+		height: "14",
+		x: "2",
+		y: "3",
+		rx: "2",
+		key: "48i651"
+	}],
+	["line", {
+		x1: "8",
+		x2: "16",
+		y1: "21",
+		y2: "21",
+		key: "1svkeh"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "17",
+		y2: "21",
+		key: "vw1qmm"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Moon = createLucideIcon("moon", [["path", {
+	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
+	key: "kfwtm"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var PenLine = createLucideIcon("pen-line", [["path", {
 	d: "M13 21h8",
 	key: "1jsn5i"
 }], ["path", {
 	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
 	key: "1a8usu"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Pencil = createLucideIcon("pencil", [["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}], ["path", {
+	d: "m15 5 4 4",
+	key: "1mk7zo"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -11941,6 +12192,19 @@ var Receipt = createLucideIcon("receipt", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
+	d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
+	key: "1357e3"
+}], ["path", {
+	d: "M3 3v5h5",
+	key: "1xhq8a"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Save = createLucideIcon("save", [
 	["path", {
 		d: "M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",
@@ -12009,6 +12273,52 @@ var Smartphone = createLucideIcon("smartphone", [["rect", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Sun = createLucideIcon("sun", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "4",
+		key: "4exip2"
+	}],
+	["path", {
+		d: "M12 2v2",
+		key: "tus03m"
+	}],
+	["path", {
+		d: "M12 20v2",
+		key: "1lh1kg"
+	}],
+	["path", {
+		d: "m4.93 4.93 1.41 1.41",
+		key: "149t6j"
+	}],
+	["path", {
+		d: "m17.66 17.66 1.41 1.41",
+		key: "ptbguv"
+	}],
+	["path", {
+		d: "M2 12h2",
+		key: "1t8f8n"
+	}],
+	["path", {
+		d: "M20 12h2",
+		key: "1q8mjw"
+	}],
+	["path", {
+		d: "m6.34 17.66-1.41 1.41",
+		key: "1m8zz5"
+	}],
+	["path", {
+		d: "m19.07 4.93-1.41 1.41",
+		key: "1shlcs"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Trash2 = createLucideIcon("trash-2", [
 	["path", {
 		d: "M10 11v6",
@@ -12031,6 +12341,32 @@ var Trash2 = createLucideIcon("trash-2", [
 		key: "e791ji"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var TrendingDown = createLucideIcon("trending-down", [["path", {
+	d: "M16 17h6v-6",
+	key: "t6n2it"
+}], ["path", {
+	d: "m22 17-8.5-8.5-5 5L2 7",
+	key: "x473p"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var TrendingUp = createLucideIcon("trending-up", [["path", {
+	d: "M16 7h6v6",
+	key: "box55l"
+}], ["path", {
+	d: "m22 7-8.5 8.5-5-5L2 17",
+	key: "1t1m79"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -12131,6 +12467,53 @@ var UserPlus = createLucideIcon("user-plus", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var UserX = createLucideIcon("user-x", [
+	["path", {
+		d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+		key: "1yyitq"
+	}],
+	["circle", {
+		cx: "9",
+		cy: "7",
+		r: "4",
+		key: "nufk8"
+	}],
+	["line", {
+		x1: "17",
+		x2: "22",
+		y1: "8",
+		y2: "13",
+		key: "3nzzx3"
+	}],
+	["line", {
+		x1: "22",
+		x2: "17",
+		y1: "8",
+		y2: "13",
+		key: "1swrse"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var User = createLucideIcon("user", [["path", {
+	d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
+	key: "975kel"
+}], ["circle", {
+	cx: "12",
+	cy: "7",
+	r: "4",
+	key: "17ys0d"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Users = createLucideIcon("users", [
 	["path", {
 		d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
@@ -12213,10 +12596,243 @@ var X = createLucideIcon("x", [["path", {
 	d: "m6 6 12 12",
 	key: "d8bk6v"
 }]]);
-// src/data/coachingData.ts
+// src/utils/dateSystem.ts
 var import_client = require_client();
-var APP_NAME_BN = "হিসাবি";
-var APP_NAME_EN = "Hishabi";
+var BN_FULL_MONTHS = [
+	"জানুয়ারি",
+	"ফেব্রুয়ারি",
+	"মার্চ",
+	"এপ্রিল",
+	"মে",
+	"জুন",
+	"জুলাই",
+	"আগস্ট",
+	"সেপ্টেম্বর",
+	"অক্টোবর",
+	"নভেম্বর",
+	"ডিসেম্বর"
+];
+var BN_SHORT_MONTHS = [
+	"জানু",
+	"ফেব্রু",
+	"মার্চ",
+	"এপ্রিল",
+	"মে",
+	"জুন",
+	"জুলাই",
+	"আগস্ট",
+	"সেপ্টে",
+	"অক্টো",
+	"নভে",
+	"ডিসে"
+];
+var EN_FULL_MONTHS = [
+	"January",
+	"February",
+	"March",
+	"April",
+	"May",
+	"June",
+	"July",
+	"August",
+	"September",
+	"October",
+	"November",
+	"December"
+];
+var EN_SHORT_MONTHS = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec"
+];
+var BN_DIGITS = [
+	"০",
+	"১",
+	"২",
+	"৩",
+	"৪",
+	"৫",
+	"৬",
+	"৭",
+	"৮",
+	"৯"
+];
+function toBnDigits(num) {
+	return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)] || d);
+}
+function fromBnDigits(input) {
+	return input.replace(/[০-৯]/g, (ch) => {
+		const idx = BN_DIGITS.indexOf(ch);
+		return idx >= 0 ? String(idx) : ch;
+	});
+}
+/**
+* Returns the device's default IANA timezone (e.g., "Asia/Dhaka" in Bangladesh,
+* or whatever local timezone the device is configured to use).
+*/
+function getDeviceTimeZone() {
+	try {
+		return Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+	} catch {
+		return "Local";
+	}
+}
+/**
+* Extracts exact local date/time parts for a given Date in the specified
+* timezone (or the device's default local timezone when omitted).
+*/
+function getLocalDateParts(date = /* @__PURE__ */ new Date(), timeZone) {
+	if (!timeZone) return {
+		year: date.getFullYear(),
+		month: date.getMonth() + 1,
+		day: date.getDate(),
+		hour: date.getHours(),
+		minute: date.getMinutes(),
+		second: date.getSeconds()
+	};
+	try {
+		const parts = new Intl.DateTimeFormat("en-CA", {
+			timeZone,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			hour12: false
+		}).formatToParts(date);
+		const get = (type) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+		const hourRaw = get("hour");
+		return {
+			year: get("year"),
+			month: get("month"),
+			day: get("day"),
+			hour: hourRaw === 24 ? 0 : hourRaw,
+			minute: get("minute"),
+			second: get("second")
+		};
+	} catch {
+		return {
+			year: date.getFullYear(),
+			month: date.getMonth() + 1,
+			day: date.getDate(),
+			hour: date.getHours(),
+			minute: date.getMinutes(),
+			second: date.getSeconds()
+		};
+	}
+}
+function getLocalDateISO$1(date = /* @__PURE__ */ new Date(), timeZone) {
+	const { year, month, day } = getLocalDateParts(date, timeZone);
+	return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+function getLocalDateTimeISO(date = /* @__PURE__ */ new Date(), timeZone) {
+	const { year, month, day, hour, minute, second } = getLocalDateParts(date, timeZone);
+	return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}T${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:${String(second).padStart(2, "0")}`;
+}
+function getLocalMonthKey(date = /* @__PURE__ */ new Date(), timeZone) {
+	const { year, month } = getLocalDateParts(date, timeZone);
+	return `${year}-${String(month).padStart(2, "0")}`;
+}
+function getLocalYear(date = /* @__PURE__ */ new Date(), timeZone) {
+	return getLocalDateParts(date, timeZone).year;
+}
+function parseMonthKey(monthKey) {
+	const m = /^(\d{4})-(\d{2})$/.exec(monthKey.trim());
+	if (!m) return null;
+	const year = Number(m[1]);
+	const month = Number(m[2]);
+	if (month < 1 || month > 12 || year < 1900 || year > 2999) return null;
+	return {
+		year,
+		month
+	};
+}
+function shiftMonthKey(monthKey, deltaMonths) {
+	const parsed = parseMonthKey(monthKey);
+	if (!parsed) return monthKey;
+	const d = new Date(parsed.year, parsed.month - 1 + deltaMonths, 1);
+	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+function shiftYearInMonthKey(monthKey, deltaYears) {
+	return shiftMonthKey(monthKey, deltaYears * 12);
+}
+function formatMonthLabel(monthKey, lang = "bn") {
+	const parsed = parseMonthKey(monthKey);
+	if (!parsed) return monthKey;
+	const monthIdx = parsed.month - 1;
+	if (lang === "en") {
+		const monthName = EN_FULL_MONTHS[monthIdx];
+		return monthName ? `${monthName} ${parsed.year}` : monthKey;
+	}
+	const monthName = BN_FULL_MONTHS[monthIdx];
+	return monthName ? `${monthName} ${toBnDigits(parsed.year)}` : monthKey;
+}
+function formatYearLabel(year, lang = "bn") {
+	return lang === "en" ? String(year) : toBnDigits(year);
+}
+function formatDateLocalized(iso, lang = "bn") {
+	const parts = iso.split("-");
+	if (parts.length !== 3) return iso;
+	const year = parts[0];
+	const monthIdx = Number(parts[1]) - 1;
+	const day = parts[2];
+	if (lang === "en") return `${day} ${EN_SHORT_MONTHS[monthIdx] || parts[1]} ${year}`;
+	return `${day} ${BN_SHORT_MONTHS[monthIdx] || parts[1]} ${year}`;
+}
+function parseMonthLabelToKey(label) {
+	if (!label) return void 0;
+	const trimmed = label.trim();
+	if (/^\d{4}-\d{2}$/.test(trimmed)) return trimmed;
+	const normalized = fromBnDigits(trimmed);
+	const yearMatch = /(\d{4})/.exec(normalized);
+	if (!yearMatch) return void 0;
+	const year = yearMatch[1];
+	const bnIdx = BN_FULL_MONTHS.findIndex((bnName) => normalized.includes(bnName));
+	if (bnIdx >= 0) return `${year}-${String(bnIdx + 1).padStart(2, "0")}`;
+	const lower = normalized.toLowerCase();
+	const enIdx = EN_FULL_MONTHS.findIndex((enName) => lower.includes(enName.toLowerCase()));
+	if (enIdx >= 0) return `${year}-${String(enIdx + 1).padStart(2, "0")}`;
+	const enShortIdx = EN_SHORT_MONTHS.findIndex((enShort) => lower.includes(enShort.toLowerCase()));
+	if (enShortIdx >= 0) return `${year}-${String(enShortIdx + 1).padStart(2, "0")}`;
+}
+function buildDynamicMonthGrid(year, lang = "bn") {
+	return Array.from({ length: 12 }, (_, idx) => {
+		const month = idx + 1;
+		return {
+			key: `${year}-${String(month).padStart(2, "0")}`,
+			month,
+			label: lang === "en" ? EN_FULL_MONTHS[idx] : BN_FULL_MONTHS[idx],
+			shortLabel: lang === "en" ? EN_SHORT_MONTHS[idx] : BN_SHORT_MONTHS[idx]
+		};
+	});
+}
+function getMonthRelationLabel(viewedMonthKey, currentMonthKey, lang = "bn") {
+	if (viewedMonthKey === currentMonthKey) return "current";
+	return viewedMonthKey < currentMonthKey ? "past" : "future";
+}
+function getMonthRelationText(relation, lang = "bn") {
+	if (lang === "en") {
+		if (relation === "current") return "Current Month";
+		if (relation === "future") return "Future Month";
+		return "Past Month";
+	}
+	if (relation === "current") return "চলতি মাস";
+	if (relation === "future") return "ভবিষ্যৎ মাস";
+	return "পুরোনো মাস";
+}
+// src/data/coachingData.ts
+var APP_NAME_BN = "BatchFee";
+var APP_NAME_EN = "BatchFee";
 var APP_VERSION = "1.0.0";
 var STORAGE_KEY = "hishabi_coaching_db_v2";
 var LEGACY_STORAGE_KEYS = ["pratyay_coaching_db_v1"];
@@ -12239,6 +12855,20 @@ var EXPENSE_CATEGORIES = [
 	"প্রিন্ট ও শিট",
 	"আপ্যায়ন ও অন্যান্য"
 ];
+var INCOME_CATEGORIES = [
+	"অন্যান্য আয়",
+	"ভর্তি ফর্ম বিক্রি",
+	"বই ও নোট বিক্রি",
+	"বিশেষ ব্যাচ / কোচিং",
+	"অনুদান ও অন্যান্য"
+];
+var REFUND_REASONS = [
+	"অতিরিক্ত জমা",
+	"ভর্তি বাতিল",
+	"ভুল পেমেন্ট",
+	"ব্যাচ বন্ধ",
+	"অন্যান্য"
+];
 var MOBILE_PROVIDERS = [
 	{
 		id: "bKash",
@@ -12258,7 +12888,7 @@ var MOBILE_PROVIDERS = [
 	}
 ];
 var AVATAR_TONES = [
-	"#0F6B50",
+	"#0B3B8C",
 	"#1D4ED8",
 	"#B45309",
 	"#0E5A6D",
@@ -12266,52 +12896,38 @@ var AVATAR_TONES = [
 	"#047857",
 	"#B91C1C"
 ];
-var BN_FULL_MONTHS = [
-	"জানুয়ারি",
-	"ফেব্রুয়ারি",
-	"মার্চ",
-	"এপ্রিল",
-	"মে",
-	"জুন",
-	"জুলাই",
-	"আগস্ট",
-	"সেপ্টেম্বর",
-	"অক্টোবর",
-	"নভেম্বর",
-	"ডিসেম্বর"
-];
-var BN_DIGITS = [
-	"০",
-	"১",
-	"২",
-	"৩",
-	"৪",
-	"৫",
-	"৬",
-	"৭",
-	"৮",
-	"৯"
-];
-function toBnDigits(num) {
-	return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)] || d);
+function getCurrentMonthKey(date = /* @__PURE__ */ new Date()) {
+	return getLocalMonthKey(date);
 }
-function getCurrentMonthLabelBn(date = /* @__PURE__ */ new Date()) {
-	return `${BN_FULL_MONTHS[date.getMonth()] || BN_FULL_MONTHS[0]} ${toBnDigits(date.getFullYear())}`;
+function formatMonthLabelBn(monthKey) {
+	return formatMonthLabel(monthKey, "bn");
 }
-function buildMonthOptions(baseDate = /* @__PURE__ */ new Date()) {
+function buildMonthKeyOptions(referenceMonthKey = getCurrentMonthKey(), pastMonths = 12, futureMonths = 12) {
 	const options = [];
-	for (let offset = -3; offset <= 5; offset += 1) {
-		const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + offset, 1);
-		options.push(getCurrentMonthLabelBn(d));
+	for (let offset = -pastMonths; offset <= futureMonths; offset += 1) {
+		const key = shiftMonthKey(referenceMonthKey, offset);
+		options.push({
+			key,
+			label: formatMonthLabelBn(key)
+		});
 	}
 	return options;
 }
-var MONTH_OPTIONS = buildMonthOptions();
+function buildMonthOptions(baseDate = /* @__PURE__ */ new Date()) {
+	const options = [];
+	for (let offset = -12; offset <= 12; offset += 1) {
+		const key = shiftMonthKey(getLocalMonthKey(baseDate), offset);
+		options.push(formatMonthLabelBn(key));
+	}
+	return options;
+}
+buildMonthOptions();
 /**
 * Clean empty database structure for first-time launch.
 * Zero demo or sample records are ever seeded automatically.
 */
-function createEmptyAppData() {
+function createEmptyAppData(now = /* @__PURE__ */ new Date()) {
+	const activeMonthKey = getCurrentMonthKey(now);
 	return {
 		version: 2,
 		settings: {
@@ -12319,7 +12935,11 @@ function createEmptyAppData() {
 			directorName: "",
 			phone: "",
 			address: "",
-			activeMonthLabel: getCurrentMonthLabelBn(),
+			activeMonthKey,
+			activeMonthLabel: formatMonthLabelBn(activeMonthKey),
+			defaultPaymentDueDay: 10,
+			language: "bn",
+			themeMode: "light",
 			receiptNote: "পেমেন্ট পরিশোধের জন্য ধন্যবাদ। রশিদটি সংরক্ষণ করুন।",
 			smsTemplate: DEFAULT_SMS_TEMPLATE
 		},
@@ -12328,35 +12948,24 @@ function createEmptyAppData() {
 		students: [],
 		otherFeeItems: [],
 		payments: [],
+		incomes: [],
 		expenses: [],
+		teachers: [],
+		teacherSalaries: [],
+		refunds: [],
+		auditLogs: [],
 		attendance: []
 	};
 }
 // src/utils/coachingLogic.ts
-var BN_MONTHS = [
-	"জানু",
-	"ফেব্রু",
-	"মার্চ",
-	"এপ্রিল",
-	"মে",
-	"জুন",
-	"জুলাই",
-	"আগস্ট",
-	"সেপ্টে",
-	"অক্টো",
-	"নভে",
-	"ডিসে"
-];
+function isActiveRec(record) {
+	return Boolean(record && record.status !== "voided");
+}
 function getTodayISO() {
-	const now = /* @__PURE__ */ new Date();
-	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+	return getLocalDateISO$1();
 }
 function formatDateBn(iso) {
-	const parts = iso.split("-");
-	if (parts.length !== 3) return iso;
-	const year = parts[0];
-	const monthIdx = Number(parts[1]) - 1;
-	return `${parts[2]} ${BN_MONTHS[monthIdx] || parts[1]} ${year}`;
+	return formatDateLocalized(iso, "bn");
 }
 function formatCurrency(amount) {
 	const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
@@ -12380,11 +12989,58 @@ function getShortMethodBn(method, mobileProvider) {
 	if (mobileProvider === "Other") return "মোবাইল ব্যাংকিং";
 	return "মোবাইল ব্যাংকিং";
 }
+function isBatchActive(batch) {
+	return batch.active !== false;
+}
 function getBatchName(batches, batchId) {
 	return batches.find((b) => b.id === batchId)?.name || "নির্ধারিত নয়";
 }
-function getStudentTuitionDue(student) {
-	return Math.max(0, student.monthlyFee - student.paidThisMonth) + Math.max(0, student.previousDue);
+function normalizeEnrollments(enrollments, fallbackJoinedDate) {
+	const seen = /* @__PURE__ */ new Set();
+	const out = [];
+	for (const e of enrollments) {
+		if (!e || !e.batchId || seen.has(e.batchId)) continue;
+		seen.add(e.batchId);
+		out.push({
+			batchId: e.batchId,
+			monthlyFee: Math.max(0, Math.round(Number(e.monthlyFee) || 0)),
+			joinedDate: e.joinedDate || fallbackJoinedDate
+		});
+	}
+	return out;
+}
+function getStudentEnrollments(student) {
+	if (Array.isArray(student.batchEnrollments) && student.batchEnrollments.length > 0) {
+		const normalized = normalizeEnrollments(student.batchEnrollments, student.joinedDate);
+		if (normalized.length > 0) return normalized;
+	}
+	return [{
+		batchId: student.batchId,
+		monthlyFee: Math.max(0, Math.round(Number(student.monthlyFee) || 0)),
+		joinedDate: student.joinedDate
+	}];
+}
+function isStudentInBatch(student, batchId) {
+	return getStudentEnrollments(student).some((e) => e.batchId === batchId);
+}
+function getStudentBatchFee(student, batchId) {
+	const found = getStudentEnrollments(student).find((e) => e.batchId === batchId);
+	return found ? found.monthlyFee : 0;
+}
+function sumEnrollmentFees(enrollments) {
+	return enrollments.reduce((sum, e) => sum + Math.max(0, Math.round(Number(e.monthlyFee) || 0)), 0);
+}
+function getStudentBatchNames(batches, student) {
+	const names = getStudentEnrollments(student).map((e) => batches.find((b) => b.id === e.batchId)?.name).filter((n) => Boolean(n));
+	if (names.length === 0) return "নির্ধারিত নয়";
+	return names.join(", ");
+}
+function getStudentCurrentMonthTuitionDue(student, activeMonthKey) {
+	if (activeMonthKey && student.tuitionWaivedThroughMonthKey && student.tuitionWaivedThroughMonthKey >= activeMonthKey) return 0;
+	return Math.max(0, student.monthlyFee - student.paidThisMonth);
+}
+function getStudentTuitionDue(student, activeMonthKey) {
+	return getStudentCurrentMonthTuitionDue(student, activeMonthKey) + Math.max(0, student.previousDue);
 }
 function getStudentOtherFeeDetails(studentId, otherFeeItems) {
 	const details = [];
@@ -12405,11 +13061,11 @@ function getStudentOtherFeeDue(studentId, otherFeeItems) {
 	return getStudentOtherFeeDetails(studentId, otherFeeItems).reduce((sum, item) => sum + item.dueAmount, 0);
 }
 /** Combined due (tuition due + assigned other fee due) */
-function getStudentDue(student, otherFeeItems = []) {
-	return getStudentTuitionDue(student) + getStudentOtherFeeDue(student.id, otherFeeItems);
+function getStudentDue(student, otherFeeItems = [], activeMonthKey) {
+	return getStudentTuitionDue(student, activeMonthKey) + getStudentOtherFeeDue(student.id, otherFeeItems);
 }
-function getStudentStatus(student, otherFeeItems = []) {
-	if (getStudentDue(student, otherFeeItems) === 0) return "paid";
+function getStudentStatus(student, otherFeeItems = [], activeMonthKey) {
+	if (getStudentDue(student, otherFeeItems, activeMonthKey) === 0) return "paid";
 	const otherPaid = getStudentOtherFeeDetails(student.id, otherFeeItems).reduce((s, d) => s + d.paidAmount, 0);
 	if (student.paidThisMonth > 0 || otherPaid > 0) return "partial";
 	return "due";
@@ -12420,15 +13076,18 @@ function getStatusLabelBn(status) {
 	return "বকেয়া";
 }
 function computeStudentLedgerSummary(data, student) {
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
 	const previousTuitionDue = Math.max(0, student.previousDue);
 	const currentMonthTuitionPaid = Math.max(0, student.paidThisMonth);
-	const currentMonthTuitionDue = Math.max(0, student.monthlyFee - currentMonthTuitionPaid);
+	const currentMonthTuitionDue = getStudentCurrentMonthTuitionDue(student, activeMonthKey);
 	const totalTuitionDue = previousTuitionDue + currentMonthTuitionDue;
-	const totalTuitionPaid = data.payments.filter((p) => p.studentId === student.id && p.feeType === "tuition").reduce((sum, p) => sum + p.amount, 0);
+	const activeStudentPayments = data.payments.filter((p) => p.studentId === student.id && isActiveRec(p));
+	const totalTuitionPaid = activeStudentPayments.filter((p) => p.feeType === "tuition").reduce((sum, p) => sum + p.amount, 0);
 	const otherFeeDetails = getStudentOtherFeeDetails(student.id, data.otherFeeItems);
 	const otherFeesAssignedTotal = otherFeeDetails.reduce((s, d) => s + d.totalAmount, 0);
 	const otherFeesDue = otherFeeDetails.reduce((s, d) => s + d.dueAmount, 0);
-	const otherFeesPaid = data.payments.filter((p) => p.studentId === student.id && p.feeType === "other").reduce((sum, p) => sum + p.amount, 0);
+	const otherFeesPaid = activeStudentPayments.filter((p) => p.feeType === "other").reduce((sum, p) => sum + p.amount, 0);
+	const totalRefunded = (data.refunds || []).filter((r) => r.studentId === student.id && isActiveRec(r)).reduce((sum, r) => sum + r.amount, 0);
 	const totalPaidAll = totalTuitionPaid + otherFeesPaid;
 	const totalDueAll = totalTuitionDue + otherFeesDue;
 	return {
@@ -12441,10 +13100,11 @@ function computeStudentLedgerSummary(data, student) {
 		otherFeesAssignedTotal,
 		otherFeesPaid,
 		otherFeesDue,
+		totalRefunded,
 		totalPaidAll,
 		totalDueAll,
 		otherFeeDetails,
-		status: getStudentStatus(student, data.otherFeeItems)
+		status: getStudentStatus(student, data.otherFeeItems, activeMonthKey)
 	};
 }
 function getStudentAttendanceStats(studentId, attendance) {
@@ -12470,47 +13130,144 @@ function computeDashboardSummary(data, referenceDateISO = getTodayISO()) {
 	let paidCount = 0;
 	let partialCount = 0;
 	let dueCount = 0;
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || referenceDateISO.slice(0, 7);
 	for (const s of activeStudents) {
 		monthlyExpectedTuition += s.monthlyFee;
-		tuitionDueTotal += getStudentTuitionDue(s);
+		tuitionDueTotal += getStudentTuitionDue(s, activeMonthKey);
 		otherFeeDueTotal += getStudentOtherFeeDue(s.id, data.otherFeeItems);
-		const status = getStudentStatus(s, data.otherFeeItems);
+		const status = getStudentStatus(s, data.otherFeeItems, activeMonthKey);
 		if (status === "paid") paidCount += 1;
 		else if (status === "partial") partialCount += 1;
 		else dueCount += 1;
 	}
 	let tuitionCollected = 0;
 	let otherFeeCollected = 0;
+	let extraIncomeTotal = 0;
 	let dailyIncome = 0;
+	let dailyExtraIncome = 0;
 	let monthlyIncome = 0;
+	let monthlyTuitionIncome = 0;
+	let monthlyOtherIncome = 0;
+	let monthlyExtraIncome = 0;
+	let sixMonthIncome = 0;
 	let yearlyIncome = 0;
+	let yearlyExtraIncome = 0;
+	let totalExpense = 0;
+	let dailyExpense = 0;
+	let monthlyExpense = 0;
+	let yearlyExpense = 0;
+	let totalRefunds = 0;
+	let dailyRefund = 0;
+	let monthlyRefund = 0;
+	let yearlyRefund = 0;
 	const refYear = referenceDateISO.slice(0, 4);
 	const refMonth = referenceDateISO.slice(0, 7);
+	const sixMonthStartKey = shiftMonthKey(refMonth, -5);
 	for (const p of data.payments) {
+		if (!isActiveRec(p)) continue;
 		if (p.feeType === "tuition") tuitionCollected += p.amount;
 		else otherFeeCollected += p.amount;
+		const pMonthKey = p.dateISO.slice(0, 7);
 		if (p.dateISO === referenceDateISO) dailyIncome += p.amount;
-		if (p.dateISO.slice(0, 7) === refMonth) monthlyIncome += p.amount;
+		if (pMonthKey === refMonth) {
+			monthlyIncome += p.amount;
+			if (p.feeType === "tuition") monthlyTuitionIncome += p.amount;
+			else monthlyOtherIncome += p.amount;
+		}
+		if (pMonthKey >= sixMonthStartKey && pMonthKey <= refMonth) sixMonthIncome += p.amount;
 		if (p.dateISO.slice(0, 4) === refYear) yearlyIncome += p.amount;
 	}
-	const totalCollected = tuitionCollected + otherFeeCollected;
-	const totalExpense = data.expenses.reduce((sum, e) => sum + e.amount, 0);
+	for (const inc of data.incomes || []) {
+		if (!isActiveRec(inc)) continue;
+		extraIncomeTotal += inc.amount;
+		const iMonthKey = inc.dateISO.slice(0, 7);
+		if (inc.dateISO === referenceDateISO) {
+			dailyExtraIncome += inc.amount;
+			dailyIncome += inc.amount;
+		}
+		if (iMonthKey === refMonth) {
+			monthlyExtraIncome += inc.amount;
+			monthlyIncome += inc.amount;
+		}
+		if (iMonthKey >= sixMonthStartKey && iMonthKey <= refMonth) sixMonthIncome += inc.amount;
+		if (inc.dateISO.slice(0, 4) === refYear) {
+			yearlyExtraIncome += inc.amount;
+			yearlyIncome += inc.amount;
+		}
+	}
+	for (const e of data.expenses) {
+		if (!isActiveRec(e)) continue;
+		totalExpense += e.amount;
+		if (e.dateISO === referenceDateISO) dailyExpense += e.amount;
+		if (e.dateISO.slice(0, 7) === refMonth) monthlyExpense += e.amount;
+		if (e.dateISO.slice(0, 4) === refYear) yearlyExpense += e.amount;
+	}
+	for (const rf of data.refunds || []) {
+		if (!isActiveRec(rf)) continue;
+		totalRefunds += rf.amount;
+		if (rf.dateISO === referenceDateISO) dailyRefund += rf.amount;
+		if (rf.dateISO.slice(0, 7) === refMonth) monthlyRefund += rf.amount;
+		if (rf.dateISO.slice(0, 4) === refYear) yearlyRefund += rf.amount;
+	}
+	const activeSalaries = (data.teacherSalaries || []).filter(isActiveRec);
+	const totalTeacherSalaryPaid = activeSalaries.reduce((sum, sp) => sum + sp.amount, 0);
+	const totalTeacherSalaryDue = (data.teachers || []).filter((t) => t.active).reduce((sum, t) => {
+		const paidThisMonth = activeSalaries.filter((sp) => sp.teacherId === t.id && sp.monthKey === activeMonthKey).reduce((s, sp) => s + sp.amount, 0);
+		return sum + Math.max(0, t.monthlySalary - paidThisMonth);
+	}, 0);
+	const grossIncomeRaw = tuitionCollected + otherFeeCollected + extraIncomeTotal;
+	const rawNetBalance = grossIncomeRaw - totalExpense - totalRefunds;
+	const resets = data.settings.balanceResets;
+	const monthlyOffsetActive = resets?.monthlyResetMonthKey === refMonth;
+	const yearlyOffsetActive = resets?.yearlyResetYearKey === refYear;
+	const adjTuitionCollected = Math.max(0, tuitionCollected - (resets?.totalTuitionOffset || 0));
+	const adjOtherCollected = Math.max(0, otherFeeCollected - (resets?.totalOtherOffset || 0));
+	const adjTotalCollected = Math.max(0, grossIncomeRaw - (resets?.totalIncomeOffset || 0));
+	const adjMonthlyIncome = Math.max(0, monthlyIncome - (monthlyOffsetActive ? resets?.monthlyIncomeOffset || 0 : 0));
+	const adjMonthlyTuition = Math.max(0, monthlyTuitionIncome - (monthlyOffsetActive ? resets?.monthlyTuitionOffset || 0 : 0));
+	const adjMonthlyOther = Math.max(0, monthlyOtherIncome - (monthlyOffsetActive ? resets?.monthlyOtherOffset || 0 : 0));
+	const adjYearlyIncome = Math.max(0, yearlyIncome - (yearlyOffsetActive ? resets?.yearlyIncomeOffset || 0 : 0));
+	const adjNetBalance = rawNetBalance - (resets?.netBalanceOffset || 0);
 	const currentMonthTuitionPaid = activeStudents.reduce((sum, s) => sum + Math.min(s.monthlyFee, s.paidThisMonth), 0);
 	const collectionRate = monthlyExpectedTuition > 0 ? Math.min(100, Math.round(currentMonthTuitionPaid / monthlyExpectedTuition * 100)) : 0;
 	return {
 		totalStudents: activeStudents.length,
+		allStudentsCount: data.students.length,
 		inactiveStudents,
 		totalClasses: data.classes.length,
-		activeBatches: data.batches.length,
+		activeBatches: data.batches.filter(isBatchActive).length,
+		totalBatches: data.batches.length,
 		monthlyExpectedTuition,
-		tuitionCollected,
-		otherFeeCollected,
-		totalCollected,
+		tuitionCollected: adjTuitionCollected,
+		otherFeeCollected: adjOtherCollected,
+		extraIncomeTotal,
+		totalCollected: adjTotalCollected,
+		grossIncomeRaw,
 		dailyIncome,
-		monthlyIncome,
-		yearlyIncome,
+		dailyExtraIncome,
+		dailyExpense,
+		dailyRefund,
+		dailyProfit: dailyIncome - dailyExpense - dailyRefund,
+		monthlyIncome: adjMonthlyIncome,
+		monthlyTuitionIncome: adjMonthlyTuition,
+		monthlyOtherIncome: adjMonthlyOther,
+		monthlyExtraIncome,
+		monthlyExpense,
+		monthlyRefund,
+		monthlyProfit: monthlyIncome - monthlyExpense - monthlyRefund,
+		sixMonthIncome,
+		sixMonthPotentialIncome: monthlyExpectedTuition * 6,
+		yearlyIncome: adjYearlyIncome,
+		yearlyExtraIncome,
+		yearlyExpense,
+		yearlyRefund,
+		yearlyProfit: yearlyIncome - yearlyExpense - yearlyRefund,
+		yearlyPotentialIncome: monthlyExpectedTuition * 12,
 		totalExpense,
-		netBalance: totalCollected - totalExpense,
+		totalRefunds,
+		totalTeacherSalaryPaid,
+		totalTeacherSalaryDue,
+		netBalance: adjNetBalance,
 		tuitionDueTotal,
 		otherFeeDueTotal,
 		totalDue: tuitionDueTotal + otherFeeDueTotal,
@@ -12521,13 +13278,24 @@ function computeDashboardSummary(data, referenceDateISO = getTodayISO()) {
 	};
 }
 function computeBatchSummaries(data) {
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
 	return data.batches.map((batch) => {
-		const members = data.students.filter((s) => s.active && s.batchId === batch.id);
-		const expected = members.reduce((sum, s) => sum + s.monthlyFee, 0);
-		const collected = members.reduce((sum, s) => sum + Math.min(s.monthlyFee, s.paidThisMonth), 0);
-		const tuitionDue = members.reduce((sum, s) => sum + getStudentTuitionDue(s), 0);
+		const members = data.students.filter((s) => s.active && isStudentInBatch(s, batch.id));
+		const expected = members.reduce((sum, s) => sum + getStudentBatchFee(s, batch.id), 0);
+		const collected = members.reduce((sum, s) => {
+			const batchFee = getStudentBatchFee(s, batch.id);
+			if (s.monthlyFee <= 0 || batchFee <= 0) return sum;
+			const ratio = batchFee / s.monthlyFee;
+			return sum + Math.round(Math.min(s.monthlyFee, s.paidThisMonth) * ratio);
+		}, 0);
+		const tuitionDue = members.reduce((sum, s) => {
+			const fullDue = getStudentTuitionDue(s, activeMonthKey);
+			const batchFee = getStudentBatchFee(s, batch.id);
+			if (s.monthlyFee <= 0 || getStudentEnrollments(s).length === 1) return sum + fullDue;
+			return sum + Math.round(fullDue * (batchFee / s.monthlyFee));
+		}, 0);
 		const otherFeeDue = members.reduce((sum, s) => sum + getStudentOtherFeeDue(s.id, data.otherFeeItems), 0);
-		const dueStudents = members.filter((s) => getStudentDue(s, data.otherFeeItems) > 0).length;
+		const dueStudents = members.filter((s) => getStudentDue(s, data.otherFeeItems, activeMonthKey) > 0).length;
 		const collectionRate = expected > 0 ? Math.min(100, Math.round(collected / expected * 100)) : 0;
 		return {
 			batch,
@@ -12543,12 +13311,14 @@ function computeBatchSummaries(data) {
 	});
 }
 function computeClassSummaries(data) {
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
 	return data.classes.map((cls) => {
 		const classBatches = data.batches.filter((b) => b.classId === cls.id);
-		const members = data.students.filter((s) => s.active && s.classId === cls.id);
+		const classBatchIds = new Set(classBatches.map((b) => b.id));
+		const members = data.students.filter((s) => s.active && (s.classId === cls.id || getStudentEnrollments(s).some((e) => classBatchIds.has(e.batchId))));
 		const expected = members.reduce((sum, s) => sum + s.monthlyFee, 0);
 		const collected = members.reduce((sum, s) => sum + Math.min(s.monthlyFee, s.paidThisMonth), 0);
-		const tuitionDue = members.reduce((sum, s) => sum + getStudentTuitionDue(s), 0);
+		const tuitionDue = members.reduce((sum, s) => sum + getStudentTuitionDue(s, activeMonthKey), 0);
 		const otherFeeDue = members.reduce((sum, s) => sum + getStudentOtherFeeDue(s.id, data.otherFeeItems), 0);
 		const collectionRate = expected > 0 ? Math.min(100, Math.round(collected / expected * 100)) : 0;
 		return {
@@ -12564,16 +13334,16 @@ function computeClassSummaries(data) {
 		};
 	});
 }
-function filterStudents(students, batches, otherFeeItems, query, statusFilter, batchFilter, activeFilter = "active") {
+function filterStudents(students, batches, otherFeeItems, query, statusFilter, batchFilter, activeFilter = "active", activeMonthKey) {
 	const q = query.trim().toLowerCase();
 	return students.filter((s) => {
 		if (activeFilter === "active" && !s.active) return false;
 		if (activeFilter === "inactive" && s.active) return false;
-		if (statusFilter !== "all" && getStudentStatus(s, otherFeeItems) !== statusFilter) return false;
-		if (batchFilter !== "all" && s.batchId !== batchFilter) return false;
+		if (statusFilter !== "all" && getStudentStatus(s, otherFeeItems, activeMonthKey) !== statusFilter) return false;
+		if (batchFilter !== "all" && !isStudentInBatch(s, batchFilter)) return false;
 		if (!q) return true;
-		const batchName = getBatchName(batches, s.batchId).toLowerCase();
-		return s.name.toLowerCase().includes(q) || s.className.toLowerCase().includes(q) || s.phone.toLowerCase().includes(q) || (s.studentPhone || "").toLowerCase().includes(q) || s.guardianName.toLowerCase().includes(q) || batchName.includes(q);
+		const batchName = getStudentBatchNames(batches, s).toLowerCase();
+		return s.name.toLowerCase().includes(q) || s.className.toLowerCase().includes(q) || s.phone.toLowerCase().includes(q) || (s.studentPhone || "").toLowerCase().includes(q) || (s.fatherName || "").toLowerCase().includes(q) || s.guardianName.toLowerCase().includes(q) || batchName.includes(q);
 	});
 }
 function validatePaymentInput(input, student) {
@@ -12623,6 +13393,9 @@ function recordPayment(data, input) {
 	const student = data.students.find((s) => s.id === input.studentId);
 	const validation = validatePaymentInput(input, student);
 	if (!validation.valid || !student) throw new Error(validation.error || "অবৈধ পেমেন্ট তথ্য");
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || input.dateISO.slice(0, 7) || getCurrentMonthKey();
+	const resolvedMonthKey = input.forMonthKey || parseMonthLabelToKey(input.monthLabel) || activeMonthKey;
+	const resolvedMonthLabel = input.forMonthKey || parseMonthLabelToKey(input.monthLabel) ? formatMonthLabelBn(resolvedMonthKey) : input.monthLabel;
 	const amount = validation.parsedAmount;
 	let appliedToPreviousDue = 0;
 	let appliedToCurrentMonth = 0;
@@ -12630,16 +13403,25 @@ function recordPayment(data, input) {
 	let nextStudents = data.students;
 	let nextOtherFeeItems = data.otherFeeItems;
 	if (input.feeType === "tuition") {
-		let remaining = amount;
 		let nextPrevDue = student.previousDue;
 		let nextPaidThisMonth = student.paidThisMonth;
-		if (nextPrevDue > 0) {
-			appliedToPreviousDue = Math.min(nextPrevDue, remaining);
+		if (resolvedMonthKey < activeMonthKey) {
+			appliedToPreviousDue = Math.min(nextPrevDue, amount);
 			nextPrevDue -= appliedToPreviousDue;
-			remaining -= appliedToPreviousDue;
+			appliedToCurrentMonth = 0;
+		} else if (resolvedMonthKey > activeMonthKey) {
+			appliedToPreviousDue = 0;
+			appliedToCurrentMonth = 0;
+		} else {
+			let remaining = amount;
+			if (nextPrevDue > 0) {
+				appliedToPreviousDue = Math.min(nextPrevDue, remaining);
+				nextPrevDue -= appliedToPreviousDue;
+				remaining -= appliedToPreviousDue;
+			}
+			appliedToCurrentMonth = remaining;
+			nextPaidThisMonth += remaining;
 		}
-		appliedToCurrentMonth = remaining;
-		nextPaidThisMonth += remaining;
 		nextStudents = data.students.map((s) => s.id === student.id ? {
 			...s,
 			previousDue: nextPrevDue,
@@ -12669,10 +13451,12 @@ function recordPayment(data, input) {
 		id: `pay-${Date.now()}-${seq}`,
 		studentId: student.id,
 		studentNameSnapshot: student.name,
+		batchNameSnapshot: getStudentBatchNames(data.batches, student),
 		amount,
 		dateISO: input.dateISO,
 		dateLabel: formatDateBn(input.dateISO),
-		monthLabel: input.monthLabel,
+		monthLabel: resolvedMonthLabel,
+		forMonthKey: resolvedMonthKey,
 		feeType: input.feeType,
 		categoryLabel,
 		otherFeeId: input.feeType === "other" ? input.otherFeeId : void 0,
@@ -12694,54 +13478,35 @@ function recordPayment(data, input) {
 		receipt
 	};
 }
-function reversePayment(data, paymentId) {
-	const target = data.payments.find((p) => p.id === paymentId);
-	if (!target) return data;
-	let nextStudents = data.students;
-	let nextOtherFeeItems = data.otherFeeItems;
-	if (target.feeType === "tuition") nextStudents = data.students.map((s) => {
-		if (s.id !== target.studentId) return s;
-		return {
-			...s,
-			previousDue: Math.max(0, s.previousDue + target.appliedToPreviousDue),
-			paidThisMonth: Math.max(0, s.paidThisMonth - target.appliedToCurrentMonth)
-		};
-	});
-	else if (target.otherFeeId) nextOtherFeeItems = data.otherFeeItems.map((f) => {
-		if (f.id !== target.otherFeeId) return f;
-		const prevPaid = f.paidByStudent[target.studentId] || 0;
-		const updatedPaid = Math.max(0, prevPaid - target.amount);
-		return {
-			...f,
-			paidByStudent: {
-				...f.paidByStudent,
-				[target.studentId]: updatedPaid
-			}
-		};
-	});
-	return {
-		...data,
-		students: nextStudents,
-		otherFeeItems: nextOtherFeeItems,
-		payments: data.payments.filter((p) => p.id !== paymentId)
-	};
-}
 function addStudent(data, payload) {
 	const joined = payload.joinedDate?.trim() || getTodayISO();
-	const fee = Math.max(0, Math.round(payload.monthlyFee));
+	const enrollments = normalizeEnrollments(payload.batchEnrollments && payload.batchEnrollments.length > 0 ? payload.batchEnrollments : [{
+		batchId: payload.batchId,
+		monthlyFee: payload.monthlyFee,
+		joinedDate: joined
+	}], joined);
+	const primaryBatchId = enrollments[0]?.batchId || payload.batchId;
+	const primaryBatch = data.batches.find((b) => b.id === primaryBatchId);
+	const fee = enrollments.length > 0 ? sumEnrollmentFees(enrollments) : Math.max(0, Math.round(payload.monthlyFee));
+	const resolvedFatherName = payload.fatherName?.trim() || void 0;
+	const resolvedGuardianName = (payload.guardianName?.trim() || resolvedFatherName || "").trim();
+	const clampedDueDay = payload.paymentDueDay !== void 0 && Number.isFinite(payload.paymentDueDay) ? Math.min(31, Math.max(1, Math.round(payload.paymentDueDay))) : void 0;
 	const newStudent = {
 		id: `st-${Date.now()}`,
 		name: payload.name.trim(),
 		initials: getInitials(payload.name),
-		classId: payload.classId,
-		className: payload.className.trim(),
-		batchId: payload.batchId,
+		classId: payload.classId || primaryBatch?.classId || "",
+		className: (payload.className || primaryBatch?.className || "সাধারণ শ্রেণি").trim(),
+		batchId: primaryBatchId,
+		batchEnrollments: enrollments,
 		monthlyFee: fee,
 		paidThisMonth: 0,
 		previousDue: Math.max(0, Math.round(payload.previousDue)),
+		paymentDueDay: clampedDueDay,
+		fatherName: resolvedFatherName,
 		studentPhone: payload.studentPhone?.trim() || void 0,
-		guardianName: payload.guardianName.trim(),
-		guardianRelation: payload.guardianRelation.trim() || "বাবা",
+		guardianName: resolvedGuardianName,
+		guardianRelation: payload.guardianRelation?.trim() || "বাবা",
 		phone: payload.phone.trim(),
 		address: payload.address?.trim() || void 0,
 		joinedDate: joined,
@@ -12752,7 +13517,7 @@ function addStudent(data, payload) {
 			dateISO: joined,
 			oldFee: 0,
 			newFee: fee,
-			reason: "ভর্তির সময় নির্ধারিত"
+			reason: enrollments.length > 1 ? `ভর্তির সময় নির্ধারিত (${enrollments.length}টি ব্যাচ)` : "ভর্তির সময় নির্ধারিত"
 		}]
 	};
 	return {
@@ -12765,7 +13530,28 @@ function updateStudent(data, studentId, updates, feeChangeReason) {
 		...data,
 		students: data.students.map((s) => {
 			if (s.id !== studentId) return s;
-			const nextFee = updates.monthlyFee !== void 0 ? Math.max(0, Math.round(updates.monthlyFee)) : s.monthlyFee;
+			const joinedFallback = updates.joinedDate || s.joinedDate;
+			let nextEnrollments;
+			if (updates.batchEnrollments && updates.batchEnrollments.length > 0) nextEnrollments = normalizeEnrollments(updates.batchEnrollments, joinedFallback);
+			else if (updates.batchId && updates.batchId !== s.batchId) {
+				const existing = getStudentEnrollments(s);
+				const nextFeeVal = updates.monthlyFee !== void 0 ? Math.max(0, Math.round(updates.monthlyFee)) : s.monthlyFee;
+				nextEnrollments = existing.length <= 1 ? [{
+					batchId: updates.batchId,
+					monthlyFee: nextFeeVal,
+					joinedDate: joinedFallback
+				}] : existing;
+			} else {
+				const existing = getStudentEnrollments(s);
+				if (existing.length === 1 && updates.monthlyFee !== void 0) nextEnrollments = [{
+					...existing[0],
+					monthlyFee: Math.max(0, Math.round(updates.monthlyFee))
+				}];
+				else nextEnrollments = existing;
+			}
+			const nextBatchId = nextEnrollments[0]?.batchId || updates.batchId || s.batchId;
+			const primaryBatch = data.batches.find((b) => b.id === nextBatchId);
+			const nextFee = updates.batchEnrollments && updates.batchEnrollments.length > 0 ? sumEnrollmentFees(nextEnrollments) : updates.monthlyFee !== void 0 ? Math.max(0, Math.round(updates.monthlyFee)) : s.monthlyFee;
 			const nextHistory = nextFee !== s.monthlyFee ? [{
 				id: `fh-${Date.now()}`,
 				dateISO: getTodayISO(),
@@ -12773,10 +13559,18 @@ function updateStudent(data, studentId, updates, feeChangeReason) {
 				newFee: nextFee,
 				reason: feeChangeReason || "প্রোফাইল থেকে বেতন পরিবর্তন"
 			}, ...s.feeHistory || []] : s.feeHistory || [];
+			const nextFatherName = updates.fatherName !== void 0 ? updates.fatherName.trim() || void 0 : s.fatherName;
+			const nextGuardianName = updates.guardianName !== void 0 ? updates.guardianName.trim() || nextFatherName || "" : s.guardianName;
 			return {
 				...s,
 				...updates,
+				classId: updates.classId || primaryBatch?.classId || s.classId,
+				className: updates.className || primaryBatch?.className || s.className,
+				batchId: nextBatchId,
+				batchEnrollments: nextEnrollments,
 				monthlyFee: nextFee,
+				fatherName: nextFatherName,
+				guardianName: nextGuardianName,
 				initials: updates.name ? getInitials(updates.name) : s.initials,
 				feeHistory: nextHistory
 			};
@@ -12792,14 +13586,41 @@ function toggleStudentActive(data, studentId) {
 		} : s)
 	};
 }
-function transferStudentBatch(data, studentId, targetBatchId, updateFeeToBatchDefault) {
+function toggleBatchActive(data, batchId) {
+	return {
+		...data,
+		batches: data.batches.map((b) => b.id === batchId ? {
+			...b,
+			active: !isBatchActive(b)
+		} : b)
+	};
+}
+function transferStudentBatch(data, studentId, targetBatchId, updateFeeToBatchDefault, sourceBatchId) {
 	const targetBatch = data.batches.find((b) => b.id === targetBatchId);
 	if (!targetBatch) return data;
 	return {
 		...data,
 		students: data.students.map((s) => {
 			if (s.id !== studentId) return s;
-			const nextFee = updateFeeToBatchDefault ? targetBatch.monthlyFee : s.monthlyFee;
+			const existing = getStudentEnrollments(s);
+			const fromId = sourceBatchId || existing[0]?.batchId || s.batchId;
+			if (fromId === targetBatch.id) return s;
+			const sourceEntry = existing.find((e) => e.batchId === fromId) || existing[0];
+			const alreadyInTarget = existing.some((e) => e.batchId === targetBatch.id);
+			let nextEnrollments;
+			if (alreadyInTarget) nextEnrollments = existing.filter((e) => e.batchId !== fromId).map((e) => e.batchId === targetBatch.id && updateFeeToBatchDefault ? {
+				...e,
+				monthlyFee: targetBatch.monthlyFee
+			} : e);
+			else nextEnrollments = existing.map((e) => e.batchId === fromId ? {
+				batchId: targetBatch.id,
+				monthlyFee: updateFeeToBatchDefault ? targetBatch.monthlyFee : sourceEntry?.monthlyFee ?? targetBatch.monthlyFee,
+				joinedDate: e.joinedDate
+			} : e);
+			const normalized = normalizeEnrollments(nextEnrollments, s.joinedDate);
+			const primaryId = normalized[0]?.batchId || targetBatch.id;
+			const primaryBatch = data.batches.find((b) => b.id === primaryId) || targetBatch;
+			const nextFee = sumEnrollmentFees(normalized);
 			const nextHistory = nextFee !== s.monthlyFee ? [{
 				id: `fh-${Date.now()}`,
 				dateISO: getTodayISO(),
@@ -12809,9 +13630,10 @@ function transferStudentBatch(data, studentId, targetBatchId, updateFeeToBatchDe
 			}, ...s.feeHistory || []] : s.feeHistory || [];
 			return {
 				...s,
-				batchId: targetBatch.id,
-				classId: targetBatch.classId,
-				className: targetBatch.className,
+				batchId: primaryId,
+				batchEnrollments: normalized,
+				classId: primaryBatch.classId,
+				className: primaryBatch.className,
 				monthlyFee: nextFee,
 				feeHistory: nextHistory
 			};
@@ -12821,14 +13643,18 @@ function transferStudentBatch(data, studentId, targetBatchId, updateFeeToBatchDe
 function deleteStudent(data, studentId) {
 	return {
 		...data,
-		students: data.students.filter((s) => s.id !== studentId)
+		students: data.students.filter((s) => s.id !== studentId),
+		otherFeeItems: data.otherFeeItems.map((item) => item.studentIds.includes(studentId) ? {
+			...item,
+			studentIds: item.studentIds.filter((id) => id !== studentId)
+		} : item)
 	};
 }
 function createOtherFeeItem(data, payload) {
 	const activeStudents = data.students.filter((s) => s.active);
 	let studentIds = [];
 	if (payload.assignedScope === "student") studentIds = [payload.targetId];
-	else if (payload.assignedScope === "batch") studentIds = activeStudents.filter((s) => s.batchId === payload.targetId).map((s) => s.id);
+	else if (payload.assignedScope === "batch") studentIds = activeStudents.filter((s) => isStudentInBatch(s, payload.targetId)).map((s) => s.id);
 	else studentIds = activeStudents.filter((s) => s.classId === payload.targetId).map((s) => s.id);
 	const nextItem = {
 		id: `fee-${Date.now()}`,
@@ -12852,28 +13678,6 @@ function deleteOtherFeeItem(data, feeId) {
 	return {
 		...data,
 		otherFeeItems: data.otherFeeItems.filter((f) => f.id !== feeId)
-	};
-}
-function saveExpense(data, payload) {
-	return {
-		...data,
-		expenses: [{
-			id: `exp-${Date.now()}`,
-			title: payload.title.trim(),
-			category: payload.category,
-			amount: Math.max(0, Math.round(payload.amount)),
-			method: payload.method,
-			mobileProvider: payload.method === "mobile_banking" ? payload.mobileProvider : void 0,
-			dateISO: payload.dateISO,
-			dateLabel: formatDateBn(payload.dateISO),
-			note: payload.note?.trim() || void 0
-		}, ...data.expenses]
-	};
-}
-function deleteExpense(data, expenseId) {
-	return {
-		...data,
-		expenses: data.expenses.filter((e) => e.id !== expenseId)
 	};
 }
 function saveBatchAttendance(data, batchId, dateISO, presentStudentIds, absentStudentIds) {
@@ -12900,15 +13704,26 @@ function saveBatchAttendance(data, batchId, dateISO, presentStudentIds, absentSt
 }
 function buildGuardianReminderMessage(data, student) {
 	const ledger = computeStudentLedgerSummary(data, student);
-	const batchName = getBatchName(data.batches, student.batchId);
-	return (data.settings.smsTemplate?.trim() || "আসসালামু আলাইকুম {guardianName}। {centerName} থেকে জানানো যাচ্ছে যে, {studentName} ({className}, {batchName})-এর {month} পর্যন্ত পূর্বের বকেয়া {previousDue}, চলতি মাসের বেতন বাকি {currentTuitionDue}, অন্যান্য ফি বাকি {otherFeeDue} এবং মোট পরিশোধযোগ্য {totalDue}। অনুগ্রহ করে সুবিধাজনক সময়ে পরিশোধ করবেন। যোগাযোগ: {phone}").replaceAll("{guardianName}", student.guardianName).replaceAll("{studentName}", student.name).replaceAll("{className}", student.className).replaceAll("{batchName}", batchName).replaceAll("{centerName}", data.settings.centerName).replaceAll("{month}", data.settings.activeMonthLabel).replaceAll("{previousDue}", formatCurrency(ledger.previousTuitionDue)).replaceAll("{currentTuitionDue}", formatCurrency(ledger.currentMonthTuitionDue)).replaceAll("{otherFeeDue}", formatCurrency(ledger.otherFeesDue)).replaceAll("{totalDue}", formatCurrency(ledger.totalDueAll)).replaceAll("{phone}", data.settings.phone);
+	const batchName = getStudentBatchNames(data.batches, student);
+	const template = data.settings.smsTemplate?.trim() || "আসসালামু আলাইকুম {guardianName}। {centerName} থেকে জানানো যাচ্ছে যে, {studentName} ({className}, {batchName})-এর {month} পর্যন্ত পূর্বের বকেয়া {previousDue}, চলতি মাসের বেতন বাকি {currentTuitionDue}, অন্যান্য ফি বাকি {otherFeeDue} এবং মোট পরিশোধযোগ্য {totalDue}। অনুগ্রহ করে সুবিধাজনক সময়ে পরিশোধ করবেন। যোগাযোগ: {phone}";
+	const guardianLabel = student.guardianName || student.fatherName || "অভিভাবক";
+	return template.replaceAll("{guardianName}", guardianLabel).replaceAll("{studentName}", student.name).replaceAll("{className}", student.className).replaceAll("{batchName}", batchName).replaceAll("{centerName}", data.settings.centerName).replaceAll("{month}", data.settings.activeMonthLabel).replaceAll("{previousDue}", formatCurrency(ledger.previousTuitionDue)).replaceAll("{currentTuitionDue}", formatCurrency(ledger.currentMonthTuitionDue)).replaceAll("{otherFeeDue}", formatCurrency(ledger.otherFeesDue)).replaceAll("{totalDue}", formatCurrency(ledger.totalDueAll)).replaceAll("{phone}", data.settings.phone);
 }
-function buildNotifications(data) {
+function buildNotifications(data, referenceDateISO = getTodayISO()) {
 	const items = [];
 	const activeStudents = data.students.filter((s) => s.active);
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
+	const defaultDueDay = Math.min(31, Math.max(1, Math.round(data.settings.defaultPaymentDueDay || 10)));
+	const todayDay = Number(referenceDateISO.slice(8, 10)) || (/* @__PURE__ */ new Date()).getDate();
+	const refMonth = referenceDateISO.slice(0, 7);
 	for (const s of activeStudents) {
-		const batchName = getBatchName(data.batches, s.batchId);
-		const currentDue = Math.max(0, s.monthlyFee - s.paidThisMonth);
+		const batchName = getStudentBatchNames(data.batches, s);
+		const currentDue = getStudentCurrentMonthTuitionDue(s, activeMonthKey);
+		const dueDay = Math.min(31, Math.max(1, Math.round(s.paymentDueDay || defaultDueDay)));
+		const dueMonthLabels = computeStudentMonthlyTracking(data, s, activeMonthKey).months.filter((m) => !m.isAdvance && m.due > 0).map((m) => m.label);
+		const dueMonthsCount = dueMonthLabels.length;
+		const isDueDateReached = activeMonthKey < refMonth || activeMonthKey === refMonth && todayDay >= dueDay;
+		const dueDateISO = `${activeMonthKey}-${String(dueDay).padStart(2, "0")}`;
 		if (s.previousDue > 0) items.push({
 			id: `n-overdue-${s.id}`,
 			kind: "overdue",
@@ -12920,7 +13735,12 @@ function buildNotifications(data) {
 			phone: s.phone,
 			title: "মেয়াদোত্তীর্ণ পূর্বের বকেয়া বেতন",
 			subtitle: `${s.className} · ${batchName}`,
-			amount: s.previousDue
+			amount: s.previousDue,
+			dueDay,
+			dueDateISO,
+			isDueDateReached: true,
+			dueMonthsCount: Math.max(1, dueMonthsCount),
+			dueMonthLabels
 		});
 		if (currentDue > 0) items.push({
 			id: `n-tuition-${s.id}`,
@@ -12931,9 +13751,14 @@ function buildNotifications(data) {
 			batchName,
 			guardianName: s.guardianName,
 			phone: s.phone,
-			title: `${data.settings.activeMonthLabel} মাসের বেতন বাকি`,
+			title: isDueDateReached ? `${data.settings.activeMonthLabel} মাসের বেতন পরিশোধের সময় হয়েছে` : `${data.settings.activeMonthLabel} মাসের বেতন বাকি`,
 			subtitle: `${s.className} · ${batchName}`,
-			amount: currentDue
+			amount: currentDue,
+			dueDay,
+			dueDateISO,
+			isDueDateReached,
+			dueMonthsCount: Math.max(1, dueMonthsCount),
+			dueMonthLabels: dueMonthLabels.length > 0 ? dueMonthLabels : [data.settings.activeMonthLabel]
 		});
 		for (const fee of data.otherFeeItems) {
 			if (!fee.studentIds.includes(s.id)) continue;
@@ -12956,11 +13781,17 @@ function buildNotifications(data) {
 				subtitle: `${fee.category} · ${batchName}`,
 				amount: due,
 				dueDateISO: fee.dueDateISO,
+				isDueDateReached: fee.dueDateISO ? fee.dueDateISO <= referenceDateISO : false,
 				otherFeeId: fee.id
 			});
 		}
 	}
-	return items;
+	return items.sort((a, b) => {
+		const aUrgent = a.kind === "overdue" || a.isDueDateReached ? 1 : 0;
+		const bUrgent = b.kind === "overdue" || b.isDueDateReached ? 1 : 0;
+		if (aUrgent !== bUrgent) return bUrgent - aUrgent;
+		return b.amount - a.amount;
+	});
 }
 function escapeCSVCell(v) {
 	return `"${String(v).replace(/"/g, "\"\"")}"`;
@@ -12984,10 +13815,10 @@ function exportStudentsCSV(data) {
 		return [
 			s.name,
 			s.className,
-			getBatchName(data.batches, s.batchId),
+			getStudentBatchNames(data.batches, s),
 			s.joinedDate,
 			s.studentPhone || "",
-			`${s.guardianName} (${s.guardianRelation})`,
+			s.guardianName || s.fatherName ? `${s.guardianName || s.fatherName} (${s.guardianRelation})` : "",
 			s.phone,
 			s.active ? "সক্রিয়" : "নিষ্ক্রিয়",
 			s.monthlyFee,
@@ -13050,16 +13881,24 @@ function parseAndValidateBackup(raw) {
 			error: "ব্যাকআপ ফাইলের কাঠামো অসম্পূর্ণ। অনুগ্রহ করে এই অ্যাপ থেকে নেওয়া JSON ফাইল নির্বাচন করুন।"
 		};
 		const rawSettings = parsed.settings;
+		const rawActiveLabel = String(rawSettings.activeMonthLabel || formatMonthLabelBn(getCurrentMonthKey()));
+		const derivedMonthKey = typeof rawSettings.activeMonthKey === "string" && /^\d{4}-\d{2}$/.test(rawSettings.activeMonthKey) ? rawSettings.activeMonthKey : parseMonthLabelToKey(rawActiveLabel) || getCurrentMonthKey();
 		const settings = {
 			centerName: String(rawSettings.centerName || "কোচিং সেন্টার"),
 			directorName: String(rawSettings.directorName || ""),
 			phone: String(rawSettings.phone || ""),
 			address: String(rawSettings.address || ""),
-			activeMonthLabel: String(rawSettings.activeMonthLabel || "ডিসেম্বর ২০২৬"),
+			activeMonthKey: derivedMonthKey,
+			activeMonthLabel: rawActiveLabel,
+			defaultPaymentDueDay: typeof rawSettings.defaultPaymentDueDay === "number" && Number.isFinite(rawSettings.defaultPaymentDueDay) ? Math.min(31, Math.max(1, Math.round(rawSettings.defaultPaymentDueDay))) : 10,
+			lastAutoRolloverAt: typeof rawSettings.lastAutoRolloverAt === "string" ? rawSettings.lastAutoRolloverAt : void 0,
+			language: rawSettings.language === "en" || rawSettings.language === "bn" ? rawSettings.language : "bn",
+			themeMode: rawSettings.themeMode === "dark" || rawSettings.themeMode === "light" || rawSettings.themeMode === "system" ? rawSettings.themeMode : "light",
 			receiptNote: String(rawSettings.receiptNote || ""),
 			smsTemplate: typeof rawSettings.smsTemplate === "string" && rawSettings.smsTemplate.trim() ? rawSettings.smsTemplate : DEFAULT_SMS_TEMPLATE,
 			logoDataUrl: typeof rawSettings.logoDataUrl === "string" ? rawSettings.logoDataUrl : void 0,
-			lastBackupAt: typeof rawSettings.lastBackupAt === "string" ? rawSettings.lastBackupAt : void 0
+			lastBackupAt: typeof rawSettings.lastBackupAt === "string" ? rawSettings.lastBackupAt : void 0,
+			balanceResets: rawSettings.balanceResets && typeof rawSettings.balanceResets === "object" ? rawSettings.balanceResets : void 0
 		};
 		const classMap = /* @__PURE__ */ new Map();
 		if (Array.isArray(parsed.classes)) {
@@ -13088,7 +13927,8 @@ function parseAndValidateBackup(raw) {
 				schedule: String(b.schedule || ""),
 				time: String(b.time || ""),
 				room: String(b.room || ""),
-				monthlyFee: Number(b.monthlyFee) || 0
+				monthlyFee: Number(b.monthlyFee) || 0,
+				active: typeof b.active === "boolean" ? b.active : true
 			};
 		});
 		const classes = Array.from(classMap.values());
@@ -13105,27 +13945,41 @@ function parseAndValidateBackup(raw) {
 			};
 		};
 		const students = parsed.students.map((s) => {
+			const joinedDate = String(s.joinedDate || getTodayISO());
 			const bId = String(s.batchId || batches[0]?.id || "");
-			const cls = findBatchClass(bId, String(s.className || ""));
+			const rawEnrollments = Array.isArray(s.batchEnrollments) ? normalizeEnrollments(s.batchEnrollments, joinedDate) : [];
+			const enrollments = rawEnrollments.length > 0 ? rawEnrollments : [{
+				batchId: bId,
+				monthlyFee: Number(s.monthlyFee) || 0,
+				joinedDate
+			}];
+			const primaryBatchId = enrollments[0]?.batchId || bId;
+			const cls = findBatchClass(primaryBatchId, String(s.className || ""));
+			const fatherName = typeof s.fatherName === "string" && s.fatherName.trim() ? s.fatherName.trim() : void 0;
+			const monthlyFee = rawEnrollments.length > 0 ? sumEnrollmentFees(enrollments) : Number(s.monthlyFee) || 0;
 			return {
 				id: String(s.id),
 				name: String(s.name || ""),
 				initials: String(s.initials || getInitials(String(s.name || ""))),
 				classId: typeof s.classId === "string" ? s.classId : cls.classId,
 				className: String(s.className || cls.className),
-				batchId: bId,
-				monthlyFee: Number(s.monthlyFee) || 0,
+				batchId: primaryBatchId,
+				batchEnrollments: enrollments,
+				monthlyFee,
 				paidThisMonth: Number(s.paidThisMonth) || 0,
 				previousDue: Number(s.previousDue) || 0,
+				paymentDueDay: typeof s.paymentDueDay === "number" && Number.isFinite(s.paymentDueDay) ? Math.min(31, Math.max(1, Math.round(s.paymentDueDay))) : void 0,
+				fatherName,
 				studentPhone: typeof s.studentPhone === "string" ? s.studentPhone : void 0,
-				guardianName: String(s.guardianName || ""),
+				guardianName: String(s.guardianName || fatherName || ""),
 				guardianRelation: String(s.guardianRelation || "বাবা"),
 				phone: String(s.phone || ""),
 				address: typeof s.address === "string" ? s.address : void 0,
-				joinedDate: String(s.joinedDate || getTodayISO()),
+				joinedDate,
 				avatarTone: String(s.avatarTone || AVATAR_TONES[0]),
 				active: typeof s.active === "boolean" ? s.active : true,
-				feeHistory: Array.isArray(s.feeHistory) ? s.feeHistory : []
+				feeHistory: Array.isArray(s.feeHistory) ? s.feeHistory : [],
+				tuitionWaivedThroughMonthKey: typeof s.tuitionWaivedThroughMonthKey === "string" && /^\d{4}-\d{2}$/.test(s.tuitionWaivedThroughMonthKey) ? s.tuitionWaivedThroughMonthKey : void 0
 			};
 		});
 		const migrateMethod = (rawMethod, rawProvider) => {
@@ -13163,10 +14017,12 @@ function parseAndValidateBackup(raw) {
 				id: String(p.id),
 				studentId: String(p.studentId || ""),
 				studentNameSnapshot: String(p.studentNameSnapshot || ""),
+				batchNameSnapshot: typeof p.batchNameSnapshot === "string" ? p.batchNameSnapshot : void 0,
 				amount: Number(p.amount) || 0,
 				dateISO: String(p.dateISO || getTodayISO()),
 				dateLabel: String(p.dateLabel || formatDateBn(String(p.dateISO || getTodayISO()))),
 				monthLabel: String(p.monthLabel || settings.activeMonthLabel),
+				forMonthKey: typeof p.forMonthKey === "string" && /^\d{4}-\d{2}$/.test(p.forMonthKey) ? p.forMonthKey : parseMonthLabelToKey(String(p.monthLabel || "")) || String(p.dateISO || getTodayISO()).slice(0, 7),
 				feeType: isTuition ? "tuition" : "other",
 				categoryLabel: catStr,
 				otherFeeId: typeof p.otherFeeId === "string" ? p.otherFeeId : void 0,
@@ -13176,7 +14032,11 @@ function parseAndValidateBackup(raw) {
 				receiptNo: String(p.receiptNo || ""),
 				note: typeof p.note === "string" ? p.note : void 0,
 				appliedToPreviousDue: Number(p.appliedToPreviousDue) || 0,
-				appliedToCurrentMonth: Number(p.appliedToCurrentMonth) || 0
+				appliedToCurrentMonth: Number(p.appliedToCurrentMonth) || 0,
+				status: p.status === "voided" ? "voided" : "active",
+				voidReason: typeof p.voidReason === "string" ? p.voidReason : void 0,
+				voidedAtISO: typeof p.voidedAtISO === "string" ? p.voidedAtISO : void 0,
+				updatedAtISO: typeof p.updatedAtISO === "string" ? p.updatedAtISO : void 0
 			};
 		});
 		const expenses = parsed.expenses.map((e) => {
@@ -13190,9 +14050,89 @@ function parseAndValidateBackup(raw) {
 				dateLabel: String(e.dateLabel || formatDateBn(String(e.dateISO || getTodayISO()))),
 				method: mm.method,
 				mobileProvider: mm.mobileProvider,
-				note: typeof e.note === "string" ? e.note : void 0
+				note: typeof e.note === "string" ? e.note : void 0,
+				teacherSalaryPaymentId: typeof e.teacherSalaryPaymentId === "string" ? e.teacherSalaryPaymentId : void 0,
+				status: e.status === "voided" ? "voided" : "active",
+				voidReason: typeof e.voidReason === "string" ? e.voidReason : void 0,
+				voidedAtISO: typeof e.voidedAtISO === "string" ? e.voidedAtISO : void 0,
+				updatedAtISO: typeof e.updatedAtISO === "string" ? e.updatedAtISO : void 0
 			};
 		});
+		const incomes = Array.isArray(parsed.incomes) ? parsed.incomes.map((inc) => {
+			const mm = migrateMethod(inc.method, inc.mobileProvider);
+			return {
+				id: String(inc.id),
+				title: String(inc.title || ""),
+				category: String(inc.category || "অন্যান্য আয়"),
+				amount: Number(inc.amount) || 0,
+				dateISO: String(inc.dateISO || getTodayISO()),
+				dateLabel: String(inc.dateLabel || formatDateBn(String(inc.dateISO || getTodayISO()))),
+				method: mm.method,
+				mobileProvider: mm.mobileProvider,
+				note: typeof inc.note === "string" ? inc.note : void 0,
+				status: inc.status === "voided" ? "voided" : "active",
+				voidReason: typeof inc.voidReason === "string" ? inc.voidReason : void 0,
+				voidedAtISO: typeof inc.voidedAtISO === "string" ? inc.voidedAtISO : void 0,
+				updatedAtISO: typeof inc.updatedAtISO === "string" ? inc.updatedAtISO : void 0
+			};
+		}) : [];
+		const teachers = Array.isArray(parsed.teachers) ? parsed.teachers.map((t) => ({
+			id: String(t.id),
+			name: String(t.name || ""),
+			phone: String(t.phone || ""),
+			subject: typeof t.subject === "string" ? t.subject : void 0,
+			address: typeof t.address === "string" ? t.address : void 0,
+			joinedDate: String(t.joinedDate || getTodayISO()),
+			monthlySalary: Math.max(0, Number(t.monthlySalary) || 0),
+			active: typeof t.active === "boolean" ? t.active : true,
+			note: typeof t.note === "string" ? t.note : void 0
+		})) : [];
+		const teacherSalaries = Array.isArray(parsed.teacherSalaries) ? parsed.teacherSalaries.map((sp) => {
+			const mm = migrateMethod(sp.method, sp.mobileProvider);
+			const dateISO = String(sp.dateISO || getTodayISO());
+			const monthKey = typeof sp.monthKey === "string" && /^\d{4}-\d{2}$/.test(sp.monthKey) ? sp.monthKey : dateISO.slice(0, 7);
+			return {
+				id: String(sp.id),
+				teacherId: String(sp.teacherId || ""),
+				teacherNameSnapshot: String(sp.teacherNameSnapshot || ""),
+				monthKey,
+				monthLabel: String(sp.monthLabel || formatMonthLabelBn(monthKey)),
+				amount: Number(sp.amount) || 0,
+				dateISO,
+				dateLabel: String(sp.dateLabel || formatDateBn(dateISO)),
+				method: mm.method,
+				mobileProvider: mm.mobileProvider,
+				note: typeof sp.note === "string" ? sp.note : void 0,
+				expenseId: typeof sp.expenseId === "string" ? sp.expenseId : void 0,
+				status: sp.status === "voided" ? "voided" : "active",
+				voidReason: typeof sp.voidReason === "string" ? sp.voidReason : void 0,
+				voidedAtISO: typeof sp.voidedAtISO === "string" ? sp.voidedAtISO : void 0,
+				updatedAtISO: typeof sp.updatedAtISO === "string" ? sp.updatedAtISO : void 0
+			};
+		}) : [];
+		const refunds = Array.isArray(parsed.refunds) ? parsed.refunds.map((rf) => {
+			const mm = migrateMethod(rf.method, rf.mobileProvider);
+			const dateISO = String(rf.dateISO || getTodayISO());
+			return {
+				id: String(rf.id),
+				studentId: String(rf.studentId || ""),
+				studentNameSnapshot: String(rf.studentNameSnapshot || ""),
+				amount: Number(rf.amount) || 0,
+				dateISO,
+				dateLabel: String(rf.dateLabel || formatDateBn(dateISO)),
+				reason: String(rf.reason || "অন্যান্য"),
+				feeType: rf.feeType === "tuition" || rf.feeType === "other" ? rf.feeType : void 0,
+				relatedPaymentId: typeof rf.relatedPaymentId === "string" ? rf.relatedPaymentId : void 0,
+				method: mm.method,
+				mobileProvider: mm.mobileProvider,
+				note: typeof rf.note === "string" ? rf.note : void 0,
+				status: rf.status === "voided" ? "voided" : "active",
+				voidReason: typeof rf.voidReason === "string" ? rf.voidReason : void 0,
+				voidedAtISO: typeof rf.voidedAtISO === "string" ? rf.voidedAtISO : void 0,
+				updatedAtISO: typeof rf.updatedAtISO === "string" ? rf.updatedAtISO : void 0
+			};
+		}) : [];
+		const auditLogs = Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [];
 		return {
 			valid: true,
 			data: {
@@ -13203,7 +14143,12 @@ function parseAndValidateBackup(raw) {
 				students,
 				otherFeeItems: Array.isArray(parsed.otherFeeItems) ? parsed.otherFeeItems : [],
 				payments,
+				incomes,
 				expenses,
+				teachers,
+				teacherSalaries,
+				refunds,
+				auditLogs,
 				attendance: Array.isArray(parsed.attendance) ? parsed.attendance : []
 			}
 		};
@@ -13214,23 +14159,609 @@ function parseAndValidateBackup(raw) {
 		};
 	}
 }
-function resetMonthlyBillingCycle(data, nextMonthLabel) {
+function resetMonthlyBillingCycle(data, nextMonthLabel, nextMonthKey) {
+	const resolvedKey = nextMonthKey || parseMonthLabelToKey(nextMonthLabel) || getCurrentMonthKey();
+	const prevMonthKey = shiftMonthKey(resolvedKey, -1);
 	const nextStudents = data.students.map((s) => {
 		if (!s.active) return s;
-		const unpaidCurrent = Math.max(0, s.monthlyFee - s.paidThisMonth);
+		const unpaidCurrent = getStudentCurrentMonthTuitionDue(s, prevMonthKey);
+		const advanceForNext = data.payments.filter((p) => {
+			if (!isActiveRec(p) || p.studentId !== s.id || p.feeType !== "tuition") return false;
+			return (p.forMonthKey || parseMonthLabelToKey(p.monthLabel)) === resolvedKey;
+		}).reduce((sum, p) => sum + p.amount, 0);
 		return {
 			...s,
 			previousDue: s.previousDue + unpaidCurrent,
-			paidThisMonth: 0
+			paidThisMonth: advanceForNext
 		};
 	});
 	return {
 		...data,
 		settings: {
 			...data.settings,
-			activeMonthLabel: nextMonthLabel
+			activeMonthKey: resolvedKey,
+			activeMonthLabel: formatMonthLabelBn(resolvedKey) || nextMonthLabel
 		},
 		students: nextStudents
+	};
+}
+function getLocalDateTimeString(now = /* @__PURE__ */ new Date()) {
+	return getLocalDateTimeISO(now);
+}
+/**
+* Computes exact financial totals for ANY specific month (past, current, or future)
+* using each transaction's real stored dateISO (YYYY-MM prefix), ensuring months
+* never bleed into one another during navigation or month rollover.
+*/
+function computeMonthPeriodSummary(data, monthKey) {
+	let tuitionIncome = 0;
+	let otherFeeIncome = 0;
+	let paymentCount = 0;
+	for (const p of data.payments) {
+		if (!isActiveRec(p)) continue;
+		if (p.dateISO.slice(0, 7) !== monthKey) continue;
+		paymentCount += 1;
+		if (p.feeType === "other") otherFeeIncome += p.amount;
+		else tuitionIncome += p.amount;
+	}
+	let extraIncome = 0;
+	let incomeCount = 0;
+	for (const inc of data.incomes || []) {
+		if (!isActiveRec(inc)) continue;
+		if (inc.dateISO.slice(0, 7) !== monthKey) continue;
+		incomeCount += 1;
+		extraIncome += inc.amount;
+	}
+	let totalExpense = 0;
+	let teacherSalaryExpense = 0;
+	let expenseCount = 0;
+	for (const exp of data.expenses) {
+		if (!isActiveRec(exp)) continue;
+		if (exp.dateISO.slice(0, 7) !== monthKey) continue;
+		expenseCount += 1;
+		totalExpense += exp.amount;
+		if (exp.teacherSalaryPaymentId || exp.category === "শিক্ষক সম্মানী") teacherSalaryExpense += exp.amount;
+	}
+	let totalRefund = 0;
+	let refundCount = 0;
+	for (const rf of data.refunds || []) {
+		if (!isActiveRec(rf)) continue;
+		if (rf.dateISO.slice(0, 7) !== monthKey) continue;
+		refundCount += 1;
+		totalRefund += rf.amount;
+	}
+	const totalIncome = tuitionIncome + otherFeeIncome + extraIncome;
+	return {
+		periodKey: monthKey,
+		tuitionIncome,
+		otherFeeIncome,
+		extraIncome,
+		totalIncome,
+		totalExpense,
+		teacherSalaryExpense,
+		totalRefund,
+		netProfit: totalIncome - totalExpense - totalRefund,
+		paymentCount,
+		expenseCount,
+		incomeCount,
+		refundCount
+	};
+}
+/**
+* Computes exact financial totals for ANY calendar year (past, current, or future)
+* using each transaction's real stored dateISO (YYYY prefix).
+*/
+function computeYearPeriodSummary(data, year) {
+	const yearStr = String(year).slice(0, 4);
+	let tuitionIncome = 0;
+	let otherFeeIncome = 0;
+	let paymentCount = 0;
+	for (const p of data.payments) {
+		if (!isActiveRec(p)) continue;
+		if (p.dateISO.slice(0, 4) !== yearStr) continue;
+		paymentCount += 1;
+		if (p.feeType === "other") otherFeeIncome += p.amount;
+		else tuitionIncome += p.amount;
+	}
+	let extraIncome = 0;
+	let incomeCount = 0;
+	for (const inc of data.incomes || []) {
+		if (!isActiveRec(inc)) continue;
+		if (inc.dateISO.slice(0, 4) !== yearStr) continue;
+		incomeCount += 1;
+		extraIncome += inc.amount;
+	}
+	let totalExpense = 0;
+	let teacherSalaryExpense = 0;
+	let expenseCount = 0;
+	for (const exp of data.expenses) {
+		if (!isActiveRec(exp)) continue;
+		if (exp.dateISO.slice(0, 4) !== yearStr) continue;
+		expenseCount += 1;
+		totalExpense += exp.amount;
+		if (exp.teacherSalaryPaymentId || exp.category === "শিক্ষক সম্মানী") teacherSalaryExpense += exp.amount;
+	}
+	let totalRefund = 0;
+	let refundCount = 0;
+	for (const rf of data.refunds || []) {
+		if (!isActiveRec(rf)) continue;
+		if (rf.dateISO.slice(0, 4) !== yearStr) continue;
+		refundCount += 1;
+		totalRefund += rf.amount;
+	}
+	const totalIncome = tuitionIncome + otherFeeIncome + extraIncome;
+	return {
+		periodKey: yearStr,
+		tuitionIncome,
+		otherFeeIncome,
+		extraIncome,
+		totalIncome,
+		totalExpense,
+		teacherSalaryExpense,
+		totalRefund,
+		netProfit: totalIncome - totalExpense - totalRefund,
+		paymentCount,
+		expenseCount,
+		incomeCount,
+		refundCount
+	};
+}
+/**
+* Automatically rolls over monthly tuition counters when the device's local
+* calendar month advances past settings.activeMonthKey, and automatically clears
+* expired monthly / yearly manual reset offsets on new month / new year boundaries.
+* Past payment records are NEVER deleted, so 6-month and yearly reports remain complete.
+*/
+function applyAutoMonthlyRolloverIfNeeded(data, now = /* @__PURE__ */ new Date()) {
+	const currentMonthKey = getCurrentMonthKey(now);
+	const currentYear = currentMonthKey.slice(0, 4);
+	const storedMonthKey = data.settings.activeMonthKey && /^\d{4}-\d{2}$/.test(data.settings.activeMonthKey) ? data.settings.activeMonthKey : parseMonthLabelToKey(data.settings.activeMonthLabel) || currentMonthKey;
+	if (storedMonthKey === currentMonthKey) {
+		if (data.settings.activeMonthKey !== currentMonthKey) return {
+			data: {
+				...data,
+				settings: {
+					...data.settings,
+					activeMonthKey: currentMonthKey,
+					activeMonthLabel: formatMonthLabelBn(currentMonthKey)
+				}
+			},
+			rolledOver: false,
+			yearRolledOver: false,
+			monthsAdvanced: 0
+		};
+		return {
+			data,
+			rolledOver: false,
+			yearRolledOver: false,
+			monthsAdvanced: 0
+		};
+	}
+	if (storedMonthKey > currentMonthKey) return {
+		data,
+		rolledOver: false,
+		yearRolledOver: false,
+		monthsAdvanced: 0
+	};
+	const yearRolledOver = currentYear > storedMonthKey.slice(0, 4);
+	const fromMonthLabel = data.settings.activeMonthLabel || formatMonthLabelBn(storedMonthKey);
+	let cursor = storedMonthKey;
+	let working = data;
+	let monthsAdvanced = 0;
+	while (cursor < currentMonthKey && monthsAdvanced < 24) {
+		const nextKey = shiftMonthKey(cursor, 1);
+		working = resetMonthlyBillingCycle(working, formatMonthLabelBn(nextKey), nextKey);
+		cursor = nextKey;
+		monthsAdvanced += 1;
+	}
+	const prevResets = working.settings.balanceResets;
+	const nextResets = prevResets ? {
+		...prevResets,
+		monthlyIncomeOffset: void 0,
+		monthlyTuitionOffset: void 0,
+		monthlyOtherOffset: void 0,
+		monthlyResetMonthKey: void 0,
+		...yearRolledOver ? {
+			yearlyIncomeOffset: void 0,
+			yearlyResetYearKey: void 0
+		} : {}
+	} : void 0;
+	const finalData = {
+		...working,
+		settings: {
+			...working.settings,
+			activeMonthKey: currentMonthKey,
+			activeMonthLabel: formatMonthLabelBn(currentMonthKey),
+			lastAutoRolloverAt: getLocalDateTimeString(now),
+			balanceResets: nextResets
+		}
+	};
+	return {
+		data: finalData,
+		rolledOver: true,
+		yearRolledOver,
+		monthsAdvanced,
+		fromMonthLabel,
+		toMonthLabel: finalData.settings.activeMonthLabel
+	};
+}
+function shiftLocalISODate(dateISO, deltaDays) {
+	const parts = dateISO.split("-").map((n) => Number(n));
+	if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return dateISO;
+	const [y, m, d] = parts;
+	const dt = new Date(y, m - 1, d);
+	dt.setDate(dt.getDate() + deltaDays);
+	return `${String(dt.getFullYear())}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+}
+function getPaymentsByPeriod(payments, period, referenceDateISO = getTodayISO(), includeVoided = false) {
+	const sorted = [...includeVoided ? payments : payments.filter(isActiveRec)].sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+	if (period === "all") return sorted;
+	if (period === "today") return sorted.filter((p) => p.dateISO === referenceDateISO);
+	if (period === "week") {
+		const weekStartISO = shiftLocalISODate(referenceDateISO, -6);
+		return sorted.filter((p) => p.dateISO >= weekStartISO && p.dateISO <= referenceDateISO);
+	}
+	const refMonth = referenceDateISO.slice(0, 7);
+	if (period === "month") return sorted.filter((p) => p.dateISO.slice(0, 7) === refMonth);
+	if (period === "six_months") {
+		const startMonth = shiftMonthKey(refMonth, -5);
+		return sorted.filter((p) => {
+			const pm = p.dateISO.slice(0, 7);
+			return pm >= startMonth && pm <= refMonth;
+		});
+	}
+	const refYear = referenceDateISO.slice(0, 4);
+	return sorted.filter((p) => p.dateISO.slice(0, 4) === refYear);
+}
+function summarizePayments(payments) {
+	const payerKeys = /* @__PURE__ */ new Set();
+	let tuitionTotal = 0;
+	let otherTotal = 0;
+	for (const p of payments) {
+		payerKeys.add(p.studentId || p.studentNameSnapshot);
+		if (p.feeType === "tuition") tuitionTotal += p.amount;
+		else otherTotal += p.amount;
+	}
+	return {
+		count: payments.length,
+		uniquePayers: payerKeys.size,
+		tuitionTotal,
+		otherTotal,
+		totalAmount: tuitionTotal + otherTotal
+	};
+}
+function computeMonthlyIncomeBreakdown(payments, monthsCount = 6, referenceDateISO = getTodayISO(), incomes = []) {
+	const refMonth = referenceDateISO.slice(0, 7);
+	const points = [];
+	for (let offset = -(monthsCount - 1); offset <= 0; offset += 1) {
+		const monthKey = shiftMonthKey(refMonth, offset);
+		let tuitionIncome = 0;
+		let otherIncome = 0;
+		let extraIncome = 0;
+		let count = 0;
+		for (const p of payments) {
+			if (!isActiveRec(p) || p.dateISO.slice(0, 7) !== monthKey) continue;
+			count += 1;
+			if (p.feeType === "tuition") tuitionIncome += p.amount;
+			else otherIncome += p.amount;
+		}
+		for (const inc of incomes) {
+			if (!isActiveRec(inc) || inc.dateISO.slice(0, 7) !== monthKey) continue;
+			count += 1;
+			extraIncome += inc.amount;
+		}
+		points.push({
+			monthKey,
+			label: formatMonthLabelBn(monthKey),
+			tuitionIncome,
+			otherIncome,
+			extraIncome,
+			totalIncome: tuitionIncome + otherIncome + extraIncome,
+			count
+		});
+	}
+	return points.reverse();
+}
+function resolvePaymentMonthKey(payment) {
+	if (payment.forMonthKey && /^\d{4}-\d{2}$/.test(payment.forMonthKey)) return payment.forMonthKey;
+	const parsed = parseMonthLabelToKey(payment.monthLabel);
+	if (parsed) return parsed;
+	return payment.dateISO.slice(0, 7);
+}
+/**
+* Computes month-by-month tuition payment status for a single student:
+* - how many months paid (including advance months)
+* - how many elapsed months remain due or partially paid
+* - total collected all-time (tuition + other fees) & total due now
+*/
+function computeStudentMonthlyTracking(data, student, referenceMonthKey) {
+	const currentMonthKey = referenceMonthKey || data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
+	const joinedKey = student.joinedDate && /^\d{4}-\d{2}/.test(student.joinedDate) ? student.joinedDate.slice(0, 7) : currentMonthKey;
+	const studentPayments = data.payments.filter((p) => p.studentId === student.id && isActiveRec(p));
+	const tuitionPaidByMonth = /* @__PURE__ */ new Map();
+	let totalTuitionCollected = 0;
+	let totalOtherCollected = 0;
+	let earliestPaidKey = joinedKey;
+	let latestAdvanceKey = currentMonthKey;
+	for (const p of studentPayments) if (p.feeType === "tuition") {
+		totalTuitionCollected += p.amount;
+		const mKey = resolvePaymentMonthKey(p);
+		tuitionPaidByMonth.set(mKey, (tuitionPaidByMonth.get(mKey) || 0) + p.amount);
+		if (mKey < earliestPaidKey) earliestPaidKey = mKey;
+		if (mKey > latestAdvanceKey) latestAdvanceKey = mKey;
+	} else totalOtherCollected += p.amount;
+	const startMonthKey = earliestPaidKey <= currentMonthKey ? earliestPaidKey : currentMonthKey;
+	const months = [];
+	let cursor = startMonthKey;
+	let guard = 0;
+	let totalMonthsElapsed = 0;
+	let paidMonthsCount = 0;
+	let partialMonthsCount = 0;
+	let dueMonthsCount = 0;
+	let advanceMonthsCount = 0;
+	while (cursor <= latestAdvanceKey && guard < 36) {
+		const isCurrent = cursor === currentMonthKey;
+		const isAdvance = cursor > currentMonthKey;
+		let paid = tuitionPaidByMonth.get(cursor) || 0;
+		if (isCurrent && student.paidThisMonth > paid) paid = student.paidThisMonth;
+		const isWaived = Boolean(student.tuitionWaivedThroughMonthKey && cursor <= student.tuitionWaivedThroughMonthKey && paid === 0);
+		const expected = student.monthlyFee;
+		const due = isWaived ? 0 : Math.max(0, expected - paid);
+		const status = isWaived || expected === 0 || paid >= expected ? "paid" : paid > 0 ? "partial" : "due";
+		if (!isAdvance) {
+			if (!isWaived) {
+				totalMonthsElapsed += 1;
+				if (status === "paid") paidMonthsCount += 1;
+				else if (status === "partial") {
+					partialMonthsCount += 1;
+					dueMonthsCount += 1;
+				} else dueMonthsCount += 1;
+			}
+		} else if (paid > 0) {
+			advanceMonthsCount += 1;
+			if (status === "paid") paidMonthsCount += 1;
+		}
+		if (!isAdvance && !isWaived || paid > 0) months.push({
+			monthKey: cursor,
+			label: formatMonthLabelBn(cursor),
+			expected,
+			paid,
+			due,
+			status,
+			isCurrent,
+			isAdvance
+		});
+		cursor = shiftMonthKey(cursor, 1);
+		guard += 1;
+	}
+	const ledger = computeStudentLedgerSummary(data, student);
+	return {
+		startMonthKey,
+		currentMonthKey,
+		totalMonthsElapsed,
+		paidMonthsCount,
+		partialMonthsCount,
+		dueMonthsCount,
+		advanceMonthsCount,
+		totalTuitionCollected,
+		totalOtherCollected,
+		totalCollectedAllTime: totalTuitionCollected + totalOtherCollected,
+		totalDueAll: ledger.totalDueAll,
+		months: months.reverse()
+	};
+}
+function getDueStudentsByFilter(data, filter) {
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
+	return data.students.filter((s) => {
+		if (!s.active) return false;
+		if (getStudentDue(s, data.otherFeeItems, activeMonthKey) <= 0) return false;
+		if (filter === "all") return true;
+		return getStudentStatus(s, data.otherFeeItems, activeMonthKey) === filter;
+	}).sort((a, b) => getStudentDue(b, data.otherFeeItems, activeMonthKey) - getStudentDue(a, data.otherFeeItems, activeMonthKey));
+}
+/**
+* Clears all income/collection payments and expenses, resetting net cash,
+* daily/monthly/6-month/yearly income and total collected to 0.
+* Keeps classes, batches, students, and fee definitions.
+*/
+function clearCollectionsAndExpenses(data) {
+	return {
+		...data,
+		settings: {
+			...data.settings,
+			balanceResets: void 0
+		},
+		payments: [],
+		incomes: [],
+		expenses: [],
+		teacherSalaries: [],
+		refunds: [],
+		students: data.students.map((s) => ({
+			...s,
+			paidThisMonth: 0
+		})),
+		otherFeeItems: data.otherFeeItems.map((item) => ({
+			...item,
+			paidByStudent: {}
+		}))
+	};
+}
+/**
+* Clears all outstanding dues (previous tuition due, current month tuition due,
+* and unpaid other fee balances) while keeping collected payment/expense history.
+* Future months resume normal monthly tuition billing automatically.
+*/
+function clearAllDues(data) {
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
+	const nextOtherFeeItems = data.otherFeeItems.map((item) => {
+		const paidStudentIds = item.studentIds.filter((id) => (item.paidByStudent[id] || 0) > 0);
+		if (paidStudentIds.length === 0) return null;
+		const adjustedAmount = Math.min(item.amount, ...paidStudentIds.map((id) => item.paidByStudent[id] || 0));
+		return {
+			...item,
+			amount: adjustedAmount,
+			studentIds: paidStudentIds
+		};
+	}).filter((item) => item !== null);
+	return {
+		...data,
+		students: data.students.map((s) => ({
+			...s,
+			previousDue: 0,
+			tuitionWaivedThroughMonthKey: activeMonthKey
+		})),
+		otherFeeItems: nextOtherFeeItems
+	};
+}
+/**
+* Clears ALL financial records and balances (net cash, monthly/6-month/yearly income,
+* all payments/collections, expenses, other fees, and all student dues -> 0)
+* while keeping classes, batches, students, and center settings intact.
+*/
+function clearAllFinancials(data) {
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
+	return {
+		...data,
+		settings: {
+			...data.settings,
+			balanceResets: void 0
+		},
+		payments: [],
+		incomes: [],
+		expenses: [],
+		teacherSalaries: [],
+		refunds: [],
+		otherFeeItems: [],
+		students: data.students.map((s) => ({
+			...s,
+			previousDue: 0,
+			paidThisMonth: 0,
+			tuitionWaivedThroughMonthKey: activeMonthKey
+		}))
+	};
+}
+/**
+* Non-destructively resets ONLY the current month's displayed income counters to 0.
+* Payment receipts remain intact for 6-month/yearly reports and student ledgers.
+* Offset automatically expires at the start of the next local calendar month.
+*/
+function resetMonthlyIncomeCounter(data, referenceDateISO = getTodayISO()) {
+	const refMonth = referenceDateISO.slice(0, 7);
+	let monthlyIncome = 0;
+	let monthlyTuition = 0;
+	let monthlyOther = 0;
+	for (const p of data.payments) {
+		if (!isActiveRec(p) || p.dateISO.slice(0, 7) !== refMonth) continue;
+		monthlyIncome += p.amount;
+		if (p.feeType === "tuition") monthlyTuition += p.amount;
+		else monthlyOther += p.amount;
+	}
+	for (const inc of data.incomes || []) {
+		if (!isActiveRec(inc) || inc.dateISO.slice(0, 7) !== refMonth) continue;
+		monthlyIncome += inc.amount;
+	}
+	return {
+		...data,
+		settings: {
+			...data.settings,
+			balanceResets: {
+				...data.settings.balanceResets,
+				monthlyIncomeOffset: monthlyIncome,
+				monthlyTuitionOffset: monthlyTuition,
+				monthlyOtherOffset: monthlyOther,
+				monthlyResetMonthKey: refMonth,
+				lastMonthlyResetAt: getLocalDateTimeString(/* @__PURE__ */ new Date())
+			}
+		}
+	};
+}
+/**
+* Non-destructively resets ONLY the current year's displayed income counter to 0.
+* Payment receipts remain intact; offset automatically expires on Jan 1 next year.
+*/
+function resetYearlyIncomeCounter(data, referenceDateISO = getTodayISO()) {
+	const refYear = referenceDateISO.slice(0, 4);
+	const yearlyIncome = data.payments.filter((p) => isActiveRec(p) && p.dateISO.slice(0, 4) === refYear).reduce((sum, p) => sum + p.amount, 0) + (data.incomes || []).filter((i) => isActiveRec(i) && i.dateISO.slice(0, 4) === refYear).reduce((sum, i) => sum + i.amount, 0);
+	return {
+		...data,
+		settings: {
+			...data.settings,
+			balanceResets: {
+				...data.settings.balanceResets,
+				yearlyIncomeOffset: yearlyIncome,
+				yearlyResetYearKey: refYear,
+				lastYearlyResetAt: getLocalDateTimeString(/* @__PURE__ */ new Date())
+			}
+		}
+	};
+}
+/**
+* Non-destructively resets ONLY the displayed all-time total income (totalCollected) to 0.
+* Past payment receipts and student ledgers remain completely intact.
+*/
+function resetTotalIncomeCounter(data) {
+	let tuitionCollected = 0;
+	let otherFeeCollected = 0;
+	for (const p of data.payments) {
+		if (!isActiveRec(p)) continue;
+		if (p.feeType === "tuition") tuitionCollected += p.amount;
+		else otherFeeCollected += p.amount;
+	}
+	const extraTotal = (data.incomes || []).filter(isActiveRec).reduce((sum, i) => sum + i.amount, 0);
+	return {
+		...data,
+		settings: {
+			...data.settings,
+			balanceResets: {
+				...data.settings.balanceResets,
+				totalIncomeOffset: tuitionCollected + otherFeeCollected + extraTotal,
+				totalTuitionOffset: tuitionCollected,
+				totalOtherOffset: otherFeeCollected,
+				lastTotalResetAt: getLocalDateTimeString(/* @__PURE__ */ new Date())
+			}
+		}
+	};
+}
+/**
+* Non-destructively resets ONLY the displayed net cash / net profit (netBalance) to 0.
+* Future collections increase and expenses/refunds decrease it normally from 0.
+*/
+function resetNetBalanceCounter(data) {
+	const rawCollected = data.payments.filter(isActiveRec).reduce((sum, p) => sum + p.amount, 0);
+	const rawExtra = (data.incomes || []).filter(isActiveRec).reduce((sum, i) => sum + i.amount, 0);
+	const rawExpense = data.expenses.filter(isActiveRec).reduce((sum, e) => sum + e.amount, 0);
+	const rawRefunds = (data.refunds || []).filter(isActiveRec).reduce((sum, r) => sum + r.amount, 0);
+	const rawNet = rawCollected + rawExtra - rawExpense - rawRefunds;
+	return {
+		...data,
+		settings: {
+			...data.settings,
+			balanceResets: {
+				...data.settings.balanceResets,
+				netBalanceOffset: rawNet,
+				lastNetResetAt: getLocalDateTimeString(/* @__PURE__ */ new Date())
+			}
+		}
+	};
+}
+/**
+* Factory resets all app data (classes, batches, students, attendance, payments,
+* expenses, other fees) while preserving center profile branding & SMS template.
+*/
+function resetAllAppData(data, now = /* @__PURE__ */ new Date()) {
+	const empty = createEmptyAppData(now);
+	return {
+		...empty,
+		settings: {
+			...empty.settings,
+			centerName: data.settings.centerName,
+			directorName: data.settings.directorName,
+			phone: data.settings.phone,
+			address: data.settings.address,
+			receiptNote: data.settings.receiptNote,
+			smsTemplate: data.settings.smsTemplate,
+			logoDataUrl: data.settings.logoDataUrl
+		}
 	};
 }
 // node_modules/react/cjs/react-jsx-runtime.production.js
@@ -13266,10 +14797,552 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// src/components/common/NotificationCenterModal.tsx
+// src/components/common/DashboardDetailModal.tsx
 var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
+var PERIOD_TABS = [
+	{
+		id: "month",
+		label: "এই মাসে"
+	},
+	{
+		id: "today",
+		label: "আজকে"
+	},
+	{
+		id: "week",
+		label: "এই সপ্তাহে"
+	},
+	{
+		id: "six_months",
+		label: "৬ মাস"
+	},
+	{
+		id: "year",
+		label: "বাৎসরিক"
+	},
+	{
+		id: "all",
+		label: "সব আদায়"
+	}
+];
+var DUE_TABS = [
+	{
+		id: "all",
+		label: "সব বকেয়া"
+	},
+	{
+		id: "due",
+		label: "সম্পূর্ণ বকেয়া"
+	},
+	{
+		id: "partial",
+		label: "আংশিক বাকি"
+	}
+];
+function DashboardDetailModal({ mode, initialPeriod = "month", data, summary, classSummaries, batchSummaries, onClose, onSelectStudent, onPayNow, onOpenReceipt, onViewAllStudents, onViewBatches }) {
+	const [period, setPeriod] = import_react.useState(initialPeriod);
+	const [dueFilter, setDueFilter] = import_react.useState("all");
+	const todayISO = getTodayISO();
+	const paymentsByPeriod = import_react.useMemo(() => ({
+		all: getPaymentsByPeriod(data.payments, "all", todayISO),
+		today: getPaymentsByPeriod(data.payments, "today", todayISO),
+		week: getPaymentsByPeriod(data.payments, "week", todayISO),
+		month: getPaymentsByPeriod(data.payments, "month", todayISO),
+		six_months: getPaymentsByPeriod(data.payments, "six_months", todayISO),
+		year: getPaymentsByPeriod(data.payments, "year", todayISO)
+	}), [data.payments, todayISO]);
+	const visiblePayments = paymentsByPeriod[period];
+	const paymentStats = import_react.useMemo(() => summarizePayments(visiblePayments), [visiblePayments]);
+	const allDueStudents = import_react.useMemo(() => getDueStudentsByFilter(data, "all"), [data]);
+	const onlyDueStudents = import_react.useMemo(() => getDueStudentsByFilter(data, "due"), [data]);
+	const partialStudents = import_react.useMemo(() => getDueStudentsByFilter(data, "partial"), [data]);
+	const visibleDueStudents = dueFilter === "due" ? onlyDueStudents : dueFilter === "partial" ? partialStudents : allDueStudents;
+	const dueStats = import_react.useMemo(() => {
+		let tuitionDue = 0;
+		let otherDue = 0;
+		for (const st of visibleDueStudents) {
+			const ledger = computeStudentLedgerSummary(data, st);
+			tuitionDue += ledger.totalTuitionDue;
+			otherDue += ledger.otherFeesDue;
+		}
+		return {
+			tuitionDue,
+			otherDue
+		};
+	}, [data, visibleDueStudents]);
+	const title = mode === "collection" ? "আদায়ের বিস্তারিত (কে কে দিয়েছেন)" : mode === "due" ? "বকেয়ার বিস্তারিত (কে কে দেননি)" : "শিক্ষার্থী ও ব্যাচ ভিত্তিক সংখ্যা";
+	const subtitle = mode === "collection" ? `এই মাসে ${paymentsByPeriod.month.length}টি · ৬ মাসে ${paymentsByPeriod.six_months.length}টি · বাৎসরিক ${paymentsByPeriod.year.length}টি` : mode === "due" ? `মোট ${allDueStudents.length} জন শিক্ষার্থীর বকেয়া রয়েছে` : `সক্রিয় ${summary.totalStudents} জন · মোট ${summary.allStudentsCount} জন · মোট ${summary.totalBatches}টি ব্যাচ (চালু ${summary.activeBatches})`;
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#11221B]/45 backdrop-blur-xs no-print",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-labelledby": "dashboard-detail-title",
+		onClick: onClose,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full sm:max-w-xl max-h-[88dvh] flex flex-col bg-[#F4F7F5] rounded-t-3xl sm:rounded-2xl border border-[#DCE6E1] shadow-2xl overflow-hidden",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "bg-white px-5 py-4 border-b border-[#DCE6E1] flex items-center justify-between gap-3 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2.5 min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: `w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${mode === "collection" ? "bg-[#E3F2EC] text-[#0B533E]" : mode === "due" ? "bg-[#FEECEC] text-[#B91C1C]" : "bg-[#E3F2EC] text-[#0B533E]"}`,
+							children: mode === "collection" ? /* @__PURE__ */ import_jsx_runtime.jsx(Receipt, { className: "w-4.5 h-4.5" }) : mode === "due" ? /* @__PURE__ */ import_jsx_runtime.jsx(CreditCard, { className: "w-4.5 h-4.5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-4.5 h-4.5" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								id: "dashboard-detail-title",
+								className: "text-base font-bold text-[#11221B] truncate",
+								children: title
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[#687E76] truncate",
+								children: subtitle
+							})]
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "বন্ধ করুন",
+						className: "w-8 h-8 rounded-lg flex items-center justify-center text-[#687E76] hover:bg-[#EAF2EE] cursor-pointer shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+					})]
+				}),
+				mode === "collection" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "bg-white px-4 py-2.5 border-b border-[#EAF2EE] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0",
+					children: PERIOD_TABS.map((t) => {
+						const active = period === t.id;
+						const cnt = paymentsByPeriod[t.id].length;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setPeriod(t.id),
+							className: `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${active ? "bg-[#0F6B50] text-white" : "bg-[#EAF2EE] text-[#445C53] hover:bg-[#DCE6E1]"}`,
+							children: [
+								t.label,
+								" (",
+								cnt,
+								")"
+							]
+						}, t.id);
+					})
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex-1 overflow-y-auto p-4 space-y-3",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-3 gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[#687E76]",
+										children: "দিয়েছেন"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-base font-bold font-mono tabular-nums text-[#11221B] mt-0.5",
+										children: [paymentStats.uniquePayers, " জন"]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[#687E76]",
+										children: "বেতন / অন্যান্য"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[11px] font-bold font-mono tabular-nums text-[#0F6B50] mt-1 leading-tight",
+										children: [formatCurrency(paymentStats.tuitionTotal), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "block text-[#B45309]",
+											children: formatCurrency(paymentStats.otherTotal)
+										})]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "bg-[#0F6B50] text-white rounded-xl p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] opacity-85",
+										children: "মোট আদায়"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums mt-0.5",
+										children: formatCurrency(paymentStats.totalAmount)
+									})]
+								})
+							]
+						}),
+						(period === "six_months" || period === "year" || period === "month") && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "px-3.5 py-2.5 rounded-xl bg-[#E3F2EC] border border-[#0F6B50]/15 flex items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[#0B533E] font-medium",
+								children: period === "six_months" ? "সম্ভাব্য ৬ মাসের আয় (মাসিক বেতন × ৬)" : period === "year" ? "সম্ভাব্য বাৎসরিক আয় (মাসিক বেতন × ১২)" : `চলতি মাসের লক্ষ্যমাত্রা (${data.settings.activeMonthLabel})`
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "font-bold font-mono tabular-nums text-[#0B533E] shrink-0",
+								children: formatCurrency(period === "six_months" ? summary.sixMonthPotentialIncome : period === "year" ? summary.yearlyPotentialIncome : summary.monthlyExpectedTuition)
+							})]
+						}),
+						visiblePayments.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm font-semibold text-[#11221B]",
+								children: period === "today" ? "আজকে এখনো কেউ পেমেন্ট করেননি" : period === "week" ? "গত ৭ দিনে কোনো পেমেন্ট পাওয়া যায়নি" : period === "month" ? `${data.settings.activeMonthLabel}-এ এখনো কোনো পেমেন্ট এন্ট্রি নেই` : period === "six_months" ? "গত ৬ মাসে কোনো পেমেন্ট পাওয়া যায়নি" : period === "year" ? "এই বছরে এখনো কোনো পেমেন্ট পাওয়া যায়নি" : "এখনো কোনো পেমেন্ট এন্ট্রি নেই"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[#687E76] mt-1",
+								children: "পেমেন্ট গ্রহণ করলে এখানে নাম ও টাকার হিসাব দেখা যাবে।"
+							})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "bg-white rounded-2xl border border-[#DCE6E1] divide-y divide-[#EAF2EE] overflow-hidden",
+							children: visiblePayments.map((pay) => {
+								const stu = data.students.find((s) => s.id === pay.studentId);
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-4 py-3 flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0 flex-1",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2 flex-wrap",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => {
+														if (stu) {
+															onSelectStudent(stu.id);
+															onClose();
+														}
+													},
+													className: "text-sm font-bold text-[#11221B] hover:text-[#0F6B50] truncate cursor-pointer text-left",
+													children: pay.studentNameSnapshot
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `px-1.5 py-0.5 rounded text-[10px] font-semibold ${pay.feeType === "tuition" ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-[#FEF3E2] text-[#B45309]"}`,
+													children: pay.feeType === "tuition" ? "বেতন" : "অন্যান্য ফি"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-xs text-[#445C53] mt-0.5 truncate",
+												children: [
+													pay.categoryLabel,
+													" · ",
+													pay.monthLabel,
+													stu ? ` · ${stu.className} · ${getStudentBatchNames(data.batches, stu)}` : pay.batchNameSnapshot ? ` · ${pay.batchNameSnapshot}` : ""
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-[11px] text-[#687E76] mt-0.5",
+												children: [
+													getShortMethodBn(pay.method, pay.mobileProvider),
+													" · ",
+													pay.dateLabel
+												]
+											})
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2 shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-sm font-bold font-mono tabular-nums text-[#0F6B50]",
+											children: ["+", formatCurrency(pay.amount)]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												onOpenReceipt(pay.id);
+												onClose();
+											},
+											className: "px-2.5 py-1.5 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold cursor-pointer",
+											children: "রশিদ"
+										})]
+									})]
+								}, pay.id);
+							})
+						})
+					]
+				})] }),
+				mode === "due" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "bg-white px-4 py-2.5 border-b border-[#EAF2EE] flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0",
+					children: DUE_TABS.map((t) => {
+						const active = dueFilter === t.id;
+						const cnt = t.id === "due" ? onlyDueStudents.length : t.id === "partial" ? partialStudents.length : allDueStudents.length;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setDueFilter(t.id),
+							className: `px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${active ? "bg-[#B91C1C] text-white" : "bg-[#EAF2EE] text-[#445C53] hover:bg-[#DCE6E1]"}`,
+							children: [
+								t.label,
+								" (",
+								cnt,
+								")"
+							]
+						}, t.id);
+					})
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex-1 overflow-y-auto p-4 space-y-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-3 gap-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[#687E76]",
+									children: "বকেয়া শিক্ষার্থী"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-base font-bold font-mono tabular-nums text-[#B91C1C] mt-0.5",
+									children: [visibleDueStudents.length, " জন"]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[#687E76]",
+									children: "বেতন বাকি"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm sm:text-base font-bold font-mono tabular-nums text-[#B91C1C] mt-0.5",
+									children: formatCurrency(dueStats.tuitionDue)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[11px] text-[#687E76]",
+									children: "অন্যান্য ফি বাকি"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-sm sm:text-base font-bold font-mono tabular-nums text-[#B45309] mt-0.5",
+									children: formatCurrency(dueStats.otherDue)
+								})]
+							})
+						]
+					}), visibleDueStudents.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-semibold text-[#11221B]",
+							children: data.students.length === 0 ? "এখনো কোনো শিক্ষার্থী যোগ করা হয়নি" : "এই বিভাগে কোনো বকেয়া শিক্ষার্থী নেই"
+						})
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "space-y-2.5",
+						children: visibleDueStudents.map((st) => {
+							const ledger = computeStudentLedgerSummary(data, st);
+							const batchName = getStudentBatchNames(data.batches, st);
+							const defaultFeeType = ledger.totalTuitionDue > 0 ? "tuition" : "other";
+							const defaultOtherFeeId = defaultFeeType === "other" ? ledger.otherFeeDetails.find((d) => d.dueAmount > 0)?.feeItem.id : void 0;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5 space-y-2.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-2.5 min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold leading-none whitespace-nowrap shrink-0",
+											style: {
+												backgroundColor: `${st.avatarTone}1A`,
+												color: st.avatarTone
+											},
+											children: st.initials
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "min-w-0",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												className: "text-sm font-bold text-[#11221B] truncate",
+												children: st.name
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-xs text-[#687E76] truncate",
+												children: [
+													st.className,
+													" · ",
+													batchName
+												]
+											})]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-right shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: `text-sm font-bold font-mono tabular-nums ${ledger.status === "partial" ? "text-[#B45309]" : "text-[#B91C1C]"}`,
+											children: formatCurrency(ledger.totalDueAll)
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[11px] text-[#687E76]",
+											children: ledger.status === "partial" ? "আংশিক বাকি" : "বকেয়া"
+										})]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-2 pt-2 border-t border-[#EAF2EE] text-[11px]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "font-mono text-[#687E76]",
+										children: [
+											"বেতন: ",
+											/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+												className: "text-[#B91C1C]",
+												children: formatCurrency(ledger.totalTuitionDue)
+											}),
+											" · ফি:",
+											" ",
+											/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+												className: "text-[#B45309]",
+												children: formatCurrency(ledger.otherFeesDue)
+											})
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5 shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												onSelectStudent(st.id);
+												onClose();
+											},
+											className: "px-2.5 py-1.5 rounded-lg bg-[#EAF2EE] text-[#11221B] font-semibold cursor-pointer",
+											children: "প্রোফাইল"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => {
+												onPayNow(st.id, defaultFeeType, defaultOtherFeeId);
+												onClose();
+											},
+											className: "px-2.5 py-1.5 rounded-lg bg-[#0F6B50] text-white font-bold cursor-pointer",
+											children: "পেমেন্ট"
+										})]
+									})]
+								})]
+							}, st.id);
+						})
+					})]
+				})] }),
+				mode === "students" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex-1 overflow-y-auto p-4 space-y-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-3 gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "bg-[#0F6B50] text-white rounded-xl p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] opacity-85",
+										children: "সক্রিয়"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-lg font-bold font-mono tabular-nums mt-0.5",
+										children: [summary.totalStudents, " জন"]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[#687E76]",
+										children: "নিষ্ক্রিয়"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-lg font-bold font-mono tabular-nums text-[#687E76] mt-0.5",
+										children: [summary.inactiveStudents, " জন"]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "bg-white rounded-xl border border-[#DCE6E1] p-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[#687E76]",
+										children: "মোট"
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-lg font-bold font-mono tabular-nums text-[#11221B] mt-0.5",
+										children: [data.students.length, " জন"]
+									})]
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white rounded-2xl border border-[#DCE6E1] overflow-hidden",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "px-4 py-3 border-b border-[#EAF2EE] flex items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+									className: "text-sm font-bold text-[#11221B] flex items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-4 h-4 text-[#0F6B50]" }),
+										"কোন ব্যাচে কতজন শিক্ষার্থী (",
+										batchSummaries.length,
+										"টি ব্যাচ)"
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										onViewBatches();
+										onClose();
+									},
+									className: "text-xs font-semibold text-[#0F6B50] hover:underline cursor-pointer",
+									children: "ব্যাচ দেখুন"
+								})]
+							}), batchSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "p-6 text-center text-xs text-[#687E76]",
+								children: "এখনো কোনো ব্যাচ তৈরি করা হয়নি।"
+							}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "divide-y divide-[#EAF2EE]",
+								children: batchSummaries.map((bs) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-4 py-3 flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-sm font-bold text-[#11221B] truncate",
+											children: [bs.batch.name, !isBatchActive(bs.batch) && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "ml-1.5 text-[10px] font-semibold text-[#687E76]",
+												children: "(বন্ধ)"
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-xs text-[#687E76] truncate",
+											children: [
+												bs.batch.className,
+												" · ",
+												bs.batch.schedule,
+												" · ",
+												bs.batch.time
+											]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "px-2.5 py-1 rounded-lg bg-[#E3F2EC] text-[#0B533E] text-xs font-bold font-mono shrink-0",
+										children: [bs.studentCount, " জন"]
+									})]
+								}, bs.batch.id))
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "bg-white rounded-2xl border border-[#DCE6E1] overflow-hidden",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "px-4 py-3 border-b border-[#EAF2EE]",
+								children: /* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
+									className: "text-sm font-bold text-[#11221B] flex items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Layers, { className: "w-4 h-4 text-[#0F6B50]" }),
+										"ক্লাস ভিত্তিক শিক্ষার্থী (",
+										classSummaries.length,
+										"টি ক্লাস)"
+									]
+								})
+							}), classSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "p-6 text-center text-xs text-[#687E76]",
+								children: "এখনো কোনো ক্লাস তৈরি করা হয়নি।"
+							}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "divide-y divide-[#EAF2EE]",
+								children: classSummaries.map((cs) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-4 py-3 flex items-center justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-sm font-bold text-[#11221B] truncate",
+											children: cs.coachingClass.name
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-xs text-[#687E76]",
+											children: [cs.batchCount, "টি ব্যাচ"]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "px-2.5 py-1 rounded-lg bg-[#EAF2EE] text-[#11221B] text-xs font-bold font-mono shrink-0",
+										children: [cs.studentCount, " জন"]
+									})]
+								}, cs.coachingClass.id))
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => {
+								onViewAllStudents();
+								onClose();
+							},
+							className: "w-full min-h-[44px] rounded-xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-sm font-bold cursor-pointer",
+							children: [
+								"সম্পূর্ণ শিক্ষার্থী তালিকা দেখুন (",
+								data.students.length,
+								" জন)"
+							]
+						})
+					]
+				})
+			]
+		})
+	});
+}
+// src/components/common/NotificationCenterModal.tsx
 var FILTER_TABS = [
 	{
 		id: "all",
@@ -13413,13 +15486,20 @@ function NotificationCenterModal({ data, onOpenSMSComposer, onPayNow, onSelectSt
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-2 flex-wrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: `px-2 py-0.5 rounded-md text-[11px] font-semibold ${badge.bg} ${badge.text}`,
-												children: badge.label
-											}), item.dueDateISO && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-												className: "text-[11px] text-[#687E76] font-mono",
-												children: ["শেষ তারিখ: ", formatDateBn(item.dueDateISO)]
-											})]
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `px-2 py-0.5 rounded-md text-[11px] font-semibold ${badge.bg} ${badge.text}`,
+													children: badge.label
+												}),
+												item.dueDay && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `px-2 py-0.5 rounded-md text-[10px] font-bold ${item.isDueDateReached ? "bg-[#FEECEC] text-[#B91C1C]" : "bg-[#EAF2EE] text-[#445C53]"}`,
+													children: item.isDueDateReached ? `তারিখ পার (${item.dueDay} তারিখ)` : `নির্ধারিত তারিখ: প্রতি মাসের ${item.dueDay}`
+												}),
+												item.dueDateISO && !item.dueDay && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+													className: "text-[11px] text-[#687E76] font-mono",
+													children: ["শেষ তারিখ: ", formatDateBn(item.dueDateISO)]
+												})
+											]
 										}),
 										/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
@@ -13436,6 +15516,16 @@ function NotificationCenterModal({ data, onOpenSMSComposer, onPayNow, onSelectSt
 												item.title,
 												" · ",
 												item.subtitle
+											]
+										}),
+										(item.dueMonthsCount || 0) > 0 && item.dueMonthLabels && item.dueMonthLabels.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-[11px] text-[#B45309] font-semibold mt-1",
+											children: [
+												"বকেয়া মাস (",
+												item.dueMonthsCount,
+												"টি): ",
+												item.dueMonthLabels.slice(0, 4).join(", "),
+												item.dueMonthLabels.length > 4 ? "..." : ""
 											]
 										})
 									]
@@ -13516,18 +15606,18 @@ function ReceiptModal({ receipt, student, ledger, settings, batchName, onClose }
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-2.5 min-w-0",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-						src: settings.logoDataUrl || "/hishabi-logo.png",
-						alt: settings.centerName || "হিসাবি (Hishabi)",
-						className: "w-10 h-10 rounded-xl object-contain bg-white shrink-0"
+						src: settings.logoDataUrl || "/batchfee-logo.png",
+						alt: settings.centerName || "BatchFee",
+						className: "w-10 h-10 rounded-xl object-contain shrink-0"
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 							id: "receipt-modal-title",
 							className: "text-base font-bold truncate",
-							children: settings.centerName || "হিসাবি (Hishabi)"
+							children: settings.centerName || "BatchFee"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs opacity-85 truncate",
-							children: ["হিসাবি (Hishabi) · পেমেন্ট রশিদ", settings.phone ? ` · ${settings.phone}` : ""]
+							children: ["BatchFee · পেমেন্ট রশিদ", settings.phone ? ` · ${settings.phone}` : ""]
 						})]
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
@@ -13584,7 +15674,7 @@ function ReceiptModal({ receipt, student, ledger, settings, batchName, onClose }
 								className: "flex justify-between gap-3",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[#687E76]",
-									children: "মাস / সময়কাল"
+									children: "কোন মাসের জন্য"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "font-medium text-[#11221B] text-right",
 									children: receipt.monthLabel
@@ -13722,7 +15812,7 @@ function SMSComposerModal({ data, student, onToast, onClose }) {
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs text-[#687E76] truncate",
 							children: [
-								student.guardianName,
+								student.guardianName || student.fatherName || "অভিভাবক",
 								" (",
 								student.guardianRelation,
 								") · ",
@@ -13884,38 +15974,779 @@ function useOnlineStatus() {
 	}, []);
 	return isOnline;
 }
-// src/components/layout/AppShell.tsx
-var NAV_ITEMS = [
-	{
-		id: "home",
-		label: "হোম",
-		icon: House
+// src/utils/i18n.ts
+var CORE_COPY = {
+	bn: {
+		appTitle: "BatchFee",
+		appSubtitle: "Smart Fee Management",
+		navHome: "হোম",
+		navStudents: "শিক্ষার্থী",
+		navBatches: "ব্যাচ",
+		navAccounts: "হিসাব",
+		navMore: "আরও",
+		offline: "অফলাইন",
+		desktopMenu: "ডেস্কটপ মেনু",
+		mainNav: "প্রধান নেভিগেশন",
+		offlineAccounting: "অফলাইন হিসাব ব্যবস্থাপনা",
+		notificationsAria: (n) => `নোটিফিকেশন সেন্টার (${n}টি)`,
+		monthlyCollection: "মাসিক আদায়",
+		totalDue: "মোট বকেয়া",
+		activeStudents: "সক্রিয় শিক্ষার্থী",
+		netCashProfit: "নিট ক্যাশ / মুনাফা",
+		tuition: "বেতন",
+		other: "অন্যান্য",
+		fee: "ফি",
+		today: "আজ",
+		expense: "খরচ",
+		sixMonthIncome: "৬ মাসের আয়",
+		yearlyIncome: "বাৎসরিক আয়",
+		allTimeCollected: "সর্বমোট আদায়",
+		potential: "সম্ভাব্য",
+		totalLabel: "মোট",
+		batchLabel: "ব্যাচ",
+		batchesLabel: "ব্যাচ",
+		personUnit: "জন",
+		transactionsUnit: "টি লেনদেন",
+		quickCollectFee: "পেমেন্ট গ্রহণ",
+		quickAddStudent: "নতুন শিক্ষার্থী",
+		quickAddExpense: "খরচ এন্ট্রি",
+		quickAttendance: "হাজিরা নিন",
+		dueStudentsTitle: "বকেয়া শিক্ষার্থী",
+		viewAll: "সব দেখুন",
+		noStudentsYet: "এখনো কোনো শিক্ষার্থী যোগ করা হয়নি",
+		noStudentsHint: "শুরু করতে প্রথমে ক্লাস ও ব্যাচ তৈরি করে শিক্ষার্থী ভর্তি করুন।",
+		allPaidCongrats: "অভিনন্দন! এই মাসে কোনো শিক্ষার্থীর বকেয়া নেই।",
+		partialDue: "আংশিক বাকি",
+		due: "বকেয়া",
+		activeBatchesTitle: "সক্রিয় ব্যাচ",
+		manage: "পরিচালনা",
+		noBatchesYet: "এখনো কোনো ব্যাচ নেই",
+		noOpenBatches: "কোনো চালু ব্যাচ নেই",
+		createBatchHint: "\"পরিচালনা\" বাটনে ক্লিক করে নতুন ক্লাস ও ব্যাচ তৈরি বা চালু করুন।",
+		recentPaymentsTitle: "সাম্প্রতিক পেমেন্ট",
+		noPaymentsYet: "এখনো কোনো পেমেন্ট এন্ট্রি নেই।",
+		monthSummaryHint: (label) => `${label}-এর হিসাব দেখছেন`,
+		goToCurrentMonth: "চলতি মাসে ফিরুন",
+		prevMonth: "আগের মাস",
+		nextMonth: "পরের মাস",
+		prevYear: "আগের বছর",
+		nextYear: "পরের বছর",
+		selectMonthYear: "মাস ও বছর নির্বাচন",
+		currentMonthBadge: "চলতি মাস",
+		pastMonthBadge: "পুরোনো মাস",
+		futureMonthBadge: "ভবিষ্যৎ মাস",
+		timezoneLabel: "টাইমজোন",
+		selectedMonthIncome: "এই মাসের আয়",
+		selectedMonthExpense: "এই মাসের ব্যয়",
+		selectedMonthRefund: "রিফান্ড",
+		selectedMonthProfit: "নিট মুনাফা",
+		selectedMonthTxCount: (n) => `${n}টি পেমেন্ট`,
+		languageThemeTitle: "ভাষা ও থিম সেটিংস",
+		languageThemeDesc: "ভাষা বা থিম পরিবর্তন করলে কোনো তথ্য, হিসাব বা সেটিংস মুছে যাবে না এবং পছন্দ সংরক্ষিত থাকবে।",
+		languageLabel: "অ্যাপের ভাষা (Language)",
+		languageBn: "বাংলা",
+		languageEn: "English",
+		themeLabel: "অ্যাপের থিম (Appearance)",
+		themeLight: "Light Mode",
+		themeLightDesc: "পরিষ্কার ও উজ্জ্বল ইন্টারফেস",
+		themeDark: "Dark Mode",
+		themeDarkDesc: "চোখের জন্য আরামদায়ক ডার্ক",
+		themeSystem: "System Default",
+		themeSystemDesc: "মোবাইলের থিম অনুসরণ করবে",
+		languageChangedToast: "ভাষা বাংলায় পরিবর্তন করা হয়েছে",
+		themeChangedLight: "Light Mode চালু হয়েছে",
+		themeChangedDark: "Dark Mode চালু হয়েছে",
+		themeChangedSystem: "System Default থিম চালু হয়েছে",
+		yearSummaryTitle: (y) => `${y} সালের বাৎসরিক সারাংশ`,
+		monthSummaryTitle: (m) => `${m}-এর মাসিক সারাংশ`,
+		tuitionCollected: "বেতন আদায়",
+		otherFeeCollected: "অন্যান্য ফি",
+		extraIncome: "অন্যান্য আয়",
+		totalIncome: "মোট আয়",
+		totalExpense: "মোট ব্যয়",
+		totalRefund: "মোট রিফান্ড",
+		netProfit: "নিট মুনাফা",
+		noEntriesForMonth: "এই মাসে কোনো লেনদেন পাওয়া যায়নি।",
+		noEntriesForYear: "এই বছরে কোনো লেনদেন পাওয়া যায়নি।",
+		monthViewTitle: "মাসিক ও বার্ষিক ক্যালেন্ডার রিপোর্ট",
+		monthViewDesc: "যেকোনো পুরোনো, চলতি বা ভবিষ্যৎ মাস ও বছরের হিসাব দেখুন।",
+		rolloverTitle: "নতুন মাস শুরু (Billing Rollover)",
+		rolloverButton: "নতুন মাস চালু করুন",
+		monthlyTab: "মাসিক",
+		yearlyTab: "বার্ষিক",
+		teacherSalary: "শিক্ষক সম্মানী",
+		refund: "রিফান্ড"
 	},
-	{
-		id: "students",
-		label: "শিক্ষার্থী",
-		icon: Users
-	},
-	{
-		id: "batches",
-		label: "ব্যাচ",
-		icon: BookOpen
-	},
-	{
-		id: "accounts",
-		label: "হিসাব",
-		icon: Wallet
-	},
-	{
-		id: "more",
-		label: "আরও",
-		icon: Settings
+	en: {
+		appTitle: "BatchFee",
+		appSubtitle: "Smart Fee Management",
+		navHome: "Home",
+		navStudents: "Students",
+		navBatches: "Batches",
+		navAccounts: "Accounts",
+		navMore: "More",
+		offline: "Offline",
+		desktopMenu: "Desktop Menu",
+		mainNav: "Main Navigation",
+		offlineAccounting: "Offline Coaching Accounting",
+		notificationsAria: (n) => `Notification Center (${n})`,
+		monthlyCollection: "Monthly Collection",
+		totalDue: "Total Due",
+		activeStudents: "Active Students",
+		netCashProfit: "Net Cash / Profit",
+		tuition: "Tuition",
+		other: "Other",
+		fee: "Fee",
+		today: "Today",
+		expense: "Expense",
+		sixMonthIncome: "6-Month Income",
+		yearlyIncome: "Yearly Income",
+		allTimeCollected: "Total Collected",
+		potential: "Potential",
+		totalLabel: "Total",
+		batchLabel: "Batch",
+		batchesLabel: "Batches",
+		personUnit: "",
+		transactionsUnit: " transactions",
+		quickCollectFee: "Collect Fee",
+		quickAddStudent: "Add Student",
+		quickAddExpense: "Add Expense",
+		quickAttendance: "Attendance",
+		dueStudentsTitle: "Due Students",
+		viewAll: "View All",
+		noStudentsYet: "No students added yet",
+		noStudentsHint: "Start by creating a class and batch, then enroll students.",
+		allPaidCongrats: "Great! No student has dues for this month.",
+		partialDue: "Partial Due",
+		due: "Due",
+		activeBatchesTitle: "Active Batches",
+		manage: "Manage",
+		noBatchesYet: "No batches yet",
+		noOpenBatches: "No open batches",
+		createBatchHint: "Tap \"Manage\" to create or activate a class and batch.",
+		recentPaymentsTitle: "Recent Payments",
+		noPaymentsYet: "No payment entries yet.",
+		monthSummaryHint: (label) => `Viewing records for ${label}`,
+		goToCurrentMonth: "Current Month",
+		prevMonth: "Previous Month",
+		nextMonth: "Next Month",
+		prevYear: "Previous Year",
+		nextYear: "Next Year",
+		selectMonthYear: "Select Month & Year",
+		currentMonthBadge: "Current Month",
+		pastMonthBadge: "Past Month",
+		futureMonthBadge: "Future Month",
+		timezoneLabel: "Timezone",
+		selectedMonthIncome: "Income This Month",
+		selectedMonthExpense: "Expense This Month",
+		selectedMonthRefund: "Refund",
+		selectedMonthProfit: "Net Profit",
+		selectedMonthTxCount: (n) => `${n} payments`,
+		languageThemeTitle: "Language & Theme Settings",
+		languageThemeDesc: "Changing language or theme never deletes any data, accounts, or settings. Your preference is saved automatically.",
+		languageLabel: "App Language (ভাষা)",
+		languageBn: "বাংলা",
+		languageEn: "English",
+		themeLabel: "Appearance (Theme)",
+		themeLight: "Light Mode",
+		themeLightDesc: "Clean and bright interface",
+		themeDark: "Dark Mode",
+		themeDarkDesc: "Comfortable low-glare dark UI",
+		themeSystem: "System Default",
+		themeSystemDesc: "Follows your device theme",
+		languageChangedToast: "Language switched to English",
+		themeChangedLight: "Light Mode enabled",
+		themeChangedDark: "Dark Mode enabled",
+		themeChangedSystem: "System Default theme enabled",
+		yearSummaryTitle: (y) => `Annual Summary for ${y}`,
+		monthSummaryTitle: (m) => `Monthly Summary for ${m}`,
+		tuitionCollected: "Tuition Paid",
+		otherFeeCollected: "Other Fees",
+		extraIncome: "Extra Income",
+		totalIncome: "Total Income",
+		totalExpense: "Total Expense",
+		totalRefund: "Total Refund",
+		netProfit: "Net Profit",
+		noEntriesForMonth: "No transactions found for this month.",
+		noEntriesForYear: "No transactions found for this year.",
+		monthViewTitle: "Monthly & Yearly Calendar Reports",
+		monthViewDesc: "Inspect any past, current, or future month and year.",
+		rolloverTitle: "Start New Month (Billing Rollover)",
+		rolloverButton: "Activate Selected Month",
+		monthlyTab: "Monthly",
+		yearlyTab: "Yearly",
+		teacherSalary: "Teacher Salary",
+		refund: "Refund"
 	}
+};
+function getCopy(lang = "bn") {
+	return CORE_COPY[lang] || CORE_COPY.bn;
+}
+/**
+* Exact dictionary for translating existing Bengali UI strings across all secondary
+* views, modals, sub-tabs, categories, buttons, notifications, and reports into English.
+* Stored database values are NEVER modified; only rendered DOM text is translated.
+*/
+var BN_TO_EN_EXACT = {
+	"হোম": "Home",
+	"শিক্ষার্থী": "Students",
+	"ব্যাচ": "Batches",
+	"হিসাব": "Accounts",
+	"আরও": "More",
+	"পেমেন্ট": "Payments",
+	"অন্যান্য ফি": "Other Fees",
+	"লেজার": "Ledger",
+	"আয়-ব্যয়": "Income & Expense",
+	"শিক্ষক সম্মানী": "Teacher Payroll",
+	"রিফান্ড": "Refunds",
+	"অডিট হিস্ট্রি": "Audit History",
+	"রিপোর্ট": "Reports",
+	"ডেস্কটপ মেনু": "Desktop Menu",
+	"প্রধান নেভিগেশন": "Main Navigation",
+	"অফলাইন": "Offline",
+	"অফলাইন হিসাব ব্যবস্থাপনা": "Offline Accounting",
+	"সংরক্ষণ": "Save",
+	"সংরক্ষণ করুন": "Save",
+	"সেটিংস সংরক্ষণ করুন": "Save Settings",
+	"বাতিল": "Cancel",
+	"বাতিল করুন": "Cancel",
+	"বন্ধ করুন": "Close",
+	"মুছে ফেলুন": "Delete",
+	"মুছুন": "Remove",
+	"সম্পাদনা": "Edit",
+	"বিস্তারিত": "Details",
+	"পরিবর্তন": "Change",
+	"যোগ করুন": "Add",
+	"তৈরি করুন": "Create",
+	"তৈরি ও চালু করুন": "Create & Switch",
+	"নিশ্চিত করুন": "Confirm",
+	"হ্যাঁ, নিশ্চিত": "Yes, Confirm",
+	"সব দেখুন": "View All",
+	"সব": "All",
+	"সক্রিয়": "Active",
+	"নিষ্ক্রিয়": "Inactive",
+	"বন্ধ": "Closed",
+	"চালু": "Open",
+	"চালু করুন": "Activate",
+	"বন্ধ রাখুন": "Close Batch",
+	"পুনরায় সক্রিয় করুন": "Reactivate",
+	"রশিদ": "Receipt",
+	"প্রিন্ট": "Print",
+	"প্রিন্ট / PDF": "Print / PDF",
+	"ডাউনলোড": "Download",
+	"রপ্তানি": "Export",
+	"খুঁজুন": "Search",
+	"ফিল্টার": "Filter",
+	"পরিচালনা": "Manage",
+	"পরিশোধ": "Paid",
+	"পরিশোধিত": "Paid",
+	"আংশিক": "Partial",
+	"আংশিক বাকি": "Partial Due",
+	"বকেয়া": "Due",
+	"পূর্ণ পরিশোধ": "Fully Paid",
+	"নগদ": "Cash",
+	"Cash (নগদ)": "Cash",
+	"মোবাইল ব্যাংকিং": "Mobile Banking",
+	"Mobile Banking": "Mobile Banking",
+	"আজ": "Today",
+	"সপ্তাহ": "Week",
+	"এই সপ্তাহে": "This Week",
+	"মাস": "Month",
+	"মাসিক": "Monthly",
+	"দৈনিক": "Daily",
+	"বার্ষিক": "Yearly",
+	"বাৎসরিক": "Yearly",
+	"৬ মাস": "6 Months",
+	"সর্বমোট": "All-Time",
+	"তারিখ": "Date",
+	"মাস নির্বাচন": "Select Month",
+	"বছর": "Year",
+	"পরিমাণ": "Amount",
+	"নোট": "Note",
+	"মন্তব্য": "Note",
+	"বিবরণ": "Description",
+	"ক্যাটাগরি": "Category",
+	"সব ক্যাটাগরি": "All Categories",
+	"মাধ্যম": "Method",
+	"অবস্থা": "Status",
+	"কারণ": "Reason",
+	"বাতিল (Void)": "Voided",
+	"সংশোধিত": "Edited",
+	"ডুপ্লিকেট সতর্কতা": "Duplicate Alert",
+	"সম্ভাব্য ডুপ্লিকেট": "Possible Duplicate",
+	"শিক্ষক সম্মানী লিংকড": "Linked to Payroll",
+	"নতুন": "New",
+	"ফিরে যান": "Go Back",
+	"রিসেট": "Reset",
+	"জিরো করুন": "Reset to 0",
+	"ক্লিয়ার করুন": "Clear",
+	"ইনস্টল": "Install",
+	"মাসিক বেতন": "Monthly Tuition",
+	"মাসিক বেতন (Tuition)": "Monthly Tuition",
+	"অন্যান্য ফি (Other Fee)": "Other Fee",
+	"ভর্তি ফি": "Admission Fee",
+	"পরীক্ষার ফি": "Exam Fee",
+	"মাসিক টেস্ট ফি": "Monthly Test Fee",
+	"অর্ধ-বার্ষিক পরীক্ষা ফি": "Half-Yearly Exam Fee",
+	"বার্ষিক পরীক্ষা ফি": "Annual Exam Fee",
+	"শিট ফি": "Sheet Fee",
+	"স্টাডি ম্যাটেরিয়াল ফি": "Study Material Fee",
+	"স্পেশাল ক্লাস ফি": "Special Class Fee",
+	"কাস্টম ফি": "Custom Fee",
+	"রুম ভাড়া": "Room Rent",
+	"বিদ্যুৎ ও ইন্টারনেট": "Electricity & Internet",
+	"প্রিন্ট ও শিট": "Printing & Sheets",
+	"আপ্যায়ন ও অন্যান্য": "Refreshments & Other",
+	"অন্যান্য আয়": "Other Income",
+	"ভর্তি ফর্ম বিক্রি": "Admission Form Sales",
+	"বই ও নোট বিক্রি": "Book & Note Sales",
+	"বিশেষ ব্যাচ / কোচিং": "Special Batch / Coaching",
+	"অনুদান ও অন্যান্য": "Donations & Other",
+	"অতিরিক্ত জমা": "Overpayment",
+	"ভর্তি বাতিল": "Admission Cancelled",
+	"ভুল পেমেন্ট": "Wrong Payment",
+	"ব্যাচ বন্ধ": "Batch Closed",
+	"অন্যান্য": "Other",
+	"বেতন": "Tuition",
+	"আয়": "Income",
+	"ব্যয়": "Expense",
+	"খরচ": "Expense",
+	"বিক্রি": "Sales",
+	"পেমেন্ট গ্রহণ ও রেকর্ড": "Record & Collect Payment",
+	"শুধু হিসাব সংরক্ষণের জন্য — কোনো অনলাইন গেটওয়ে নয়।": "For offline record-keeping only — no online gateway.",
+	"শিক্ষার্থীর নাম": "Student Name",
+	"বেতন বাকি": "Tuition Due",
+	"অন্যান্য ফি বাকি": "Other Fee Due",
+	"মোট বকেয়া": "Total Due",
+	"ফি-এর ধরন (আলাদা লেজার)": "Fee Type (Separate Ledger)",
+	"কোন মাসের বেতন জমা নিচ্ছেন": "Select Tuition Month",
+	"টাকার পরিমাণ (৳)": "Amount (৳)",
+	"পেমেন্ট মাধ্যম": "Payment Method",
+	"রেফারেন্স / নোট (ঐচ্ছিক)": "Reference / Note (Optional)",
+	"পেমেন্ট সংরক্ষণ ও রশিদ তৈরি করুন": "Save Payment & Generate Receipt",
+	"সাম্প্রতিক রশিদ সমূহ": "Recent Receipts",
+	"পূর্ণ লেজার দেখুন": "View Full Ledger",
+	"পেমেন্ট সংশোধন করুন": "Edit Payment",
+	"পেমেন্ট বাতিল করুন": "Void Payment",
+	"বকেয়া রিমাইন্ডার": "Due Reminder",
+	"আয়-ব্যয় ও নিট মুনাফা": "Income, Expense & Net Profit",
+	"টিউশন, অন্যান্য আয়, খরচ ও রিফান্ডসহ সমন্বিত হিসাব": "Combined view of tuition, extra income, expenses & refunds",
+	"মোট আয়": "Total Income",
+	"মোট ব্যয়": "Total Expense",
+	"বর্তমান ব্যালেন্স": "Current Balance",
+	"মোট আয় − ব্যয় − রিফান্ড": "Total Income − Expense − Refund",
+	"আয় যোগ": "Add Income",
+	"খরচ যোগ": "Add Expense",
+	"অন্যান্য আয় যোগ": "Add Extra Income",
+	"খরচ যোগ করুন": "Add Expense",
+	"নতুন আয় যোগ করুন": "Add New Income",
+	"নতুন খরচ যোগ করুন": "Add New Expense",
+	"আয়ের তথ্য সম্পাদনা": "Edit Income Entry",
+	"খরচের তথ্য সম্পাদনা": "Edit Expense Entry",
+	"লেনদেনের বিস্তারিত": "Transaction Details",
+	"আয়-ব্যয়ের কোনো রেকর্ড নেই": "No income or expense records found",
+	"এই ফিল্টারে কোনো লেনদেন পাওয়া যায়নি।": "No entries match this filter.",
+	"সঠিক টাকার পরিমাণ লিখুন।": "Please enter a valid amount.",
+	"আয়ের বিবরণ লিখুন।": "Please enter an income title.",
+	"খরচের বিবরণ লিখুন।": "Please enter an expense title.",
+	"শিক্ষক / স্টাফ ব্যবস্থাপনা ও সম্মানী": "Teacher / Staff Management & Payroll",
+	"নতুন শিক্ষক যোগ": "Add Teacher",
+	"শিক্ষকের নাম": "Teacher Name",
+	"বিষয়": "Subject",
+	"মাসিক বেতন (৳)": "Monthly Salary (৳)",
+	"মাসিক সম্মানী": "Monthly Salary",
+	"প্রদত্ত সম্মানী": "Paid Salary",
+	"বকেয়া সম্মানী": "Due Salary",
+	"সম্মানী প্রদান": "Pay Salary",
+	"মোট শিক্ষক": "Total Teachers",
+	"সক্রিয় শিক্ষক": "Active Teachers",
+	"এখনো কোনো শিক্ষক যোগ করা হয়নি": "No teachers added yet",
+	"সম্মানী প্রদানের ইতিহাস": "Salary Payment History",
+	"এখনো কোনো সম্মানী প্রদান করা হয়নি": "No salary payments recorded yet",
+	"প্রতিটি সম্মানী পেমেন্ট স্বয়ংক্রিয়ভাবে খরচে যুক্ত হয় (ডাবল-কাউন্ট ছাড়াই)।": "Every salary payment syncs once to Expenses (zero double-counting).",
+	"শিক্ষার্থী রিফান্ড ব্যবস্থাপনা": "Student Refund Management",
+	"রিফান্ড যোগ করুন": "Add Refund",
+	"নতুন রিফান্ড রেকর্ড": "New Refund Record",
+	"মোট রিফান্ড": "Total Refunded",
+	"রিফান্ডের কারণ": "Refund Reason",
+	"রিফান্ডের তারিখ": "Refund Date",
+	"এখনো কোনো রিফান্ড রেকর্ড নেই": "No refund records yet",
+	"সক্রিয় রিফান্ড স্বয়ংক্রিয়ভাবে নিট মুনাফা ও বর্তমান ব্যালেন্স থেকে বিয়োগ হয়।": "Active refunds automatically reduce net profit and current balance.",
+	"অডিট হিস্ট্রি ও ত্রুটি সংশোধন": "Audit History & Corrections",
+	"পরিবর্তন, বাতিল (Void) ও সংশোধনের সম্পূর্ণ রেকর্ড": "Full trail of creations, edits, and voided entries",
+	"সব কার্যক্রম": "All Actions",
+	"তৈরি": "Created",
+	"সংশোধন": "Edited",
+	"পূর্বে": "Before",
+	"পরে": "After",
+	"কার্যক্রমকারী": "Performed By",
+	"সময়": "Timestamp",
+	"সম্ভাব্য ডুপ্লিকেট পেমেন্ট সতর্কতা": "Possible Duplicate Payment Warning",
+	"কোনো অডিট লগ পাওয়া যায়নি": "No audit logs found",
+	"লেনদেনের সব তৈরি, সম্পাদনা ও বাতিল এখানে স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে।": "All financial creations, edits, and voids are logged here automatically.",
+	"সকল": "All",
+	"শিক্ষক সম্মানী রেকর্ড": "Salary Records",
+	"নোটিফিকেশন ও রিমাইন্ডার সেন্টার": "Notification & Reminder Center",
+	"বকেয়া বেতন, পরীক্ষার ফি ও শিট ফি-এর রিমাইন্ডার পাঠান": "Send reminders for due tuition, exam fees, and sheet fees",
+	"তারিখ পার": "Overdue",
+	"নির্ধারিত তারিখ": "Due Date",
+	"বকেয়া মাস": "Due Months",
+	"কোনো বকেয়া রিমাইন্ডার নেই": "No due reminders right now",
+	"সব শিক্ষার্থীর বেতন ও অন্যান্য ফি পরিশোধিত।": "All student tuition and fees are paid.",
+	"SMS পাঠান": "Send SMS",
+	"শিক্ষার্থী তালিকা": "Student Directory",
+	"নতুন শিক্ষার্থী ভর্তি": "Enroll New Student",
+	"শিক্ষার্থীর তথ্য সম্পাদনা": "Edit Student Profile",
+	"পিতার নাম (ঐচ্ছিক)": "Father's Name (Optional)",
+	"অভিভাবকের নাম": "Guardian Name",
+	"সম্পর্ক": "Relation",
+	"মোবাইল নম্বর": "Mobile Number",
+	"শিক্ষার্থীর মোবাইল (ঐচ্ছিক)": "Student Mobile (Optional)",
+	"ঠিকানা": "Address",
+	"ভর্তির তারিখ": "Joining Date",
+	"বেতন দেওয়ার নির্ধারিত তারিখ (১–৩১)": "Monthly Due Day (1–31)",
+	"ক্লাস": "Class",
+	"ক্লাস ও ব্যাচ": "Class & Batch",
+	"ক্লাস নির্বাচন": "Select Class",
+	"ব্যাচ নির্বাচন": "Select Batch",
+	"নতুন ক্লাস": "New Class",
+	"নতুন ব্যাচ": "New Batch",
+	"ক্লাস তৈরি করুন": "Create Class",
+	"ব্যাচ তৈরি করুন": "Create Batch",
+	"হাজিরা": "Attendance",
+	"উপস্থিত": "Present",
+	"অনুপস্থিত": "Absent",
+	"হাজিরা সংরক্ষণ করুন": "Save Attendance",
+	"ব্যাচ স্থানান্তর": "Transfer Batch",
+	"প্রোফাইল দেখুন": "View Profile",
+	"শিক্ষক অ্যাকাউন্ট": "Teacher Accounts",
+	"প্রত্যেক শিক্ষকের শিক্ষার্থী, ব্যাচ ও বেতন হিসাব আলাদাভাবে সংরক্ষিত থাকে।": "Each teacher's students, batches, and accounts are stored separately.",
+	"নতুন শিক্ষক": "New Teacher",
+	"সক্রিয় অ্যাকাউন্ট": "Active Account",
+	"সুইচ করতে ট্যাপ করুন": "Tap to switch",
+	"প্রতিষ্ঠান ও সেটিংস": "Center & Settings",
+	"সেন্টারের লোগো (অফলাইন)": "Center Logo (Offline)",
+	"রশিদ ও অ্যাপ হেডারে প্রদর্শিত হবে। ফোনেই সংরক্ষিত থাকে।": "Shown on receipts and app header. Stored offline on device.",
+	"লোগো পরিবর্তন": "Change Logo",
+	"লোগো আপলোড": "Upload Logo",
+	"কোচিং সেন্টারের নাম": "Coaching Center Name",
+	"শিক্ষক / পরিচালকের নাম": "Teacher / Director Name",
+	"ডিফল্ট বেতন দেওয়ার তারিখ (১–৩১)": "Default Monthly Due Day (1–31)",
+	"রশিদের নিচের বার্তা": "Receipt Footer Note",
+	"SMS রিমাইন্ডার টেমপ্লেট": "SMS Reminder Template",
+	"ডিফল্ট টেমপ্লেট": "Default Template",
+	"অভিভাবক": "Guardian",
+	"সেন্টার": "Center",
+	"পূর্বের বকেয়া": "Previous Due",
+	"চলতি বেতন": "Current Tuition",
+	"মোট পরিশোধযোগ্য": "Total Payable",
+	"মোবাইল": "Mobile",
+	"নতুন মাস শুরু (Billing Rollover)": "Start New Month (Billing Rollover)",
+	"নতুন মাস চালু করুন": "Activate Selected Month",
+	"ডিভাইস টাইমজোন:": "Device Timezone:",
+	"মাসিক ও বাৎসরিক অটো রিসেট চালু আছে": "Auto monthly & yearly reset active",
+	"ব্যাকআপ ও রিস্টোর": "Backup & Restore",
+	"JSON ব্যাকআপ ডাউনলোড": "Download JSON Backup",
+	"ব্যাকআপ রিস্টোর করুন": "Restore Backup",
+	"হিসাব রিসেট ও ক্লিয়ার": "Reset & Clear Accounts",
+	"মাসিক আয় জিরো করুন": "Reset Monthly Income",
+	"বাৎসরিক আয় জিরো করুন": "Reset Yearly Income",
+	"মোট আয় জিরো করুন": "Reset Total Income",
+	"নিট ক্যাশ জিরো করুন": "Reset Net Cash",
+	"আদায় ও খরচ মুছুন": "Clear Collections & Expenses",
+	"সব বকেয়া মওকুফ করুন": "Clear All Dues",
+	"সব আর্থিক হিসাব মুছুন": "Clear All Financials",
+	"সম্পূর্ণ অ্যাপ রিসেট": "Factory Reset App",
+	"অ্যাপ সম্পর্কে": "About App",
+	"সংস্করণ": "Version",
+	"আয় ও খরচের রিপোর্ট": "Income & Expense Report",
+	"মাসিক আয়ের গ্রাফ": "Monthly Income Chart",
+	"ব্যাচ ভিত্তিক রিপোর্ট": "Batch Summary Report",
+	"ক্লাস ভিত্তিক রিপোর্ট": "Class Summary Report",
+	"শিক্ষার্থী তালিকা CSV": "Export Students CSV",
+	"লেজার CSV": "Export Ledger CSV",
+	"আয়-ব্যয় CSV": "Export Income & Expense CSV",
+	"অডিট CSV": "Export Audit CSV",
+	"বাতিল করার কারণ (ঐচ্ছিক)": "Void Reason (Optional)",
+	"সংশোধনের কারণ (ঐচ্ছিক)": "Edit Reason (Optional)",
+	"পেমেন্ট সংশোধন": "Edit Payment",
+	"বাতিল নিশ্চিত করুন": "Confirm Void",
+	"সংরক্ষণ ও অডিট লগ": "Save & Log Audit",
+	"আর্থিক ও একাডেমিক রিপোর্ট": "Financial & Academic Reports",
+	"শিক্ষার্থী CSV": "Students CSV",
+	"PDF / প্রিন্ট": "PDF / Print",
+	"আজকের আয়": "Today's Income",
+	"মাসিক আয়": "Monthly Income",
+	"৬ মাসের আয়": "6-Month Income",
+	"বাৎসরিক আয়": "Yearly Income",
+	"মাস শেষে স্বয়ংক্রিয়ভাবে ০ হবে": "Auto-resets to 0 at month end",
+	"গত ৬ মাসের মাসভিত্তিক আয়ের হিসাব": "Last 6 Months Income Breakdown",
+	"মোট খরচ (সম্মানীসহ)": "Total Expense (incl. Salary)",
+	"বর্তমান নিট ব্যালেন্স": "Current Net Balance",
+	"বেতন আদায়": "Tuition Collected",
+	"অন্যান্য ফি আদায়": "Other Fees Collected",
+	"বেতন বকেয়া": "Tuition Due",
+	"অন্যান্য ফি বকেয়া": "Other Fees Due",
+	"শিক্ষার্থী ভিত্তিক বকেয়া ও লেজার রিপোর্ট": "Student Due & Ledger Report",
+	"অফলাইন ব্যাকআপ ও রিস্টোর (JSON)": "Offline Backup & Restore (JSON)",
+	"এক ফোন থেকে অন্য ফোনে সব ক্লাস, ব্যাচ, শিক্ষার্থী, অন্যান্য ফি ও লেনদেন স্থানান্তর করতে JSON ব্যাকআপ ব্যবহার করুন।": "Use JSON backup to transfer all classes, batches, students, fees, and transactions between devices.",
+	"ব্যাকআপ ডাউনলোড": "Download Backup",
+	"ব্যাকআপ রিস্টোর": "Restore Backup",
+	"হিসাব ক্লিয়ার ও ব্যালেন্স জিরো (০)": "Clear Accounts & Reset Balance (0)",
+	"ক্লিয়ার করার আগে চাইলে উপরের ব্যাকআপ ডাউনলোড করে সংরক্ষণ করতে পারেন।": "Tip: download a backup above before clearing records.",
+	"নিট মুনাফা / ক্যাশ": "Net Profit / Cash",
+	"মোট আয় / সংগ্রহ": "Total Income / Collected",
+	"নির্দিষ্ট হিসাব আলাদাভাবে ০ করুন (রশিদ ও ইতিহাস মুছবে না)": "Reset specific counters to 0 (keeps receipts & history)",
+	"মাসিক আয় ০ করুন": "Reset Monthly Income",
+	"বাৎসরিক আয় ০ করুন": "Reset Yearly Income",
+	"মোট আয় ০ করুন": "Reset Total Income",
+	"নেট মুনাফা / ক্যাশ ০ করুন": "Reset Net Profit / Cash",
+	"স্থায়ীভাবে রেকর্ড মুছে ০ করুন": "Permanently clear records",
+	"আয়, খরচ ও সংগ্রহ ০ করুন": "Clear Income, Expense & Receipts",
+	"সকল বকেয়া ০ করুন": "Clear All Dues",
+	"সব হিসাব ও বকেয়া ০ করুন": "Clear All Accounts & Dues",
+	"সম্পূর্ণ অ্যাপ রিসেট (সব মুছুন)": "Factory Reset App (Delete All)",
+	"সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।": "All data stays safely stored offline on your device.",
+	"মোবাইলের ডিফল্ট টাইমজোন": "your device's local timezone",
+	"বর্তমান মাস": "Current month",
+	"প্রধান শিক্ষক": "Head Teacher",
+	"ধন্যবাদ": "Thank you"
+};
+var BN_DIGIT_MAP = {
+	"০": "0",
+	"১": "1",
+	"২": "2",
+	"৩": "3",
+	"৪": "4",
+	"৫": "5",
+	"৬": "6",
+	"৭": "7",
+	"৮": "8",
+	"৯": "9"
+};
+function bnDigitsToEn(s) {
+	return s.replace(/[০-৯]/g, (d) => BN_DIGIT_MAP[d] ?? d);
+}
+var BN_BOUNDARY_FULL_MONTHS = BN_FULL_MONTHS.map((bn, i) => ({
+	regex: new RegExp(`(?<![\\u0980-\\u09FF])${bn}(?![\\u0980-\\u09FF])`, "g"),
+	en: EN_FULL_MONTHS[i]
+}));
+var BN_BOUNDARY_SHORT_MONTHS = BN_SHORT_MONTHS.map((bn, i) => ({
+	regex: new RegExp(`(?<![\\u0980-\\u09FF])${bn}(?![\\u0980-\\u09FF])`, "g"),
+	en: EN_SHORT_MONTHS[i]
+}));
+/**
+* Translates a single UI text string from Bengali to English when exact or
+* matching known UI patterns. Never touches unrelated text or proper names.
+*/
+function translateBnTextToEn(raw) {
+	if (!raw) return raw;
+	const trimmed = raw.trim();
+	if (!trimmed) return raw;
+	if (!/[\u0980-\u09FF]/.test(trimmed)) return raw;
+	const exact = BN_TO_EN_EXACT[trimmed];
+	if (exact) return raw.replace(trimmed, exact);
+	let out = trimmed;
+	for (const m of BN_BOUNDARY_FULL_MONTHS) out = out.replace(m.regex, m.en);
+	for (const m of BN_BOUNDARY_SHORT_MONTHS) out = out.replace(m.regex, m.en);
+	for (const [regex, replacement] of [
+		[/^সব\s*\(([\d০-৯]+)\)$/, "All ($1)"],
+		[/^আয়\s*\(([\d০-৯]+)\)$/, "Income ($1)"],
+		[/^খরচ\s*\(([\d০-৯]+)\)$/, "Expense ($1)"],
+		[/^বাতিল\s*\(([\d০-৯]+)\)$/, "Voided ($1)"],
+		[/^([\d০-৯]+)\s*টি$/, "$1"],
+		[/^([\d০-৯]+)\s*জন$/, "$1"],
+		[/^([\d০-৯]+)\s*মাস$/, "$1 mo"],
+		[/^([\d০-৯]+)\s*ব্যাচ$/, "$1 batches"],
+		[/^মোট\s*([\d০-৯]+)\s*টি লেনদেন$/, "$1 transactions"],
+		[/^মোট\s*([\d০-৯]+)\s*জন$/, "Total $1"],
+		[/^মোট\s+(৳.+)$/, "Total $1"],
+		[/^পূর্ণ বকেয়া\s*\((.+)\)$/, "Full Due ($1)"],
+		[/^নিট মুনাফা\s*\((.+)\)$/, "Net Profit ($1)"],
+		[/^মাসিক আয়\s*\((.+)\)$/, "Monthly Income ($1)"],
+		[/^অন্যান্য আয়:\s*(.+)$/, "Extra Income: $1"],
+		[/^রিফান্ড:\s*(.+)$/, "Refund: $1"],
+		[/^কারণ:\s*(.+)$/, "Reason: $1"],
+		[/^সম্ভাব্য:\s*(.+)$/, "Potential: $1"],
+		[/^আদায়:\s*(.+)$/, "Collected: $1"],
+		[/^মোট বাকি:\s*(.+)$/, "Due: $1"],
+		[/^শিক্ষক সম্মানী:\s*(.+)$/, "Teacher Salary: $1"],
+		[/^মাসিক মুনাফা:\s*(.+)$/, "Monthly Profit: $1"],
+		[/^মোট আদায়:\s*(.*)$/, "Total Paid: $1"],
+		[/^পরিশোধ:\s*([\d০-৯]+)\s*মাস\s*·\s*বাকি:\s*$/, "Paid: $1 mo · Due: "],
+		[/^ডিভাইস টাইমজোন:\s*/, "Device Timezone: "],
+		[/^শিক্ষক সম্মানী\s*—\s*/, "Teacher Salary — "],
+		[/^সংস্করণ\s+([\d.]+)\s*·\s*সম্পূর্ণ অফলাইন কোচিং ও শিক্ষার্থী হিসাব ব্যবস্থাপনা$/, "Version $1 · Offline coaching & student accounting"],
+		[/^-এর মাসিক আদায়$/, " monthly collection"],
+		[/^অনুযায়ী প্রতি মাসের ([\d০-৯]+) তারিখে এবং বাৎসরিক আয় প্রতি বছর ([\d০-৯]+) .+ স্বয়ংক্রিয়ভাবে নতুন ([\d০-৯]+) থেকে শুরু হবে। পুরোনো সব পেমেন্ট রশিদ রিপোর্টে সুরক্ষিত থাকবে।$/, "auto-resets monthly on day $1 and yearly on Jan $2. All past payment receipts remain safe in reports."],
+		[/\(বকেয়া\)/g, "(Due)"],
+		[/\(পরিশোধিত\)/g, "(Paid)"],
+		[/\(অগ্রিম\)/g, "(Advance)"],
+		[/\(([\d০-৯]+)\s*জন\s*·\s*([\d০-৯]+)\s*ব্যাচ\)/g, "($1 students · $2 batches)"],
+		[/\(([\d০-৯]+)\s*জন\)/g, "($1 students)"],
+		[/\(([\d০-৯]+)টি\)/g, "($1)"],
+		[/^মাসিক হিসাব$/, "Monthly"],
+		[/^দৈনিক হিসাব$/, "Daily"],
+		[/^বার্ষিক হিসাব$/, "Yearly"],
+		[/^প্রতি মাসের\s*([\d০-৯]+)\s*তারিখ$/, "Day $1 of month"],
+		[/^যেমন:\s*বার্ষিক পরীক্ষার ফি\s*([\d০-৯]+)$/, "e.g., Annual Exam Fee $1"],
+		[/^যেমন:\s*বাকি টাকা আগামী সপ্তাহে$/, "e.g., Balance next week"],
+		[/^আপনার প্রতিষ্ঠানের নাম লিখুন$/, "Enter your coaching center name"],
+		[/^শিক্ষক বা পরিচালকের নাম$/, "Teacher or director name"],
+		[/^প্রতিষ্ঠানের ঠিকানা$/, "Center address"],
+		[/^শিক্ষকের নাম \*$/, "Teacher name *"],
+		[/^মোবাইল নম্বর \(ঐচ্ছিক\)$/, "Mobile number (optional)"],
+		[/^সর্বশেষ ব্যাকআপ:/, "Last backup:"],
+		[/^এখনো কোনো ব্যাকআপ নেওয়া হয়নি/, "No backup created yet"]
+	]) if (regex.test(out)) out = out.replace(regex, replacement);
+	if (out.includes("·")) out = out.split("·").map((seg) => {
+		const s = seg.trim();
+		return BN_TO_EN_EXACT[s] || s;
+	}).join(" · ");
+	if (out !== trimmed) {
+		out = bnDigitsToEn(out);
+		return raw.replace(trimmed, out);
+	}
+	return raw;
+}
+var textOriginals = /* @__PURE__ */ new WeakMap();
+var attrOriginals = /* @__PURE__ */ new WeakMap();
+var TRANSLATED_ATTRS = [
+	"placeholder",
+	"aria-label",
+	"title"
 ];
+function applyNodeTranslation(node, lang) {
+	if (node.nodeType === Node.TEXT_NODE) {
+		const textNode = node;
+		const parent = textNode.parentElement;
+		if (!parent) return;
+		const tag = parent.tagName;
+		if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") return;
+		if (parent.closest("[data-no-i18n=\"true\"]")) return;
+		const current = textNode.nodeValue ?? "";
+		if (lang === "en") {
+			if (!textOriginals.has(textNode) && /[\u0980-\u09FF]/.test(current)) textOriginals.set(textNode, current);
+			const orig = textOriginals.get(textNode);
+			if (orig !== void 0) {
+				const next = translateBnTextToEn(orig);
+				if (current !== next) textNode.nodeValue = next;
+			}
+		} else if (textOriginals.has(textNode)) {
+			const orig = textOriginals.get(textNode);
+			if (current !== orig) textNode.nodeValue = orig;
+			textOriginals.delete(textNode);
+		}
+		return;
+	}
+	if (node.nodeType === Node.ELEMENT_NODE) {
+		const el = node;
+		if (el.getAttribute("data-no-i18n") === "true") return;
+		for (const attr of TRANSLATED_ATTRS) {
+			const val = el.getAttribute(attr);
+			if (val === null) continue;
+			if (lang === "en") {
+				let map = attrOriginals.get(el);
+				if (!map) {
+					map = /* @__PURE__ */ new Map();
+					attrOriginals.set(el, map);
+				}
+				if (!map.has(attr) && /[\u0980-\u09FF]/.test(val)) map.set(attr, val);
+				const orig = map.get(attr);
+				if (orig !== void 0) {
+					const next = translateBnTextToEn(orig);
+					if (val !== next) el.setAttribute(attr, next);
+				}
+			} else {
+				const map = attrOriginals.get(el);
+				if (map && map.has(attr)) {
+					const orig = map.get(attr);
+					if (val !== orig) el.setAttribute(attr, orig);
+					map.delete(attr);
+				}
+			}
+		}
+		for (let i = 0; i < el.childNodes.length; i += 1) applyNodeTranslation(el.childNodes[i], lang);
+	}
+}
+/**
+* Installs a lightweight MutationObserver that translates UI text in secondary views
+* and modals whenever language === 'en', and cleanly restores exact original Bengali
+* strings when switched back to 'bn'. Never modifies React state or stored data.
+*/
+function startDOMTranslationObserver(lang) {
+	if (typeof document === "undefined" || !document.body) return () => {};
+	applyNodeTranslation(document.body, lang);
+	if (lang !== "en") return () => {};
+	let scheduled = false;
+	const pending = /* @__PURE__ */ new Set();
+	const flush = () => {
+		scheduled = false;
+		pending.forEach((n) => {
+			if (n.isConnected) applyNodeTranslation(n, "en");
+		});
+		pending.clear();
+	};
+	const observer = new MutationObserver((mutations) => {
+		for (const m of mutations) if (m.type === "childList") m.addedNodes.forEach((node) => pending.add(node));
+		else if (m.type === "characterData") pending.add(m.target);
+		else if (m.type === "attributes" && m.target) pending.add(m.target);
+		if (!scheduled && pending.size > 0) {
+			scheduled = true;
+			window.requestAnimationFrame(flush);
+		}
+	});
+	observer.observe(document.body, {
+		childList: true,
+		subtree: true,
+		characterData: true,
+		attributes: true,
+		attributeFilter: [...TRANSLATED_ATTRS]
+	});
+	return () => {
+		observer.disconnect();
+	};
+}
+// src/components/layout/AppShell.tsx
 function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenNotifications, children }) {
 	const isOnline = useOnlineStatus();
-	const logoSrc = settings.logoDataUrl || "/hishabi-logo.png";
-	const displayName = settings.centerName || "হিসাবি";
+	const lang = settings.language || "bn";
+	const copy = getCopy(lang);
+	const logoSrc = settings.logoDataUrl || "/batchfee-logo.png";
+	const displayName = !settings.centerName || [
+		"হিসাবি",
+		"হিসাবী",
+		"Hishabi",
+		"Hisabi"
+	].includes(settings.centerName) ? APP_NAME_EN : settings.centerName;
+	const displayMonth = formatMonthLabel(settings.activeMonthKey || getLocalMonthKey(), lang);
+	const NAV_ITEMS = [
+		{
+			id: "home",
+			label: copy.navHome,
+			icon: House
+		},
+		{
+			id: "students",
+			label: copy.navStudents,
+			icon: Users
+		},
+		{
+			id: "batches",
+			label: copy.navBatches,
+			icon: BookOpen
+		},
+		{
+			id: "accounts",
+			label: copy.navAccounts,
+			icon: Wallet
+		},
+		{
+			id: "more",
+			label: copy.navMore,
+			icon: Settings
+		}
+	];
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "min-h-screen bg-[#F4F7F5] text-[#11221B] flex flex-col lg:flex-row",
 		children: [
@@ -13928,22 +16759,25 @@ function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenN
 							className: "flex items-center gap-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 								src: logoSrc,
-								alt: `${APP_NAME_BN} (${APP_NAME_EN})`,
-								className: "w-10 h-10 rounded-xl object-contain bg-white border border-[#DCE6E1] shrink-0"
+								alt: APP_NAME_EN,
+								className: "w-11 h-11 rounded-xl object-contain shrink-0"
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "min-w-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
 									className: "text-base font-bold text-[#11221B] truncate",
-									children: displayName
+									children: displayName === "BatchFee" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: ["Batch", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#F97316]",
+										children: "Fee"
+									})] }) : displayName
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[#687E76] truncate",
-									children: settings.activeMonthLabel
+									className: "text-[11px] text-[#687E76] truncate",
+									children: displayName === "BatchFee" ? copy.appSubtitle : displayMonth
 								})]
 							})]
 						})
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
-						"aria-label": "ডেস্কটপ মেনু",
+						"aria-label": copy.desktopMenu,
 						className: "flex-1 p-3 space-y-1",
 						children: NAV_ITEMS.map((item) => {
 							const Icon = item.icon;
@@ -13967,10 +16801,10 @@ function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenN
 						className: "p-4 border-t border-[#EAF2EE] text-xs text-[#687E76]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "font-semibold text-[#445C53] truncate",
-							children: settings.directorName || `হিসাবি (Hishabi)`
+							children: settings.directorName || `BatchFee — Smart Fee Management`
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "mt-0.5 truncate",
-							children: settings.address || "অফলাইন হিসাব ব্যবস্থাপনা"
+							children: settings.address || copy.offlineAccounting
 						})]
 					})
 				]
@@ -13983,24 +16817,31 @@ function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenN
 						className: "flex items-center gap-2.5 min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 							src: logoSrc,
-							alt: `${APP_NAME_BN} (${APP_NAME_EN})`,
-							className: "w-8 h-8 rounded-lg object-contain bg-white border border-[#DCE6E1] lg:hidden shrink-0"
+							alt: APP_NAME_EN,
+							className: "w-9 h-9 rounded-lg object-contain lg:hidden shrink-0"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-[11px] text-[#687E76] leading-tight lg:hidden",
-								children: settings.activeMonthLabel
+								children: displayMonth
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 								className: "text-base sm:text-lg font-bold text-[#11221B] truncate leading-tight",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "lg:hidden",
-									children: displayName
+									children: displayName === "BatchFee" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: ["Batch", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#F97316]",
+										children: "Fee"
+									})] }) : displayName
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 									className: "hidden lg:inline",
 									children: [
 										NAV_ITEMS.find((n) => n.id === activeTab)?.label,
-										" · ",
-										displayName
+										" ·",
+										" ",
+										displayName === "BatchFee" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: ["Batch", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[#F97316]",
+											children: "Fee"
+										})] }) : displayName
 									]
 								})]
 							})]
@@ -14009,14 +16850,14 @@ function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenN
 						className: "flex items-center gap-2 shrink-0",
 						children: [!isOnline && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 							className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF3E2] text-[#B45309] text-xs font-semibold whitespace-nowrap",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(WifiOff, { className: "w-3.5 h-3.5" }), "অফলাইন"]
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(WifiOff, { className: "w-3.5 h-3.5" }), copy.offline]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onOpenNotifications,
-							"aria-label": `নোটিফিকেশন সেন্টার (${notificationCount}টি)`,
+							"aria-label": copy.notificationsAria(notificationCount),
 							className: "relative w-10 h-10 rounded-full bg-white border border-[#DCE6E1] flex items-center justify-center text-[#11221B] hover:bg-[#EAF2EE] transition-colors cursor-pointer",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-4.5 h-4.5" }), notificationCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold flex items-center justify-center font-mono tabular-nums",
+								className: "absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F97316] text-white text-[10px] font-bold flex items-center justify-center font-mono tabular-nums shadow-sm",
 								children: notificationCount > 99 ? "99+" : notificationCount
 							})]
 						})]
@@ -14027,7 +16868,7 @@ function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenN
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
-				"aria-label": "প্রধান নেভিগেশন",
+				"aria-label": copy.mainNav,
 				className: "lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#DCE6E1] grid grid-cols-5 items-center px-1 pt-1.5 pb-safe no-print",
 				children: NAV_ITEMS.map((item) => {
 					const Icon = item.icon;
@@ -14052,6 +16893,922 @@ function AppShell({ settings, activeTab, onTabChange, notificationCount, onOpenN
 			})
 		]
 	});
+}
+// src/utils/financeOperations.ts
+function isActiveRecord(record) {
+	return Boolean(record && record.status !== "voided");
+}
+function getLocalTimestampISO(now = /* @__PURE__ */ new Date()) {
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+}
+function getLocalTimestampLabel(iso) {
+	const [datePart, timePart] = iso.split("T");
+	const dateLabel = formatDateBn(datePart || getTodayISO());
+	if (!timePart) return dateLabel;
+	const [hhStr, mmStr] = timePart.split(":");
+	const hh = Number(hhStr);
+	const mm = Number(mmStr);
+	if (!Number.isFinite(hh) || !Number.isFinite(mm)) return dateLabel;
+	return `${dateLabel}, ${hh >= 12 ? "বিকাল/রাত" : "সকাল"} ${toBnDigits(hh % 12 === 0 ? 12 : hh % 12)}:${toBnDigits(String(mm).padStart(2, "0"))}`;
+}
+function makeUid(prefix) {
+	return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e4)}`;
+}
+function appendAuditLog(data, entry, now = /* @__PURE__ */ new Date()) {
+	const timestampISO = getLocalTimestampISO(now);
+	const actor = entry.performedBy?.trim() || data.settings.directorName?.trim() || "প্রধান শিক্ষক";
+	return [{
+		id: makeUid("aud"),
+		entityType: entry.entityType,
+		entityId: entry.entityId,
+		action: entry.action,
+		summary: entry.summary,
+		beforeSnapshot: entry.beforeSnapshot,
+		afterSnapshot: entry.afterSnapshot,
+		reason: entry.reason?.trim() || void 0,
+		performedBy: actor,
+		timestampISO,
+		timestampLabel: getLocalTimestampLabel(timestampISO)
+	}, ...data.auditLogs || []];
+}
+function formatPaymentSnapshot(p) {
+	const parts = [
+		p.studentNameSnapshot || "শিক্ষার্থী",
+		p.feeType === "tuition" ? `বেতন (${p.monthLabel})` : p.categoryLabel,
+		formatCurrency(p.amount),
+		getShortMethodBn(p.method, p.mobileProvider),
+		p.dateLabel
+	];
+	if (p.status === "voided") parts.push("বাতিল (Void)");
+	if (p.note) parts.push(`নোট: ${p.note}`);
+	return parts.join(" · ");
+}
+function formatIncomeSnapshot(inc) {
+	const parts = [
+		inc.title,
+		inc.category,
+		formatCurrency(inc.amount),
+		getShortMethodBn(inc.method, inc.mobileProvider),
+		inc.dateLabel
+	];
+	if (inc.status === "voided") parts.push("বাতিল (Void)");
+	if (inc.note) parts.push(`নোট: ${inc.note}`);
+	return parts.join(" · ");
+}
+function formatExpenseSnapshot(exp) {
+	const parts = [
+		exp.title,
+		exp.category,
+		formatCurrency(exp.amount),
+		getShortMethodBn(exp.method, exp.mobileProvider),
+		exp.dateLabel
+	];
+	if (exp.status === "voided") parts.push("বাতিল (Void)");
+	if (exp.note) parts.push(`নোট: ${exp.note}`);
+	return parts.join(" · ");
+}
+function formatSalarySnapshot(sp) {
+	const parts = [
+		sp.teacherNameSnapshot,
+		sp.monthLabel,
+		formatCurrency(sp.amount),
+		getShortMethodBn(sp.method, sp.mobileProvider),
+		sp.dateLabel
+	];
+	if (sp.status === "voided") parts.push("বাতিল (Void)");
+	if (sp.note) parts.push(`নোট: ${sp.note}`);
+	return parts.join(" · ");
+}
+function formatRefundSnapshot(rf) {
+	const parts = [
+		rf.studentNameSnapshot,
+		rf.reason,
+		formatCurrency(rf.amount),
+		getShortMethodBn(rf.method, rf.mobileProvider),
+		rf.dateLabel
+	];
+	if (rf.status === "voided") parts.push("বাতিল (Void)");
+	if (rf.note) parts.push(`নোট: ${rf.note}`);
+	return parts.join(" · ");
+}
+function addIncomeRecord(data, payload, performedBy) {
+	const amount = Math.round(Number(payload.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক আয়ের পরিমাণ লিখুন।");
+	const title = payload.title.trim();
+	if (!title) throw new Error("আয়ের বিবরণ বা শিরোনাম লিখুন।");
+	const dateISO = payload.dateISO?.trim() || getTodayISO();
+	const record = {
+		id: makeUid("inc"),
+		title,
+		category: payload.category,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: payload.method,
+		mobileProvider: payload.method === "mobile_banking" ? payload.mobileProvider || "bKash" : void 0,
+		note: payload.note?.trim() || void 0,
+		status: "active"
+	};
+	return {
+		nextData: {
+			...data,
+			incomes: [record, ...data.incomes || []],
+			auditLogs: appendAuditLog(data, {
+				entityType: "income",
+				entityId: record.id,
+				action: "create",
+				summary: `অন্যান্য আয় যোগ: ${record.title} (${formatCurrency(record.amount)})`,
+				afterSnapshot: formatIncomeSnapshot(record),
+				performedBy
+			})
+		},
+		record
+	};
+}
+function updateIncomeRecord(data, incomeId, updates, reason, performedBy) {
+	const existing = (data.incomes || []).find((i) => i.id === incomeId);
+	if (!existing) throw new Error("আয়ের এন্ট্রি খুঁজে পাওয়া যায়নি।");
+	if (!isActiveRecord(existing)) throw new Error("বাতিলকৃত আয় সম্পাদনা করা যাবে না।");
+	const amount = Math.round(Number(updates.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক আয়ের পরিমাণ লিখুন।");
+	const title = updates.title.trim();
+	if (!title) throw new Error("আয়ের বিবরণ লিখুন।");
+	const dateISO = updates.dateISO.trim() || existing.dateISO;
+	const updated = {
+		...existing,
+		title,
+		category: updates.category,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: updates.method,
+		mobileProvider: updates.method === "mobile_banking" ? updates.mobileProvider || "bKash" : void 0,
+		note: updates.note?.trim() || void 0,
+		updatedAtISO: getLocalTimestampISO()
+	};
+	return {
+		...data,
+		incomes: (data.incomes || []).map((i) => i.id === incomeId ? updated : i),
+		auditLogs: appendAuditLog(data, {
+			entityType: "income",
+			entityId: incomeId,
+			action: "edit",
+			summary: `অন্যান্য আয় সংশোধন: ${updated.title} (${formatCurrency(updated.amount)})`,
+			beforeSnapshot: formatIncomeSnapshot(existing),
+			afterSnapshot: formatIncomeSnapshot(updated),
+			reason,
+			performedBy
+		})
+	};
+}
+function voidIncomeRecord(data, incomeId, reason, performedBy) {
+	const existing = (data.incomes || []).find((i) => i.id === incomeId);
+	if (!existing || !isActiveRecord(existing)) return data;
+	const voided = {
+		...existing,
+		status: "voided",
+		voidReason: reason?.trim() || "বাতিল করা হয়েছে",
+		voidedAtISO: getLocalTimestampISO()
+	};
+	return {
+		...data,
+		incomes: (data.incomes || []).map((i) => i.id === incomeId ? voided : i),
+		auditLogs: appendAuditLog(data, {
+			entityType: "income",
+			entityId: incomeId,
+			action: "void",
+			summary: `অন্যান্য আয় বাতিল (Void): ${existing.title} (${formatCurrency(existing.amount)})`,
+			beforeSnapshot: formatIncomeSnapshot(existing),
+			afterSnapshot: formatIncomeSnapshot(voided),
+			reason,
+			performedBy
+		})
+	};
+}
+function addExpenseRecord(data, payload, performedBy) {
+	const amount = Math.round(Number(payload.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক খরচের পরিমাণ লিখুন।");
+	const title = payload.title.trim();
+	if (!title) throw new Error("খরচের বিবরণ লিখুন।");
+	const dateISO = payload.dateISO?.trim() || getTodayISO();
+	const record = {
+		id: makeUid("exp"),
+		title,
+		category: payload.category,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: payload.method,
+		mobileProvider: payload.method === "mobile_banking" ? payload.mobileProvider || "bKash" : void 0,
+		note: payload.note?.trim() || void 0,
+		status: "active"
+	};
+	return {
+		nextData: {
+			...data,
+			expenses: [record, ...data.expenses],
+			auditLogs: appendAuditLog(data, {
+				entityType: "expense",
+				entityId: record.id,
+				action: "create",
+				summary: `খরচ যোগ: ${record.title} (${formatCurrency(record.amount)})`,
+				afterSnapshot: formatExpenseSnapshot(record),
+				performedBy
+			})
+		},
+		record
+	};
+}
+function updateExpenseRecord(data, expenseId, updates, reason, performedBy) {
+	const existing = data.expenses.find((e) => e.id === expenseId);
+	if (!existing) throw new Error("খরচের এন্ট্রি খুঁজে পাওয়া যায়নি।");
+	if (!isActiveRecord(existing)) throw new Error("বাতিলকৃত খরচ সম্পাদনা করা যাবে না।");
+	const amount = Math.round(Number(updates.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক খরচের পরিমাণ লিখুন।");
+	const title = updates.title.trim();
+	if (!title) throw new Error("খরচের বিবরণ লিখুন।");
+	const dateISO = updates.dateISO.trim() || existing.dateISO;
+	const nowISO = getLocalTimestampISO();
+	const updated = {
+		...existing,
+		title,
+		category: updates.category,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: updates.method,
+		mobileProvider: updates.method === "mobile_banking" ? updates.mobileProvider || "bKash" : void 0,
+		note: updates.note?.trim() || void 0,
+		updatedAtISO: nowISO
+	};
+	let nextSalaries = data.teacherSalaries || [];
+	if (existing.teacherSalaryPaymentId) nextSalaries = nextSalaries.map((sp) => sp.id === existing.teacherSalaryPaymentId ? {
+		...sp,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: updated.method,
+		mobileProvider: updated.mobileProvider,
+		note: updated.note,
+		updatedAtISO: nowISO
+	} : sp);
+	return {
+		...data,
+		expenses: data.expenses.map((e) => e.id === expenseId ? updated : e),
+		teacherSalaries: nextSalaries,
+		auditLogs: appendAuditLog(data, {
+			entityType: existing.teacherSalaryPaymentId ? "teacher_salary" : "expense",
+			entityId: existing.teacherSalaryPaymentId || expenseId,
+			action: "edit",
+			summary: `খরচ সংশোধন: ${updated.title} (${formatCurrency(updated.amount)})`,
+			beforeSnapshot: formatExpenseSnapshot(existing),
+			afterSnapshot: formatExpenseSnapshot(updated),
+			reason,
+			performedBy
+		})
+	};
+}
+function voidExpenseRecord(data, expenseId, reason, performedBy) {
+	const existing = data.expenses.find((e) => e.id === expenseId);
+	if (!existing || !isActiveRecord(existing)) return data;
+	const nowISO = getLocalTimestampISO();
+	const voidReason = reason?.trim() || "বাতিল করা হয়েছে";
+	const voided = {
+		...existing,
+		status: "voided",
+		voidReason,
+		voidedAtISO: nowISO
+	};
+	let nextSalaries = data.teacherSalaries || [];
+	if (existing.teacherSalaryPaymentId) nextSalaries = nextSalaries.map((sp) => sp.id === existing.teacherSalaryPaymentId ? {
+		...sp,
+		status: "voided",
+		voidReason,
+		voidedAtISO: nowISO
+	} : sp);
+	return {
+		...data,
+		expenses: data.expenses.map((e) => e.id === expenseId ? voided : e),
+		teacherSalaries: nextSalaries,
+		auditLogs: appendAuditLog(data, {
+			entityType: existing.teacherSalaryPaymentId ? "teacher_salary" : "expense",
+			entityId: existing.teacherSalaryPaymentId || expenseId,
+			action: "void",
+			summary: `খরচ বাতিল (Void): ${existing.title} (${formatCurrency(existing.amount)})`,
+			beforeSnapshot: formatExpenseSnapshot(existing),
+			afterSnapshot: formatExpenseSnapshot(voided),
+			reason: voidReason,
+			performedBy
+		})
+	};
+}
+function addTeacherStaff(data, payload, performedBy) {
+	const name = payload.name.trim();
+	if (!name) throw new Error("শিক্ষকের নাম লিখুন।");
+	const phone = payload.phone.trim();
+	const monthlySalary = Math.max(0, Math.round(Number(payload.monthlySalary) || 0));
+	const teacher = {
+		id: makeUid("tchr"),
+		name,
+		phone,
+		subject: payload.subject?.trim() || void 0,
+		address: payload.address?.trim() || void 0,
+		joinedDate: payload.joinedDate?.trim() || getTodayISO(),
+		monthlySalary,
+		active: true,
+		note: payload.note?.trim() || void 0
+	};
+	return {
+		nextData: {
+			...data,
+			teachers: [teacher, ...data.teachers || []],
+			auditLogs: appendAuditLog(data, {
+				entityType: "teacher",
+				entityId: teacher.id,
+				action: "create",
+				summary: `নতুন শিক্ষক যোগ: ${teacher.name} (মাসিক বেতন ${formatCurrency(teacher.monthlySalary)})`,
+				afterSnapshot: `${teacher.name} · ${teacher.subject || "সাধারণ"} · ${formatCurrency(teacher.monthlySalary)}`,
+				performedBy
+			})
+		},
+		teacher
+	};
+}
+function updateTeacherStaff(data, teacherId, updates, performedBy) {
+	const existing = (data.teachers || []).find((t) => t.id === teacherId);
+	if (!existing) throw new Error("শিক্ষক খুঁজে পাওয়া যায়নি।");
+	const name = updates.name.trim();
+	if (!name) throw new Error("শিক্ষকের নাম লিখুন।");
+	const updated = {
+		...existing,
+		name,
+		phone: updates.phone.trim(),
+		subject: updates.subject?.trim() || void 0,
+		address: updates.address?.trim() || void 0,
+		joinedDate: updates.joinedDate?.trim() || existing.joinedDate,
+		monthlySalary: Math.max(0, Math.round(Number(updates.monthlySalary) || 0)),
+		note: updates.note?.trim() || void 0
+	};
+	return {
+		...data,
+		teachers: (data.teachers || []).map((t) => t.id === teacherId ? updated : t),
+		auditLogs: appendAuditLog(data, {
+			entityType: "teacher",
+			entityId: teacherId,
+			action: "edit",
+			summary: `শিক্ষকের তথ্য হালনাগাদ: ${updated.name}`,
+			beforeSnapshot: `${existing.name} · ${existing.subject || "সাধারণ"} · ${formatCurrency(existing.monthlySalary)}`,
+			afterSnapshot: `${updated.name} · ${updated.subject || "সাধারণ"} · ${formatCurrency(updated.monthlySalary)}`,
+			performedBy
+		})
+	};
+}
+function toggleTeacherStaffActive(data, teacherId, performedBy) {
+	const existing = (data.teachers || []).find((t) => t.id === teacherId);
+	if (!existing) return data;
+	const nextActive = !existing.active;
+	return {
+		...data,
+		teachers: (data.teachers || []).map((t) => t.id === teacherId ? {
+			...t,
+			active: nextActive
+		} : t),
+		auditLogs: appendAuditLog(data, {
+			entityType: "teacher",
+			entityId: teacherId,
+			action: "edit",
+			summary: `${existing.name}-কে ${nextActive ? "সক্রিয়" : "নিষ্ক্রিয়"} করা হয়েছে`,
+			performedBy
+		})
+	};
+}
+/**
+* Removes teacher from roster while preserving past salary payments and linked expenses.
+*/
+function deleteTeacherStaff(data, teacherId, performedBy) {
+	const existing = (data.teachers || []).find((t) => t.id === teacherId);
+	if (!existing) return data;
+	return {
+		...data,
+		teachers: (data.teachers || []).filter((t) => t.id !== teacherId),
+		auditLogs: appendAuditLog(data, {
+			entityType: "teacher",
+			entityId: teacherId,
+			action: "void",
+			summary: `শিক্ষক তালিকা থেকে অপসারণ: ${existing.name} (পূর্বের বেতন ইতিহাস সংরক্ষিত)`,
+			beforeSnapshot: `${existing.name} · ${formatCurrency(existing.monthlySalary)}`,
+			performedBy
+		})
+	};
+}
+/**
+* Records a TeacherSalaryPayment AND creates exactly ONE linked ExpenseRecord
+* (category: 'শিক্ষক সম্মানী', teacherSalaryPaymentId: sp.id).
+* Financial totals sum active expenses ONLY, preventing double-counting.
+*/
+function recordTeacherSalaryPayment(data, payload, performedBy) {
+	const teacher = (data.teachers || []).find((t) => t.id === payload.teacherId);
+	if (!teacher) throw new Error("নির্বাচিত শিক্ষক খুঁজে পাওয়া যায়নি।");
+	const amount = Math.round(Number(payload.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক বেতনের পরিমাণ লিখুন।");
+	const dateISO = payload.dateISO?.trim() || getTodayISO();
+	const monthKey = payload.monthKey && /^\d{4}-\d{2}$/.test(payload.monthKey) ? payload.monthKey : data.settings.activeMonthKey || getCurrentMonthKey();
+	const monthLabel = formatMonthLabelBn(monthKey);
+	const salaryId = makeUid("sal");
+	const expenseId = makeUid("exp");
+	const provider = payload.method === "mobile_banking" ? payload.mobileProvider || "bKash" : void 0;
+	const salaryPayment = {
+		id: salaryId,
+		teacherId: teacher.id,
+		teacherNameSnapshot: teacher.name,
+		monthKey,
+		monthLabel,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: payload.method,
+		mobileProvider: provider,
+		note: payload.note?.trim() || void 0,
+		expenseId,
+		status: "active"
+	};
+	const expense = {
+		id: expenseId,
+		title: `শিক্ষক সম্মানী — ${teacher.name} (${monthLabel})`,
+		category: "শিক্ষক সম্মানী",
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: payload.method,
+		mobileProvider: provider,
+		note: payload.note?.trim() || void 0,
+		teacherSalaryPaymentId: salaryId,
+		status: "active"
+	};
+	return {
+		nextData: {
+			...data,
+			teacherSalaries: [salaryPayment, ...data.teacherSalaries || []],
+			expenses: [expense, ...data.expenses],
+			auditLogs: appendAuditLog(data, {
+				entityType: "teacher_salary",
+				entityId: salaryId,
+				action: "create",
+				summary: `শিক্ষক সম্মানী প্রদান: ${teacher.name} · ${monthLabel} (${formatCurrency(amount)})`,
+				afterSnapshot: formatSalarySnapshot(salaryPayment),
+				performedBy
+			})
+		},
+		salaryPayment,
+		expense
+	};
+}
+function editTeacherSalaryPayment(data, salaryId, updates, reason, performedBy) {
+	const existing = (data.teacherSalaries || []).find((sp) => sp.id === salaryId);
+	if (!existing) throw new Error("সম্মানী এন্ট্রি খুঁজে পাওয়া যায়নি।");
+	if (!isActiveRecord(existing)) throw new Error("বাতিলকৃত সম্মানী সম্পাদনা করা যাবে না।");
+	const amount = Math.round(Number(updates.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক বেতনের পরিমাণ লিখুন।");
+	const dateISO = updates.dateISO.trim() || existing.dateISO;
+	const monthKey = /^\d{4}-\d{2}$/.test(updates.monthKey) ? updates.monthKey : existing.monthKey;
+	const monthLabel = formatMonthLabelBn(monthKey);
+	const provider = updates.method === "mobile_banking" ? updates.mobileProvider || "bKash" : void 0;
+	const nowISO = getLocalTimestampISO();
+	const updatedSalary = {
+		...existing,
+		monthKey,
+		monthLabel,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: updates.method,
+		mobileProvider: provider,
+		note: updates.note?.trim() || void 0,
+		updatedAtISO: nowISO
+	};
+	const nextExpenses = data.expenses.map((exp) => exp.id === existing.expenseId || exp.teacherSalaryPaymentId === salaryId ? {
+		...exp,
+		title: `শিক্ষক সম্মানী — ${existing.teacherNameSnapshot} (${monthLabel})`,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		method: updates.method,
+		mobileProvider: provider,
+		note: updates.note?.trim() || void 0,
+		updatedAtISO: nowISO
+	} : exp);
+	return {
+		...data,
+		teacherSalaries: (data.teacherSalaries || []).map((sp) => sp.id === salaryId ? updatedSalary : sp),
+		expenses: nextExpenses,
+		auditLogs: appendAuditLog(data, {
+			entityType: "teacher_salary",
+			entityId: salaryId,
+			action: "edit",
+			summary: `শিক্ষক সম্মানী সংশোধন: ${existing.teacherNameSnapshot} · ${monthLabel} (${formatCurrency(amount)})`,
+			beforeSnapshot: formatSalarySnapshot(existing),
+			afterSnapshot: formatSalarySnapshot(updatedSalary),
+			reason,
+			performedBy
+		})
+	};
+}
+function voidTeacherSalaryPayment(data, salaryId, reason, performedBy) {
+	const existing = (data.teacherSalaries || []).find((sp) => sp.id === salaryId);
+	if (!existing || !isActiveRecord(existing)) return data;
+	const nowISO = getLocalTimestampISO();
+	const voidReason = reason?.trim() || "বাতিল করা হয়েছে";
+	const voidedSalary = {
+		...existing,
+		status: "voided",
+		voidReason,
+		voidedAtISO: nowISO
+	};
+	const nextExpenses = data.expenses.map((exp) => exp.id === existing.expenseId || exp.teacherSalaryPaymentId === salaryId ? {
+		...exp,
+		status: "voided",
+		voidReason,
+		voidedAtISO: nowISO
+	} : exp);
+	return {
+		...data,
+		teacherSalaries: (data.teacherSalaries || []).map((sp) => sp.id === salaryId ? voidedSalary : sp),
+		expenses: nextExpenses,
+		auditLogs: appendAuditLog(data, {
+			entityType: "teacher_salary",
+			entityId: salaryId,
+			action: "void",
+			summary: `শিক্ষক সম্মানী বাতিল (Void): ${existing.teacherNameSnapshot} (${formatCurrency(existing.amount)})`,
+			beforeSnapshot: formatSalarySnapshot(existing),
+			afterSnapshot: formatSalarySnapshot(voidedSalary),
+			reason: voidReason,
+			performedBy
+		})
+	};
+}
+function computeTeacherPayrollSummary(data, monthKey) {
+	const targetMonthKey = monthKey && /^\d{4}-\d{2}$/.test(monthKey) ? monthKey : data.settings.activeMonthKey || getCurrentMonthKey();
+	const activeSalaries = (data.teacherSalaries || []).filter(isActiveRecord);
+	const teachers = data.teachers || [];
+	let totalMonthlySalaryExpected = 0;
+	let totalPaidThisMonth = 0;
+	let totalDueThisMonth = 0;
+	const rows = teachers.map((teacher) => {
+		const teacherPayments = activeSalaries.filter((sp) => sp.teacherId === teacher.id);
+		const monthPayments = teacherPayments.filter((sp) => sp.monthKey === targetMonthKey);
+		const paidThisMonth = monthPayments.reduce((s, p) => s + p.amount, 0);
+		const totalPaidAllTime = teacherPayments.reduce((s, p) => s + p.amount, 0);
+		const dueThisMonth = teacher.active ? Math.max(0, teacher.monthlySalary - paidThisMonth) : 0;
+		if (teacher.active) {
+			totalMonthlySalaryExpected += teacher.monthlySalary;
+			totalDueThisMonth += dueThisMonth;
+		}
+		totalPaidThisMonth += paidThisMonth;
+		return {
+			teacher,
+			paidThisMonth,
+			dueThisMonth,
+			totalPaidAllTime,
+			paymentCountThisMonth: monthPayments.length
+		};
+	});
+	const totalPaidAllTime = activeSalaries.reduce((s, p) => s + p.amount, 0);
+	return {
+		monthKey: targetMonthKey,
+		monthLabel: formatMonthLabelBn(targetMonthKey),
+		rows,
+		totalMonthlySalaryExpected,
+		totalPaidThisMonth,
+		totalDueThisMonth,
+		totalPaidAllTime
+	};
+}
+function addRefundRecord(data, payload, performedBy) {
+	const amount = Math.round(Number(payload.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক রিফান্ডের পরিমাণ লিখুন।");
+	const student = data.students.find((s) => s.id === payload.studentId);
+	const studentName = student?.name || payload.studentNameSnapshot?.trim() || "শিক্ষার্থী";
+	if (!student && !payload.studentNameSnapshot?.trim()) throw new Error("শিক্ষার্থী নির্বাচন করুন।");
+	const dateISO = payload.dateISO?.trim() || getTodayISO();
+	const refund = {
+		id: makeUid("ref"),
+		studentId: payload.studentId,
+		studentNameSnapshot: studentName,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		reason: payload.reason,
+		feeType: payload.feeType,
+		relatedPaymentId: payload.relatedPaymentId || void 0,
+		method: payload.method,
+		mobileProvider: payload.method === "mobile_banking" ? payload.mobileProvider || "bKash" : void 0,
+		note: payload.note?.trim() || void 0,
+		status: "active"
+	};
+	return {
+		nextData: {
+			...data,
+			refunds: [refund, ...data.refunds || []],
+			auditLogs: appendAuditLog(data, {
+				entityType: "refund",
+				entityId: refund.id,
+				action: "create",
+				summary: `রিফান্ড প্রদান: ${refund.studentNameSnapshot} · ${refund.reason} (${formatCurrency(refund.amount)})`,
+				afterSnapshot: formatRefundSnapshot(refund),
+				reason: refund.reason,
+				performedBy
+			})
+		},
+		refund
+	};
+}
+function updateRefundRecord(data, refundId, updates, editReason, performedBy) {
+	const existing = (data.refunds || []).find((r) => r.id === refundId);
+	if (!existing) throw new Error("রিফান্ড এন্ট্রি খুঁজে পাওয়া যায়নি।");
+	if (!isActiveRecord(existing)) throw new Error("বাতিলকৃত রিফান্ড সম্পাদনা করা যাবে না।");
+	const amount = Math.round(Number(updates.amount) || 0);
+	if (amount <= 0) throw new Error("সঠিক রিফান্ডের পরিমাণ লিখুন।");
+	const dateISO = updates.dateISO.trim() || existing.dateISO;
+	const updated = {
+		...existing,
+		amount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		reason: updates.reason,
+		method: updates.method,
+		mobileProvider: updates.method === "mobile_banking" ? updates.mobileProvider || "bKash" : void 0,
+		note: updates.note?.trim() || void 0,
+		updatedAtISO: getLocalTimestampISO()
+	};
+	return {
+		...data,
+		refunds: (data.refunds || []).map((r) => r.id === refundId ? updated : r),
+		auditLogs: appendAuditLog(data, {
+			entityType: "refund",
+			entityId: refundId,
+			action: "edit",
+			summary: `রিফান্ড সংশোধন: ${existing.studentNameSnapshot} (${formatCurrency(updated.amount)})`,
+			beforeSnapshot: formatRefundSnapshot(existing),
+			afterSnapshot: formatRefundSnapshot(updated),
+			reason: editReason,
+			performedBy
+		})
+	};
+}
+function voidRefundRecord(data, refundId, reason, performedBy) {
+	const existing = (data.refunds || []).find((r) => r.id === refundId);
+	if (!existing || !isActiveRecord(existing)) return data;
+	const voidReason = reason?.trim() || "বাতিল করা হয়েছে";
+	const voided = {
+		...existing,
+		status: "voided",
+		voidReason,
+		voidedAtISO: getLocalTimestampISO()
+	};
+	return {
+		...data,
+		refunds: (data.refunds || []).map((r) => r.id === refundId ? voided : r),
+		auditLogs: appendAuditLog(data, {
+			entityType: "refund",
+			entityId: refundId,
+			action: "void",
+			summary: `রিফান্ড বাতিল (Void): ${existing.studentNameSnapshot} (${formatCurrency(existing.amount)})`,
+			beforeSnapshot: formatRefundSnapshot(existing),
+			afterSnapshot: formatRefundSnapshot(voided),
+			reason: voidReason,
+			performedBy
+		})
+	};
+}
+function findDuplicatePaymentIds(payments) {
+	const buckets = /* @__PURE__ */ new Map();
+	for (const p of payments) {
+		if (!isActiveRecord(p)) continue;
+		const key = [
+			p.studentId || p.studentNameSnapshot,
+			Math.round(p.amount),
+			p.dateISO,
+			p.feeType,
+			p.otherFeeId || ""
+		].join("|");
+		const arr = buckets.get(key);
+		if (arr) arr.push(p.id);
+		else buckets.set(key, [p.id]);
+	}
+	const dupIds = /* @__PURE__ */ new Set();
+	for (const ids of buckets.values()) if (ids.length > 1) for (const id of ids) dupIds.add(id);
+	return dupIds;
+}
+/**
+* Transactional payment edit:
+* 1) Reverses old payment's allocation on student / otherFeeItem
+* 2) Re-applies updated amount & month allocation
+* 3) Updates PaymentRecord with updatedAtISO
+* 4) Logs before/after snapshot in auditLogs
+*/
+function editPayment(data, paymentId, updates, reason, performedBy) {
+	const existing = data.payments.find((p) => p.id === paymentId);
+	if (!existing) throw new Error("পেমেন্ট রশিদ খুঁজে পাওয়া যায়নি।");
+	if (!isActiveRecord(existing)) throw new Error("বাতিলকৃত পেমেন্ট সম্পাদনা করা যাবে না।");
+	const newAmount = Math.round(Number(updates.amount) || 0);
+	if (newAmount <= 0) throw new Error("সঠিক পেমেন্ট পরিমাণ লিখুন।");
+	const dateISO = updates.dateISO.trim() || existing.dateISO;
+	const activeMonthKey = data.settings.activeMonthKey || dateISO.slice(0, 7) || getCurrentMonthKey();
+	const resolvedMonthKey = updates.forMonthKey && /^\d{4}-\d{2}$/.test(updates.forMonthKey) ? updates.forMonthKey : existing.forMonthKey || existing.dateISO.slice(0, 7);
+	const resolvedMonthLabel = existing.feeType === "tuition" ? formatMonthLabelBn(resolvedMonthKey) : existing.monthLabel;
+	let nextStudents = data.students;
+	let nextOtherFeeItems = data.otherFeeItems;
+	let nextAppliedPrev = 0;
+	let nextAppliedCurr = 0;
+	if (existing.feeType === "tuition") nextStudents = data.students.map((s) => {
+		if (s.id !== existing.studentId) return s;
+		let nextPrevDue = Math.max(0, s.previousDue + existing.appliedToPreviousDue);
+		let nextPaidThisMonth = Math.max(0, s.paidThisMonth - existing.appliedToCurrentMonth);
+		if (resolvedMonthKey < activeMonthKey) {
+			nextAppliedPrev = Math.min(nextPrevDue, newAmount);
+			nextPrevDue -= nextAppliedPrev;
+			nextAppliedCurr = 0;
+		} else if (resolvedMonthKey > activeMonthKey) {
+			nextAppliedPrev = 0;
+			nextAppliedCurr = 0;
+		} else {
+			let remaining = newAmount;
+			if (nextPrevDue > 0) {
+				nextAppliedPrev = Math.min(nextPrevDue, remaining);
+				nextPrevDue -= nextAppliedPrev;
+				remaining -= nextAppliedPrev;
+			}
+			nextAppliedCurr = remaining;
+			nextPaidThisMonth += remaining;
+		}
+		return {
+			...s,
+			previousDue: nextPrevDue,
+			paidThisMonth: nextPaidThisMonth
+		};
+	});
+	else if (existing.otherFeeId) nextOtherFeeItems = data.otherFeeItems.map((f) => {
+		if (f.id !== existing.otherFeeId) return f;
+		const oldPaid = f.paidByStudent[existing.studentId] || 0;
+		const reverted = Math.max(0, oldPaid - existing.amount);
+		return {
+			...f,
+			paidByStudent: {
+				...f.paidByStudent,
+				[existing.studentId]: reverted + newAmount
+			}
+		};
+	});
+	const provider = updates.method === "mobile_banking" ? updates.mobileProvider || "bKash" : void 0;
+	const updatedPayment = {
+		...existing,
+		amount: newAmount,
+		dateISO,
+		dateLabel: formatDateBn(dateISO),
+		forMonthKey: resolvedMonthKey,
+		monthLabel: resolvedMonthLabel,
+		method: updates.method,
+		mobileProvider: provider,
+		transactionId: updates.method === "mobile_banking" ? updates.transactionId?.trim() || void 0 : void 0,
+		note: updates.note?.trim() || void 0,
+		appliedToPreviousDue: nextAppliedPrev,
+		appliedToCurrentMonth: nextAppliedCurr,
+		updatedAtISO: getLocalTimestampISO()
+	};
+	return {
+		nextData: {
+			...data,
+			students: nextStudents,
+			otherFeeItems: nextOtherFeeItems,
+			payments: data.payments.map((p) => p.id === paymentId ? updatedPayment : p),
+			auditLogs: appendAuditLog(data, {
+				entityType: "payment",
+				entityId: paymentId,
+				action: "edit",
+				summary: `পেমেন্ট সংশোধন: ${existing.studentNameSnapshot} (${formatCurrency(existing.amount)} → ${formatCurrency(newAmount)})`,
+				beforeSnapshot: formatPaymentSnapshot(existing),
+				afterSnapshot: formatPaymentSnapshot(updatedPayment),
+				reason,
+				performedBy
+			})
+		},
+		updatedPayment
+	};
+}
+/**
+* Cancels/Voids a student payment without deleting history:
+* - Restores student's previousDue/paidThisMonth or otherFeeItem.paidByStudent
+* - Marks PaymentRecord status: 'voided'
+* - Appends audit log entry with reason & before/after snapshots
+*/
+function voidPayment(data, paymentId, reason, performedBy) {
+	const target = data.payments.find((p) => p.id === paymentId);
+	if (!target || !isActiveRecord(target)) return data;
+	let nextStudents = data.students;
+	let nextOtherFeeItems = data.otherFeeItems;
+	if (target.feeType === "tuition") nextStudents = data.students.map((s) => {
+		if (s.id !== target.studentId) return s;
+		return {
+			...s,
+			previousDue: Math.max(0, s.previousDue + target.appliedToPreviousDue),
+			paidThisMonth: Math.max(0, s.paidThisMonth - target.appliedToCurrentMonth)
+		};
+	});
+	else if (target.otherFeeId) nextOtherFeeItems = data.otherFeeItems.map((f) => {
+		if (f.id !== target.otherFeeId) return f;
+		const prevPaid = f.paidByStudent[target.studentId] || 0;
+		return {
+			...f,
+			paidByStudent: {
+				...f.paidByStudent,
+				[target.studentId]: Math.max(0, prevPaid - target.amount)
+			}
+		};
+	});
+	const voidReason = reason?.trim() || "বাতিল করা হয়েছে";
+	const voidedPayment = {
+		...target,
+		status: "voided",
+		voidReason,
+		voidedAtISO: getLocalTimestampISO()
+	};
+	return {
+		...data,
+		students: nextStudents,
+		otherFeeItems: nextOtherFeeItems,
+		payments: data.payments.map((p) => p.id === paymentId ? voidedPayment : p),
+		auditLogs: appendAuditLog(data, {
+			entityType: "payment",
+			entityId: paymentId,
+			action: "void",
+			summary: `পেমেন্ট বাতিল (Void): ${target.studentNameSnapshot} (${formatCurrency(target.amount)})`,
+			beforeSnapshot: formatPaymentSnapshot(target),
+			afterSnapshot: formatPaymentSnapshot(voidedPayment),
+			reason: voidReason,
+			performedBy
+		})
+	};
+}
+function csvCell(v) {
+	return `"${String(v ?? "").replace(/"/g, "\"\"")}"`;
+}
+function exportAuditLogsCSV(logs) {
+	return [[
+		"সময়",
+		"ধরন",
+		"কার্যক্রম",
+		"সারসংক্ষেপ",
+		"পূর্বের তথ্য",
+		"নতুন তথ্য",
+		"কারণ",
+		"শিক্ষক/ব্যবহারকারী"
+	], ...logs.map((l) => [
+		l.timestampLabel,
+		l.entityType,
+		l.action,
+		l.summary,
+		l.beforeSnapshot || "",
+		l.afterSnapshot || "",
+		l.reason || "",
+		l.performedBy
+	])].map((r) => r.map(csvCell).join(",")).join("\n");
+}
+function exportIncomesAndExpensesCSV(data) {
+	const headers = [
+		"ধরন",
+		"তারিখ",
+		"শিরোনাম",
+		"ক্যাটাগরি",
+		"মাধ্যম",
+		"পরিমাণ",
+		"স্ট্যাটাস",
+		"কারণ/নোট"
+	];
+	const incomeRows = (data.incomes || []).map((i) => [
+		"অন্যান্য আয়",
+		i.dateISO,
+		i.title,
+		i.category,
+		getShortMethodBn(i.method, i.mobileProvider),
+		i.amount,
+		isActiveRecord(i) ? "সক্রিয়" : "বাতিল (Void)",
+		i.status === "voided" ? i.voidReason || "" : i.note || ""
+	]);
+	const expenseRows = data.expenses.map((e) => [
+		"ব্যয়",
+		e.dateISO,
+		e.title,
+		e.category,
+		getShortMethodBn(e.method, e.mobileProvider),
+		e.amount,
+		isActiveRecord(e) ? "সক্রিয়" : "বাতিল (Void)",
+		e.status === "voided" ? e.voidReason || "" : e.note || ""
+	]);
+	return [
+		headers,
+		...incomeRows,
+		...expenseRows
+	].map((r) => r.map(csvCell).join(",")).join("\n");
 }
 // src/components/common/ConfirmDialog.tsx
 function ConfirmDialog({ title, description, confirmLabel, cancelLabel = "বাতিল", danger = true, onConfirm, onCancel }) {
@@ -14105,6 +17862,2749 @@ function ConfirmDialog({ title, description, confirmLabel, cancelLabel = "বা
 		})
 	});
 }
+// src/components/common/VoidReasonDialog.tsx
+var VoidReasonDialog = ({ open, title, description, confirmLabel = "বাতিল (Void) নিশ্চিত করুন", reasonPlaceholder = "বাতিলের কারণ লিখুন (ঐচ্ছিক, যেমন: ভুল এন্ট্রি / ডুপ্লিকেট)...", onCancel, onConfirm }) => {
+	const [reason, setReason] = import_react.useState("");
+	import_react.useEffect(() => {
+		if (open) setReason("");
+	}, [open]);
+	if (!open) return null;
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[130] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+		onClick: onCancel,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl border border-[#DCE6E1]",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start justify-between gap-3",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#B91C1C]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { size: 20 })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[16px] font-bold text-[#11221B]",
+							children: title
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-1 text-[13px] leading-relaxed text-[#687E76]",
+							children: description
+						})] })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+						"aria-label": "বন্ধ করুন",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-4",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							className: "mb-1.5 block text-[12px] font-semibold text-[#11221B]",
+							children: "বাতিলের কারণ (ঐচ্ছিক)"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+							rows: 2,
+							value: reason,
+							onChange: (e) => setReason(e.target.value),
+							placeholder: reasonPlaceholder,
+							className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-1.5 text-[11px] text-[#687E76]",
+							children: "রেকর্ডটি সম্পূর্ণ মুছে ফেলা হবে না—ইতিহাস ও অডিট লগে \"বাতিল (Void)\" হিসেবে সংরক্ষিত থাকবে এবং হিসাব থেকে বাদ যাবে।"
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-5 flex items-center justify-end gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancel,
+						className: "rounded-xl border border-[#DCE6E1] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#11221B] hover:bg-[#F4F7F5]",
+						children: "ফিরে যান"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => onConfirm(reason.trim()),
+						className: "rounded-xl bg-[#B91C1C] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#991B1B]",
+						children: confirmLabel
+					})]
+				})
+			]
+		})
+	});
+};
+// src/components/views/accounts/AuditHistoryTab.tsx
+var ENTITY_LABELS = {
+	payment: "পেমেন্ট",
+	income: "অন্যান্য আয়",
+	expense: "খরচ",
+	refund: "রিফান্ড",
+	teacher_salary: "শিক্ষক সম্মানী",
+	teacher: "শিক্ষক",
+	student: "শিক্ষার্থী"
+};
+var ACTION_LABELS = {
+	create: "তৈরি",
+	edit: "সংশোধন",
+	void: "বাতিল (Void)",
+	restore: "পুনরুদ্ধার"
+};
+var AuditHistoryTab = ({ data, onEditPayment, onVoidPayment, onNotify }) => {
+	const [entityFilter, setEntityFilter] = import_react.useState("all");
+	const [actionFilter, setActionFilter] = import_react.useState("all");
+	const duplicateIds = import_react.useMemo(() => findDuplicatePaymentIds(data.payments), [data.payments]);
+	const duplicatePayments = import_react.useMemo(() => data.payments.filter((p) => duplicateIds.has(p.id)), [data.payments, duplicateIds]);
+	const logs = import_react.useMemo(() => {
+		return (data.auditLogs || []).filter((log) => {
+			if (entityFilter !== "all" && log.entityType !== entityFilter) return false;
+			if (actionFilter !== "all" && log.action !== actionFilter) return false;
+			return true;
+		});
+	}, [
+		data.auditLogs,
+		entityFilter,
+		actionFilter
+	]);
+	const handleExport = () => {
+		const csv = "﻿" + exportAuditLogsCSV(logs);
+		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = `batchfee-audit-history-${getTodayISO()}.csv`;
+		a.click();
+		URL.revokeObjectURL(url);
+		onNotify("অডিট হিস্ট্রি CSV ডাউনলোড হয়েছে।");
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4",
+		children: [
+			duplicatePayments.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "rounded-2xl border border-[#F59E0B]/40 bg-[#FEF3C7]/75 p-4",
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, {
+						size: 18,
+						className: "mt-0.5 shrink-0 text-[#B45309]"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0 flex-1",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("h4", {
+								className: "text-[14px] font-bold text-[#92400E]",
+								children: [
+									"সম্ভাব্য ডুপ্লিকেট পেমেন্ট পাওয়া গেছে (",
+									toBnDigits(duplicatePayments.length),
+									"টি)"
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-0.5 text-[12px] text-[#92400E]/90",
+								children: "একই শিক্ষার্থী, তারিখ, পরিমাণ ও ফি-এর একাধিক সক্রিয় পেমেন্ট শনাক্ত হয়েছে। অনুগ্রহ করে যাচাই করে ভুল এন্ট্রি বাতিল (Void) করুন।"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "mt-3 space-y-2",
+								children: duplicatePayments.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-col gap-2 rounded-xl border border-[#F59E0B]/30 bg-white px-3 py-2 sm:flex-row sm:items-center sm:justify-between",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[12px]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "font-bold text-[#11221B]",
+											children: p.studentNameSnapshot
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "text-[#687E76]",
+											children: [
+												" ",
+												"· ",
+												p.receiptNo,
+												" · ",
+												p.dateLabel,
+												" · ",
+												formatCurrency(p.amount)
+											]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onEditPayment(p),
+											className: "inline-flex items-center gap-1 rounded-lg border border-[#DCE6E1] px-2.5 py-1 text-[11px] font-semibold text-[#0F6B50] hover:bg-[#E3F2EC]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { size: 12 }), " সংশোধন"]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onVoidPayment(p),
+											className: "inline-flex items-center gap-1 rounded-lg bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-semibold text-[#B91C1C] hover:bg-[#FECACA]",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Ban, { size: 12 }), " বাতিল (Void)"]
+										})]
+									})]
+								}, p.id))
+							})
+						]
+					})]
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white p-4 shadow-sm",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-[15px] font-bold text-[#11221B]",
+						children: "অডিট হিস্ট্রি ও সংশোধন লগ"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[12px] text-[#687E76]",
+						children: "সব আর্থিক সংশোধন, বাতিল (Void) এবং নতুন এন্ট্রির পূর্বের ও পরের তথ্য সংরক্ষিত থাকে"
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleExport,
+						disabled: logs.length === 0,
+						className: "inline-flex items-center gap-1.5 rounded-xl border border-[#DCE6E1] bg-white px-3 py-2 text-[12px] font-semibold text-[#11221B] hover:bg-[#F4F7F5] disabled:opacity-50",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, { size: 14 }), " CSV ডাউনলোড"]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-3 flex flex-wrap items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+						value: entityFilter,
+						onChange: (e) => setEntityFilter(e.target.value),
+						className: "rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-1.5 text-[12px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							value: "all",
+							children: "সব রেকর্ড ধরন"
+						}), Object.keys(ENTITY_LABELS).map((k) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							value: k,
+							children: ENTITY_LABELS[k]
+						}, k))]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+						value: actionFilter,
+						onChange: (e) => setActionFilter(e.target.value),
+						className: "rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-1.5 text-[12px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							value: "all",
+							children: "সব কার্যক্রম"
+						}), Object.keys(ACTION_LABELS).map((k) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							value: k,
+							children: ACTION_LABELS[k]
+						}, k))]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white overflow-hidden",
+				children: logs.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-10 text-center",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx(History, {
+							size: 26,
+							className: "mx-auto text-[#687E76]/60"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-2 text-[14px] font-semibold text-[#11221B]",
+							children: "কোনো অডিট লগ নেই"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-1 text-[12px] text-[#687E76]",
+							children: "নতুন পেমেন্ট, আয়-ব্যয়, রিফান্ড, শিক্ষক সম্মানী বা সংশোধন করলে স্বয়ংক্রিয়ভাবে এখানে সংরক্ষিত হবে।"
+						})
+					]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-[#DCE6E1]",
+					children: logs.map((log) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "p-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: `rounded-md px-2 py-0.5 text-[10px] font-bold ${log.action === "void" ? "bg-[#FEE2E2] text-[#B91C1C]" : log.action === "edit" ? "bg-[#FEF3C7] text-[#B45309]" : "bg-[#E3F2EC] text-[#0F6B50]"}`,
+											children: ACTION_LABELS[log.action]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "rounded-md bg-[#F4F7F5] px-2 py-0.5 text-[10px] font-semibold text-[#687E76]",
+											children: ENTITY_LABELS[log.entityType]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[13px] font-bold text-[#11221B]",
+											children: log.summary
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] text-[#687E76]",
+									children: log.timestampLabel
+								})]
+							}),
+							(log.beforeSnapshot || log.afterSnapshot) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "mt-2 grid gap-1.5 sm:grid-cols-2",
+								children: [log.beforeSnapshot && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-lg border border-[#DCE6E1] bg-[#FEE2E2]/30 px-2.5 py-1.5 text-[11px]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-bold text-[#B91C1C]",
+										children: "পূর্বে: "
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#11221B]",
+										children: log.beforeSnapshot
+									})]
+								}), log.afterSnapshot && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-lg border border-[#DCE6E1] bg-[#E3F2EC]/50 px-2.5 py-1.5 text-[11px]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-bold text-[#0F6B50]",
+										children: "পরে: "
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#11221B]",
+										children: log.afterSnapshot
+									})]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#687E76]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-1",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(User, { size: 11 }),
+										" ",
+										log.performedBy
+									]
+								}), log.reason && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-semibold text-[#B45309]",
+									children: ["কারণ: ", log.reason]
+								})]
+							})
+						]
+					}, log.id))
+				})
+			})
+		]
+	});
+};
+// src/components/views/accounts/IncomeExpenseTab.tsx
+var IncomeExpenseTab = ({ data, summary, onAddIncome, onUpdateIncome, onVoidIncome, onAddExpense, onUpdateExpense, onVoidExpense, onNotify }) => {
+	const [periodTab, setPeriodTab] = import_react.useState("monthly");
+	const [filterMode, setFilterMode] = import_react.useState("all");
+	const [categoryFilter, setCategoryFilter] = import_react.useState("all");
+	const [formOpen, setFormOpen] = import_react.useState(false);
+	const [formKind, setFormKind] = import_react.useState("expense");
+	const [editingId, setEditingId] = import_react.useState(null);
+	const [title, setTitle] = import_react.useState("");
+	const [incomeCategory, setIncomeCategory] = import_react.useState("অন্যান্য আয়");
+	const [expenseCategory, setExpenseCategory] = import_react.useState("রুম ভাড়া");
+	const [amount, setAmount] = import_react.useState("");
+	const [dateISO, setDateISO] = import_react.useState(getTodayISO());
+	const [method, setMethod] = import_react.useState("cash");
+	const [mobileProvider, setMobileProvider] = import_react.useState("bKash");
+	const [note, setNote] = import_react.useState("");
+	const [editReason, setEditReason] = import_react.useState("");
+	const [formError, setFormError] = import_react.useState("");
+	const [detailEntry, setDetailEntry] = import_react.useState(null);
+	const [voidTarget, setVoidTarget] = import_react.useState(null);
+	const periodStats = import_react.useMemo(() => {
+		if (periodTab === "daily") return {
+			label: "আজকের হিসাব",
+			income: summary.dailyIncome,
+			extraIncome: summary.dailyExtraIncome,
+			expense: summary.dailyExpense,
+			refund: summary.dailyRefund,
+			profit: summary.dailyProfit
+		};
+		if (periodTab === "yearly") return {
+			label: "বাৎসরিক হিসাব",
+			income: summary.yearlyIncome,
+			extraIncome: summary.yearlyExtraIncome,
+			expense: summary.yearlyExpense,
+			refund: summary.yearlyRefund,
+			profit: summary.yearlyProfit
+		};
+		return {
+			label: "মাসিক হিসাব",
+			income: summary.monthlyIncome,
+			extraIncome: summary.monthlyExtraIncome,
+			expense: summary.monthlyExpense,
+			refund: summary.monthlyRefund,
+			profit: summary.monthlyProfit
+		};
+	}, [periodTab, summary]);
+	const unifiedEntries = import_react.useMemo(() => {
+		const incList = (data.incomes || []).map((inc) => ({
+			kind: "income",
+			id: inc.id,
+			title: inc.title,
+			category: inc.category,
+			amount: inc.amount,
+			dateISO: inc.dateISO,
+			dateLabel: inc.dateLabel,
+			method: inc.method,
+			mobileProvider: inc.mobileProvider,
+			note: inc.note,
+			status: isActiveRecord(inc) ? "active" : "voided",
+			voidReason: inc.voidReason,
+			voidedAtISO: inc.voidedAtISO,
+			updatedAtISO: inc.updatedAtISO,
+			rawIncome: inc
+		}));
+		const expList = data.expenses.map((exp) => ({
+			kind: "expense",
+			id: exp.id,
+			title: exp.title,
+			category: exp.category,
+			amount: exp.amount,
+			dateISO: exp.dateISO,
+			dateLabel: exp.dateLabel,
+			method: exp.method,
+			mobileProvider: exp.mobileProvider,
+			note: exp.note,
+			status: isActiveRecord(exp) ? "active" : "voided",
+			voidReason: exp.voidReason,
+			voidedAtISO: exp.voidedAtISO,
+			updatedAtISO: exp.updatedAtISO,
+			isLinkedSalary: Boolean(exp.teacherSalaryPaymentId),
+			rawExpense: exp
+		}));
+		return [...incList, ...expList].sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+	}, [data.incomes, data.expenses]);
+	const filteredEntries = import_react.useMemo(() => {
+		return unifiedEntries.filter((entry) => {
+			if (filterMode === "income" && (entry.kind !== "income" || entry.status === "voided")) return false;
+			if (filterMode === "expense" && (entry.kind !== "expense" || entry.status === "voided")) return false;
+			if (filterMode === "voided" && entry.status !== "voided") return false;
+			if (categoryFilter !== "all" && entry.category !== categoryFilter) return false;
+			return true;
+		});
+	}, [
+		unifiedEntries,
+		filterMode,
+		categoryFilter
+	]);
+	const allCategories = import_react.useMemo(() => {
+		const set = /* @__PURE__ */ new Set([...INCOME_CATEGORIES, ...EXPENSE_CATEGORIES]);
+		return Array.from(set);
+	}, []);
+	const openAddForm = (kind) => {
+		setFormKind(kind);
+		setEditingId(null);
+		setTitle("");
+		setIncomeCategory("অন্যান্য আয়");
+		setExpenseCategory("রুম ভাড়া");
+		setAmount("");
+		setDateISO(getTodayISO());
+		setMethod("cash");
+		setMobileProvider("bKash");
+		setNote("");
+		setEditReason("");
+		setFormError("");
+		setFormOpen(true);
+	};
+	const openEditForm = (entry) => {
+		setFormKind(entry.kind);
+		setEditingId(entry.id);
+		setTitle(entry.title);
+		if (entry.kind === "income") setIncomeCategory(entry.category);
+		else setExpenseCategory(entry.category);
+		setAmount(String(entry.amount));
+		setDateISO(entry.dateISO);
+		setMethod(entry.method);
+		setMobileProvider(entry.mobileProvider || "bKash");
+		setNote(entry.note || "");
+		setEditReason("");
+		setFormError("");
+		setFormOpen(true);
+	};
+	const handleSubmit = (e) => {
+		e.preventDefault();
+		const cleanedTitle = title.trim();
+		const parsedAmount = Number(fromBnDigits(amount).replace(/[^\d.]/g, ""));
+		if (!cleanedTitle) {
+			setFormError(formKind === "income" ? "আয়ের বিবরণ লিখুন।" : "খরচের বিবরণ লিখুন।");
+			return;
+		}
+		if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+			setFormError("সঠিক টাকার পরিমাণ লিখুন।");
+			return;
+		}
+		const common = {
+			title: cleanedTitle,
+			amount: Math.round(parsedAmount),
+			dateISO: dateISO || getTodayISO(),
+			method,
+			mobileProvider: method === "mobile_banking" ? mobileProvider : void 0,
+			note: note.trim() || void 0
+		};
+		if (formKind === "income") {
+			if (editingId) onUpdateIncome(editingId, {
+				...common,
+				category: incomeCategory
+			}, editReason.trim());
+			else onAddIncome({
+				...common,
+				category: incomeCategory
+			});
+		} else if (editingId) onUpdateExpense(editingId, {
+			...common,
+			category: expenseCategory
+		}, editReason.trim());
+		else onAddExpense({
+			...common,
+			category: expenseCategory
+		});
+		setFormOpen(false);
+	};
+	const handleExportCSV = () => {
+		const csv = "﻿" + exportIncomesAndExpensesCSV(data);
+		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = `batchfee-income-expense-${getTodayISO()}.csv`;
+		a.click();
+		URL.revokeObjectURL(url);
+		onNotify("আয়-ব্যয়ের CSV ফাইল ডাউনলোড হয়েছে।");
+	};
+	const activeExtraIncomeCount = (data.incomes || []).filter(isActiveRecord).length;
+	const activeExpenseCount = data.expenses.filter(isActiveRecord).length;
+	const voidedCount = unifiedEntries.filter((e) => e.status === "voided").length;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white p-4 shadow-sm",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-wrap items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[15px] font-bold text-[#11221B]",
+							children: "আয়-ব্যয় ও নিট মুনাফা"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[12px] text-[#687E76]",
+							children: "টিউশন, অন্যান্য আয়, খরচ ও রিফান্ডসহ সমন্বিত হিসাব"
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "inline-flex rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-0.5",
+							children: [
+								["daily", "দৈনিক"],
+								["monthly", "মাসিক"],
+								["yearly", "বার্ষিক"]
+							].map(([key, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setPeriodTab(key),
+								className: `rounded-lg px-3 py-1.5 text-[12px] font-semibold transition ${periodTab === key ? "bg-[#0F6B50] text-white shadow-sm" : "text-[#687E76] hover:text-[#11221B]"}`,
+								children: label
+							}, key))
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#DCE6E1] bg-[#E3F2EC]/60 p-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5 text-[11px] font-semibold text-[#0F6B50]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(TrendingUp, { size: 13 }), "মোট আয়"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-1 text-[17px] font-extrabold text-[#11221B] tabular-nums",
+										children: formatCurrency(periodStats.income)
+									}),
+									periodStats.extraIncome > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-0.5 text-[10px] text-[#0F6B50]",
+										children: ["অন্যান্য আয়: ", formatCurrency(periodStats.extraIncome)]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#DCE6E1] bg-[#FEE2E2]/45 p-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5 text-[11px] font-semibold text-[#B91C1C]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(TrendingDown, { size: 13 }), "মোট ব্যয়"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-1 text-[17px] font-extrabold text-[#B91C1C] tabular-nums",
+										children: formatCurrency(periodStats.expense)
+									}),
+									periodStats.refund > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-0.5 text-[10px] text-[#B45309]",
+										children: ["রিফান্ড: ", formatCurrency(periodStats.refund)]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-[11px] font-semibold text-[#687E76]",
+									children: [
+										"নিট মুনাফা (",
+										periodStats.label,
+										")"
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: `mt-1 text-[17px] font-extrabold tabular-nums ${periodStats.profit >= 0 ? "text-[#0F6B50]" : "text-[#B91C1C]"}`,
+									children: formatCurrency(periodStats.profit)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#0F6B50]/25 bg-[#0F6B50] p-3 text-white",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1.5 text-[11px] font-semibold text-white/85",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { size: 13 }), "বর্তমান ব্যালেন্স"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-1 text-[17px] font-extrabold tabular-nums",
+										children: formatCurrency(summary.netBalance)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-0.5 text-[10px] text-white/75",
+										children: "মোট আয় − ব্যয় − রিফান্ড"
+									})
+								]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mt-3.5 flex flex-wrap items-center gap-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => openAddForm("income"),
+								className: "inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0F6B50] px-3 py-2.5 text-[12px] sm:text-[13px] font-semibold text-white hover:bg-[#0B533E] sm:flex-none sm:px-3.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
+									size: 15,
+									className: "shrink-0"
+								}), "আয় যোগ"]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => openAddForm("expense"),
+								className: "inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#B91C1C]/30 bg-[#FEE2E2]/60 px-3 py-2.5 text-[12px] sm:text-[13px] font-semibold text-[#B91C1C] hover:bg-[#FEE2E2] sm:flex-none sm:px-3.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, {
+									size: 15,
+									className: "shrink-0"
+								}), "খরচ যোগ"]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: handleExportCSV,
+								className: "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#DCE6E1] bg-white px-3 py-2.5 text-[12px] font-semibold text-[#11221B] hover:bg-[#F4F7F5]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+									size: 14,
+									className: "shrink-0"
+								}), "CSV"]
+							})
+						]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5",
+					children: [
+						["all", `সব (${toBnDigits(unifiedEntries.length)})`],
+						["income", `আয় (${toBnDigits(activeExtraIncomeCount)})`],
+						["expense", `খরচ (${toBnDigits(activeExpenseCount)})`],
+						["voided", `বাতিল (${toBnDigits(voidedCount)})`]
+					].map(([key, label]) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setFilterMode(key),
+						className: `shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${filterMode === key ? "border-[#0F6B50] bg-[#0F6B50] text-white" : "border-[#DCE6E1] bg-white text-[#687E76] hover:bg-[#F4F7F5]"}`,
+						children: label
+					}, key))
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+					value: categoryFilter,
+					onChange: (e) => setCategoryFilter(e.target.value),
+					className: "rounded-xl border border-[#DCE6E1] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+						value: "all",
+						children: "সব ক্যাটাগরি"
+					}), allCategories.map((cat) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+						value: cat,
+						children: cat
+					}, cat))]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white overflow-hidden",
+				children: filteredEntries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-10 text-center",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[14px] font-semibold text-[#11221B]",
+						children: "কোনো আয় বা ব্যয়ের এন্ট্রি নেই"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-[12px] text-[#687E76]",
+						children: "উপরের বোতাম থেকে অন্যান্য আয় অথবা খরচ যোগ করুন।"
+					})]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-[#DCE6E1]",
+					children: filteredEntries.map((entry) => {
+						const isVoided = entry.status === "voided";
+						const isIncome = entry.kind === "income";
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: `flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${isVoided ? "bg-[#F4F7F5]/70 opacity-75" : "hover:bg-[#F4F7F5]/40"}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-1.5",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ${isIncome ? "bg-[#E3F2EC] text-[#0F6B50]" : "bg-[#FEE2E2] text-[#B91C1C]"}`,
+												children: isIncome ? "অন্যান্য আয়" : "ব্যয়"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "truncate text-[14px] font-bold text-[#11221B]",
+												children: entry.title
+											}),
+											isVoided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "rounded-md bg-[#E5E7EB] px-1.5 py-0.5 text-[10px] font-bold text-[#4B5563]",
+												children: "বাতিল (Void)"
+											}),
+											entry.isLinkedSalary && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "rounded-md bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-bold text-[#B45309]",
+												children: "শিক্ষক সম্মানী লিংকড"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-1 text-[12px] text-[#687E76]",
+										children: [
+											entry.category,
+											" · ",
+											entry.dateLabel,
+											" ·",
+											" ",
+											getShortMethodBn(entry.method, entry.mobileProvider),
+											entry.note ? ` · ${entry.note}` : ""
+										]
+									}),
+									isVoided && entry.voidReason && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-0.5 text-[11px] text-[#B91C1C]",
+										children: ["কারণ: ", entry.voidReason]
+									})
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-3 sm:justify-end",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: `text-[15px] font-extrabold tabular-nums ${isVoided ? "line-through text-[#687E76]" : isIncome ? "text-[#0F6B50]" : "text-[#B91C1C]"}`,
+									children: [
+										isIncome ? "+" : "−",
+										" ",
+										formatCurrency(entry.amount)
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setDetailEntry(entry),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#687E76] hover:bg-[#F4F7F5] hover:text-[#11221B]",
+										title: "বিস্তারিত",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Eye, { size: 14 })
+									}), !isVoided && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => openEditForm(entry),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#0F6B50] hover:bg-[#E3F2EC]",
+										title: "সম্পাদনা",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { size: 14 })
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setVoidTarget(entry),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#B91C1C] hover:bg-[#FEE2E2]",
+										title: "বাতিল (Void)",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Ban, { size: 14 })
+									})] })]
+								})]
+							})]
+						}, `${entry.kind}-${entry.id}`);
+					})
+				})
+			}),
+			formOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+				onClick: () => setFormOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCE6E1] bg-white p-5 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between pb-3 border-b border-[#DCE6E1]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[16px] font-bold text-[#11221B]",
+							children: editingId ? formKind === "income" ? "অন্যান্য আয় সম্পাদনা" : "খরচ সম্পাদনা" : formKind === "income" ? "নতুন অন্যান্য আয় যোগ" : "নতুন খরচ যোগ"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setFormOpen(false),
+							className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+						onSubmit: handleSubmit,
+						className: "mt-4 space-y-3",
+						children: [
+							formError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-xl bg-[#FEE2E2] px-3 py-2 text-[12px] font-semibold text-[#B91C1C]",
+								children: formError
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: formKind === "income" ? "আয়ের বিবরণ / শিরোনাম *" : "খরচের বিবরণ / শিরোনাম *"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: title,
+								onChange: (e) => setTitle(e.target.value),
+								placeholder: formKind === "income" ? "যেমন: শিট/বই বিক্রি, ভর্তি ফর্ম" : "যেমন: জানুয়ারি রুম ভাড়া, বিদ্যুৎ বিল",
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "ক্যাটাগরি"
+								}), formKind === "income" ? /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									value: incomeCategory,
+									onChange: (e) => setIncomeCategory(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: INCOME_CATEGORIES.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: c,
+										children: c
+									}, c))
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									value: expenseCategory,
+									onChange: (e) => setExpenseCategory(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: EXPENSE_CATEGORIES.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: c,
+										children: c
+									}, c))
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "পরিমাণ (৳) *"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									inputMode: "numeric",
+									value: amount,
+									onChange: (e) => setAmount(e.target.value),
+									placeholder: "যেমন: 1500",
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "তারিখ *"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "date",
+									value: dateISO,
+									onChange: (e) => setDateISO(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "মাধ্যম"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									value: method,
+									onChange: (e) => setMethod(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "cash",
+										children: "Cash (নগদ)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "mobile_banking",
+										children: "Mobile Banking"
+									})]
+								})] })]
+							}),
+							method === "mobile_banking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "মোবাইল ব্যাংকিং মাধ্যম"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+								value: mobileProvider,
+								onChange: (e) => setMobileProvider(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+								children: MOBILE_PROVIDERS.map((mp) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: mp.id,
+									children: mp.label
+								}, mp.id))
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "বিস্তারিত নোট (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+								rows: 2,
+								value: note,
+								onChange: (e) => setNote(e.target.value),
+								placeholder: "অতিরিক্ত বিবরণ লিখুন...",
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							editingId && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "সংশোধনের কারণ (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: editReason,
+								onChange: (e) => setEditReason(e.target.value),
+								placeholder: "যেমন: ভুল পরিমাণ ঠিক করা হলো",
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-end gap-2 pt-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setFormOpen(false),
+									className: "rounded-xl border border-[#DCE6E1] px-4 py-2.5 text-[13px] font-semibold text-[#11221B] hover:bg-[#F4F7F5]",
+									children: "বাতিল"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "submit",
+									className: `rounded-xl px-4 py-2.5 text-[13px] font-semibold text-white ${formKind === "income" ? "bg-[#0F6B50] hover:bg-[#0B533E]" : "bg-[#B91C1C] hover:bg-[#991B1B]"}`,
+									children: editingId ? "পরিবর্তন সংরক্ষণ" : "সংরক্ষণ করুন"
+								})]
+							})
+						]
+					})]
+				})
+			}),
+			detailEntry && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+				onClick: () => setDetailEntry(null),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md rounded-2xl border border-[#DCE6E1] bg-white p-5 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between pb-3 border-b border-[#DCE6E1]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-[16px] font-bold text-[#11221B]",
+								children: detailEntry.kind === "income" ? "আয়ের বিস্তারিত" : "খরচের বিস্তারিত"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setDetailEntry(null),
+								className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mt-4 space-y-2.5 text-[13px]",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#687E76]",
+										children: "শিরোনাম"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-semibold text-[#11221B] text-right",
+										children: detailEntry.title
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#687E76]",
+										children: "ক্যাটাগরি"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-semibold text-[#11221B]",
+										children: detailEntry.category
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#687E76]",
+										children: "পরিমাণ"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: `font-extrabold ${detailEntry.kind === "income" ? "text-[#0F6B50]" : "text-[#B91C1C]"}`,
+										children: formatCurrency(detailEntry.amount)
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#687E76]",
+										children: "তারিখ"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-semibold text-[#11221B]",
+										children: detailEntry.dateLabel
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#687E76]",
+										children: "মাধ্যম"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "font-semibold text-[#11221B]",
+										children: getMethodDisplayBn(detailEntry.method, detailEntry.mobileProvider)
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex justify-between gap-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[#687E76]",
+										children: "স্ট্যাটাস"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: `font-bold ${detailEntry.status === "voided" ? "text-[#B91C1C]" : "text-[#0F6B50]"}`,
+										children: detailEntry.status === "voided" ? "বাতিল (Void)" : "সক্রিয়"
+									})]
+								}),
+								detailEntry.note && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl bg-[#F4F7F5] p-3 text-[#11221B]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] font-semibold text-[#687E76]",
+										children: "বিবরণ / নোট"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-1",
+										children: detailEntry.note
+									})]
+								}),
+								detailEntry.status === "voided" && detailEntry.voidReason && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "rounded-xl bg-[#FEE2E2] p-3 text-[#B91C1C]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] font-semibold",
+										children: "বাতিলের কারণ"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "mt-1",
+										children: detailEntry.voidReason
+									})]
+								}),
+								detailEntry.isLinkedSalary && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "rounded-xl bg-[#FEF3C7] p-3 text-[12px] text-[#92400E]",
+									children: "এই খরচটি \"শিক্ষক সম্মানী\" সেকশনের সাথে সংযুক্ত। বাতিল বা সংশোধন করলে শিক্ষকের বেতন হিসাবও স্বয়ংক্রিয়ভাবে আপডেট হবে।"
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "mt-5 flex justify-end",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setDetailEntry(null),
+								className: "rounded-xl bg-[#0F6B50] px-4 py-2 text-[13px] font-semibold text-white",
+								children: "বন্ধ করুন"
+							})
+						})
+					]
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(VoidReasonDialog, {
+				open: Boolean(voidTarget),
+				title: voidTarget?.kind === "income" ? "অন্যান্য আয় বাতিল (Void)" : "খরচ বাতিল (Void)",
+				description: voidTarget?.isLinkedSalary ? `"${voidTarget.title}" (${formatCurrency(voidTarget.amount)}) বাতিল করলে এর সাথে সংযুক্ত শিক্ষক সম্মানী রেকর্ডও বাতিল হয়ে যাবে।` : `"${voidTarget?.title || ""}" (${formatCurrency(voidTarget?.amount || 0)}) বাতিল করলে এটি মোট আয়/ব্যয় ও নিট ব্যালেন্স থেকে বাদ যাবে।`,
+				onCancel: () => setVoidTarget(null),
+				onConfirm: (reason) => {
+					if (!voidTarget) return;
+					if (voidTarget.kind === "income") onVoidIncome(voidTarget.id, reason);
+					else onVoidExpense(voidTarget.id, reason);
+					setVoidTarget(null);
+				}
+			})
+		]
+	});
+};
+// src/components/views/accounts/PaymentEditModal.tsx
+var PaymentEditModal = ({ open, payment, onClose, onSave }) => {
+	const [amount, setAmount] = import_react.useState("");
+	const [dateISO, setDateISO] = import_react.useState("");
+	const [forMonthKey, setForMonthKey] = import_react.useState("");
+	const [method, setMethod] = import_react.useState("cash");
+	const [mobileProvider, setMobileProvider] = import_react.useState("bKash");
+	const [transactionId, setTransactionId] = import_react.useState("");
+	const [note, setNote] = import_react.useState("");
+	const [reason, setReason] = import_react.useState("");
+	const [error, setError] = import_react.useState("");
+	import_react.useEffect(() => {
+		if (payment && open) {
+			setAmount(String(payment.amount));
+			setDateISO(payment.dateISO);
+			setForMonthKey(payment.forMonthKey || payment.dateISO.slice(0, 7) || getCurrentMonthKey());
+			setMethod(payment.method);
+			setMobileProvider(payment.mobileProvider || "bKash");
+			setTransactionId(payment.transactionId || "");
+			setNote(payment.note || "");
+			setReason("");
+			setError("");
+		}
+	}, [payment, open]);
+	if (!open || !payment) return null;
+	const monthOptions = buildMonthKeyOptions(forMonthKey || getCurrentMonthKey(), 11, 4);
+	const handleSubmit = (e) => {
+		e.preventDefault();
+		const cleaned = Number(fromBnDigits(amount).replace(/[^\d.]/g, ""));
+		if (!Number.isFinite(cleaned) || cleaned <= 0) {
+			setError("সঠিক টাকার পরিমাণ লিখুন।");
+			return;
+		}
+		if (!dateISO) {
+			setError("তারিখ নির্বাচন করুন।");
+			return;
+		}
+		onSave(payment.id, {
+			amount: Math.round(cleaned),
+			dateISO,
+			forMonthKey: payment.feeType === "tuition" ? forMonthKey : payment.forMonthKey,
+			method,
+			mobileProvider: method === "mobile_banking" ? mobileProvider : void 0,
+			transactionId: method === "mobile_banking" ? transactionId.trim() || void 0 : void 0,
+			note: note.trim() || void 0
+		}, reason.trim());
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[125] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+		onClick: onClose,
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl border border-[#DCE6E1]",
+			onClick: (e) => e.stopPropagation(),
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center justify-between gap-2 pb-3 border-b border-[#DCE6E1]",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex h-9 w-9 items-center justify-center rounded-xl bg-[#E3F2EC] text-[#0F6B50]",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { size: 17 })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-[16px] font-bold text-[#11221B]",
+						children: "পেমেন্ট সংশোধন"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+						className: "text-[12px] text-[#687E76]",
+						children: [
+							payment.studentNameSnapshot,
+							" · ",
+							payment.receiptNo,
+							" (পূর্বের পরিমাণ: ",
+							formatCurrency(payment.amount),
+							")"
+						]
+					})] })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onClose,
+					className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+					"aria-label": "বন্ধ করুন",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+				})]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+				onSubmit: handleSubmit,
+				className: "mt-4 space-y-3.5",
+				children: [
+					error && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "rounded-xl bg-[#FEE2E2] px-3 py-2 text-[12px] font-semibold text-[#B91C1C]",
+						children: error
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+							children: "পরিমাণ (৳) *"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							inputMode: "numeric",
+							value: amount,
+							onChange: (e) => setAmount(e.target.value),
+							className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[14px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+							children: "তারিখ *"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "date",
+							value: dateISO,
+							onChange: (e) => setDateISO(e.target.value),
+							className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+						})] })]
+					}),
+					payment.feeType === "tuition" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+						className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+						children: "কোন মাসের বেতন"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+						value: forMonthKey,
+						onChange: (e) => setForMonthKey(e.target.value),
+						className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+						children: monthOptions.map((opt) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+							value: opt.key,
+							children: opt.label
+						}, opt.key))
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+						className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+						children: "পেমেন্ট মাধ্যম"
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setMethod("cash"),
+							className: `rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition ${method === "cash" ? "border-[#0F6B50] bg-[#E3F2EC] text-[#0F6B50]" : "border-[#DCE6E1] bg-white text-[#687E76]"}`,
+							children: "Cash (নগদ)"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setMethod("mobile_banking"),
+							className: `rounded-xl border px-3 py-2.5 text-[13px] font-semibold transition ${method === "mobile_banking" ? "border-[#0F6B50] bg-[#E3F2EC] text-[#0F6B50]" : "border-[#DCE6E1] bg-white text-[#687E76]"}`,
+							children: "Mobile Banking"
+						})]
+					})] }),
+					method === "mobile_banking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+							children: "প্রোভাইডার"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+							value: mobileProvider,
+							onChange: (e) => setMobileProvider(e.target.value),
+							className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+							children: MOBILE_PROVIDERS.map((mp) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+								value: mp.id,
+								children: mp.label
+							}, mp.id))
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+							children: "TrxID (ঐচ্ছিক)"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "text",
+							value: transactionId,
+							onChange: (e) => setTransactionId(e.target.value),
+							placeholder: "রেফারেন্স",
+							className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+						})] })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+						className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+						children: "নোট (ঐচ্ছিক)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						value: note,
+						onChange: (e) => setNote(e.target.value),
+						placeholder: "অতিরিক্ত তথ্য...",
+						className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+						className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+						children: "সংশোধনের কারণ (অডিট লগে সংরক্ষিত হবে)"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						type: "text",
+						value: reason,
+						onChange: (e) => setReason(e.target.value),
+						placeholder: "যেমন: ভুল অঙ্ক সংশোধন / মাধ্যম পরিবর্তন",
+						className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-end gap-2 pt-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: onClose,
+							className: "rounded-xl border border-[#DCE6E1] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#11221B] hover:bg-[#F4F7F5]",
+							children: "বাতিল"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "submit",
+							className: "rounded-xl bg-[#0F6B50] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#0B533E]",
+							children: "সংশোধন সংরক্ষণ"
+						})]
+					})
+				]
+			})]
+		})
+	});
+};
+// src/components/common/CalendarPeriodNavigator.tsx
+/**
+* Dynamic unlimited Month & Year navigator for Dashboard, Reports, and Rollover.
+* Supports Previous/Next Month, Previous/Next Year, interactive 12-month grid
+* for ANY past or future year, and instant jump to the device's real current month.
+*/
+function CalendarPeriodNavigator({ monthKey, onChangeMonthKey, lang = "bn", showTimezone = true, compact = false, label }) {
+	const copy = getCopy(lang);
+	const currentMonthKey = getLocalMonthKey();
+	const parsed = parseMonthKey(monthKey) || {
+		year: (/* @__PURE__ */ new Date()).getFullYear(),
+		month: (/* @__PURE__ */ new Date()).getMonth() + 1
+	};
+	const relation = getMonthRelationLabel(monthKey, currentMonthKey, lang);
+	const relationText = getMonthRelationText(relation, lang);
+	const [pickerOpen, setPickerOpen] = import_react.useState(false);
+	const [pickerYear, setPickerYear] = import_react.useState(parsed.year);
+	const containerRef = import_react.useRef(null);
+	import_react.useEffect(() => {
+		setPickerYear(parsed.year);
+	}, [parsed.year]);
+	import_react.useEffect(() => {
+		if (!pickerOpen) return;
+		const handleOutside = (e) => {
+			if (containerRef.current && !containerRef.current.contains(e.target)) setPickerOpen(false);
+		};
+		document.addEventListener("mousedown", handleOutside);
+		return () => document.removeEventListener("mousedown", handleOutside);
+	}, [pickerOpen]);
+	const monthGrid = buildDynamicMonthGrid(pickerYear, lang);
+	const timeZone = getDeviceTimeZone();
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		ref: containerRef,
+		className: "relative",
+		"data-no-i18n": "true",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: `rounded-2xl bg-white border border-[#DCE6E1] ${compact ? "px-2.5 py-2" : "p-3"} flex flex-wrap items-center justify-between gap-2`,
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-1",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => onChangeMonthKey(shiftYearInMonthKey(monthKey, -1)),
+						"aria-label": copy.prevYear,
+						title: copy.prevYear,
+						className: "w-8 h-8 rounded-lg border border-[#DCE6E1] bg-[#F4F7F5] hover:bg-[#E3F2EC] text-[#445C53] hover:text-[#0B533E] flex items-center justify-center transition-colors cursor-pointer shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronsLeft, { className: "w-4 h-4" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => onChangeMonthKey(shiftMonthKey(monthKey, -1)),
+						"aria-label": copy.prevMonth,
+						title: copy.prevMonth,
+						className: "w-8 h-8 rounded-lg border border-[#DCE6E1] bg-[#F4F7F5] hover:bg-[#E3F2EC] text-[#445C53] hover:text-[#0B533E] flex items-center justify-center transition-colors cursor-pointer shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: () => setPickerOpen((prev) => !prev),
+					"aria-expanded": pickerOpen,
+					"aria-label": copy.selectMonthYear,
+					className: "flex-1 min-w-[140px] flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl hover:bg-[#EAF2EE] transition-colors cursor-pointer",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Calendar, { className: "w-4 h-4 text-[#0F6B50] shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "text-center min-w-0",
+						children: [label && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[10px] font-medium text-[#687E76] leading-none mb-0.5 truncate",
+							children: label
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-center gap-1.5 flex-wrap",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-sm font-bold text-[#11221B] whitespace-nowrap",
+								children: formatMonthLabel(monthKey, lang)
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: `text-[10px] font-bold px-1.5 py-0.5 rounded-md whitespace-nowrap ${relation === "current" ? "bg-[#E3F2EC] text-[#0B533E]" : relation === "future" ? "bg-blue-50 text-blue-700" : "bg-[#FEF3E2] text-[#B45309]"}`,
+								children: relationText
+							})]
+						})]
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-1",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => onChangeMonthKey(shiftMonthKey(monthKey, 1)),
+						"aria-label": copy.nextMonth,
+						title: copy.nextMonth,
+						className: "w-8 h-8 rounded-lg border border-[#DCE6E1] bg-[#F4F7F5] hover:bg-[#E3F2EC] text-[#445C53] hover:text-[#0B533E] flex items-center justify-center transition-colors cursor-pointer shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => onChangeMonthKey(shiftYearInMonthKey(monthKey, 1)),
+						"aria-label": copy.nextYear,
+						title: copy.nextYear,
+						className: "w-8 h-8 rounded-lg border border-[#DCE6E1] bg-[#F4F7F5] hover:bg-[#E3F2EC] text-[#445C53] hover:text-[#0B533E] flex items-center justify-center transition-colors cursor-pointer shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronsRight, { className: "w-4 h-4" })
+					})]
+				}),
+				(relation !== "current" || showTimezone) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full pt-1.5 border-t border-[#EAF2EE] flex flex-wrap items-center justify-between gap-2 text-[11px]",
+					children: [showTimezone ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "inline-flex items-center gap-1 text-[#687E76] font-mono",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Globe, { className: "w-3 h-3 shrink-0" }), timeZone]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {}), relation !== "current" && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => {
+							onChangeMonthKey(currentMonthKey);
+							setPickerOpen(false);
+						},
+						className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#E3F2EC] text-[#0B533E] font-bold hover:bg-[#D5EBE2] transition-colors cursor-pointer whitespace-nowrap",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-3 h-3" }), copy.goToCurrentMonth]
+					})]
+				})
+			]
+		}), pickerOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			role: "dialog",
+			"aria-label": copy.selectMonthYear,
+			className: "absolute left-0 right-0 sm:left-1/2 sm:-translate-x-1/2 sm:w-80 top-full mt-2 z-40 rounded-2xl bg-white border border-[#DCE6E1] shadow-xl p-3 space-y-3",
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between gap-2",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setPickerYear((y) => Math.max(1900, y - 1)),
+							"aria-label": copy.prevYear,
+							className: "w-9 h-9 rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] hover:bg-[#E3F2EC] text-[#11221B] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, { className: "w-4 h-4" })
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "number",
+								"aria-label": "Year",
+								min: 1900,
+								max: 2999,
+								value: pickerYear,
+								onChange: (e) => {
+									const n = Number(e.target.value);
+									if (Number.isFinite(n) && n >= 1900 && n <= 2999) setPickerYear(Math.round(n));
+								},
+								className: "w-24 text-center font-mono font-bold text-sm px-2 py-1.5 rounded-xl border border-[#DCE6E1] outline-none focus:border-[#0F6B50]"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-xs font-semibold text-[#687E76]",
+								children: [
+									"(",
+									formatYearLabel(pickerYear, lang),
+									")"
+								]
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setPickerYear((y) => Math.min(2999, y + 1)),
+							"aria-label": copy.nextYear,
+							className: "w-9 h-9 rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] hover:bg-[#E3F2EC] text-[#11221B] flex items-center justify-center cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, { className: "w-4 h-4" })
+						})
+					]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "grid grid-cols-3 gap-1.5",
+					children: monthGrid.map((m) => {
+						const isSelected = m.key === monthKey;
+						const isCurrent = m.key === currentMonthKey;
+						return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => {
+								onChangeMonthKey(m.key);
+								setPickerOpen(false);
+							},
+							className: `py-2 px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${isSelected ? "bg-[#0F6B50] text-white font-bold shadow-sm" : isCurrent ? "bg-[#E3F2EC] text-[#0B533E] border border-[#0F6B50]/30" : "bg-[#F4F7F5] text-[#445C53] hover:bg-[#E3F2EC] hover:text-[#0B533E]"}`,
+							children: m.shortLabel
+						}, m.key);
+					})
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between pt-1.5 border-t border-[#EAF2EE]",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => {
+							onChangeMonthKey(currentMonthKey);
+							setPickerYear(Number(currentMonthKey.slice(0, 4)));
+							setPickerOpen(false);
+						},
+						className: "text-xs font-bold text-[#0F6B50] hover:underline cursor-pointer",
+						children: [
+							copy.goToCurrentMonth,
+							" (",
+							formatMonthLabel(currentMonthKey, lang),
+							")"
+						]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setPickerOpen(false),
+						className: "text-xs font-semibold text-[#687E76] hover:text-[#11221B] cursor-pointer",
+						children: lang === "en" ? "Close" : "বন্ধ"
+					})]
+				})
+			]
+		})]
+	});
+}
+// src/components/views/accounts/PeriodCalendarReport.tsx
+function PeriodCalendarReport({ data }) {
+	const lang = data.settings.language || "bn";
+	const copy = getCopy(lang);
+	const currentMonthKey = getLocalMonthKey();
+	const [selectedMonthKey, setSelectedMonthKey] = import_react.useState(currentMonthKey);
+	const [viewMode, setViewMode] = import_react.useState("monthly");
+	const parsed = parseMonthKey(selectedMonthKey) || {
+		year: (/* @__PURE__ */ new Date()).getFullYear(),
+		month: (/* @__PURE__ */ new Date()).getMonth() + 1
+	};
+	const monthSummary = import_react.useMemo(() => computeMonthPeriodSummary(data, selectedMonthKey), [data, selectedMonthKey]);
+	const yearSummary = import_react.useMemo(() => computeYearPeriodSummary(data, parsed.year), [data, parsed.year]);
+	const monthlyBars = import_react.useMemo(() => {
+		const items = buildDynamicMonthGrid(parsed.year, lang).map((m) => {
+			const s = computeMonthPeriodSummary(data, m.key);
+			return {
+				...m,
+				income: s.totalIncome,
+				expense: s.totalExpense,
+				refund: s.totalRefund,
+				profit: s.netProfit,
+				txCount: s.paymentCount + s.incomeCount
+			};
+		});
+		return {
+			items,
+			maxVal: Math.max(1, ...items.map((i) => Math.max(i.income, i.expense)))
+		};
+	}, [
+		data,
+		parsed.year,
+		lang
+	]);
+	const activeStats = viewMode === "monthly" ? monthSummary : yearSummary;
+	const heading = viewMode === "monthly" ? copy.monthSummaryTitle(formatMonthLabel(selectedMonthKey, lang)) : copy.yearSummaryTitle(formatYearLabel(parsed.year, lang));
+	const hasEntries = activeStats.paymentCount + activeStats.incomeCount + activeStats.expenseCount + activeStats.refundCount > 0;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "bg-white rounded-2xl border border-[#DCE6E1] p-4 space-y-4",
+		"data-no-i18n": "true",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-start justify-between gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-start gap-2.5 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "w-9 h-9 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(CalendarDays, { className: "w-4.5 h-4.5" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-sm font-bold text-[#11221B]",
+							children: copy.monthViewTitle
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-[#687E76]",
+							children: copy.monthViewDesc
+						})]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "inline-flex rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-0.5 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setViewMode("monthly"),
+						className: `rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${viewMode === "monthly" ? "bg-[#0F6B50] text-white shadow-sm" : "text-[#687E76] hover:text-[#11221B]"}`,
+						children: copy.monthlyTab
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setViewMode("yearly"),
+						className: `rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${viewMode === "yearly" ? "bg-[#0F6B50] text-white shadow-sm" : "text-[#687E76] hover:text-[#11221B]"}`,
+						children: copy.yearlyTab
+					})]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(CalendarPeriodNavigator, {
+				monthKey: selectedMonthKey,
+				onChangeMonthKey: setSelectedMonthKey,
+				lang,
+				compact: true
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs font-bold text-[#445C53]",
+						children: heading
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 lg:grid-cols-4 gap-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#DCE6E1] bg-[#E3F2EC]/60 p-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1 text-[11px] font-semibold text-[#0F6B50]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(TrendingUp, { className: "w-3.5 h-3.5 shrink-0" }), copy.totalIncome]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums text-[#11221B] mt-1",
+										children: formatCurrency(activeStats.totalIncome)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-[#445C53] mt-0.5 truncate",
+										children: [
+											copy.tuition,
+											": ",
+											formatCurrency(activeStats.tuitionIncome),
+											" · ",
+											copy.other,
+											":",
+											" ",
+											formatCurrency(activeStats.otherFeeIncome + activeStats.extraIncome)
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#DCE6E1] bg-[#FEE2E2]/45 p-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(TrendingDown, { className: "w-3.5 h-3.5 shrink-0" }), copy.totalExpense]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums text-[#B91C1C] mt-1",
+										children: formatCurrency(activeStats.totalExpense)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-[#445C53] mt-0.5 truncate",
+										children: [
+											copy.teacherSalary,
+											": ",
+											formatCurrency(activeStats.teacherSalaryExpense)
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl border border-[#DCE6E1] bg-[#FEF3E2] p-3",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] font-semibold text-[#B45309]",
+										children: copy.totalRefund
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums text-[#B45309] mt-1",
+										children: formatCurrency(activeStats.totalRefund)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-[#687E76] mt-0.5 truncate",
+										children: [
+											activeStats.refundCount,
+											" ",
+											lang === "en" ? "entries" : "টি এন্ট্রি"
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-xl bg-[#0F6B50] p-3 text-white",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1 text-[11px] font-semibold text-white/85",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "w-3.5 h-3.5 shrink-0" }), copy.netProfit]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums mt-1",
+										children: formatCurrency(activeStats.netProfit)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-white/75 mt-0.5 truncate",
+										children: [
+											activeStats.paymentCount + activeStats.incomeCount,
+											" ",
+											lang === "en" ? "income" : "আয়",
+											" · ",
+											activeStats.expenseCount,
+											" ",
+											lang === "en" ? "expense" : "খরচ"
+										]
+									})
+								]
+							})
+						]
+					}),
+					!hasEntries && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "rounded-xl border border-dashed border-[#DCE6E1] bg-[#F4F7F5] py-4 px-3 text-center text-xs text-[#687E76]",
+						children: viewMode === "monthly" ? copy.noEntriesForMonth : copy.noEntriesForYear
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "pt-2 border-t border-[#EAF2EE]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between mb-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-xs font-bold text-[#11221B]",
+								children: [
+									formatYearLabel(parsed.year, lang),
+									" —",
+									" ",
+									lang === "en" ? "12-Month Breakdown" : "১২ মাসের হিসাব চিত্র"
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-3 text-[10px] text-[#687E76]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2 h-2 rounded-full bg-[#0F6B50]" }), copy.totalIncome]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "inline-flex items-center gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2 h-2 rounded-full bg-[#B91C1C]" }), copy.totalExpense]
+								})]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2",
+							children: monthlyBars.items.map((m) => {
+								const incH = m.income > 0 ? Math.max(8, Math.round(m.income / monthlyBars.maxVal * 100)) : 0;
+								const expH = m.expense > 0 ? Math.max(8, Math.round(m.expense / monthlyBars.maxVal * 100)) : 0;
+								const isSelected = m.key === selectedMonthKey;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										setSelectedMonthKey(m.key);
+										setViewMode("monthly");
+									},
+									title: `${m.label}: ${formatCurrency(m.income)} / ${formatCurrency(m.expense)}`,
+									className: `rounded-xl p-1.5 flex flex-col items-center gap-1 transition-colors cursor-pointer border ${isSelected ? "bg-[#E3F2EC] border-[#0F6B50]" : "bg-[#F4F7F5] border-transparent hover:border-[#DCE6E1]"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "w-full h-14 flex items-end justify-center gap-1 px-0.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "w-2 rounded-t bg-[#0F6B50] transition-all",
+											style: { height: `${incH}%` }
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "w-2 rounded-t bg-[#B91C1C]/80 transition-all",
+											style: { height: `${expH}%` }
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: `text-[10px] font-semibold leading-none ${isSelected ? "text-[#0B533E]" : "text-[#445C53]"}`,
+										children: m.shortLabel
+									})]
+								}, m.key);
+							})
+						})]
+					})
+				]
+			})
+		]
+	});
+}
+// src/components/views/accounts/RefundsTab.tsx
+var RefundsTab = ({ data, summary, onAddRefund, onUpdateRefund, onVoidRefund }) => {
+	const [formOpen, setFormOpen] = import_react.useState(false);
+	const [editingRefund, setEditingRefund] = import_react.useState(null);
+	const [studentId, setStudentId] = import_react.useState("");
+	const [relatedPaymentId, setRelatedPaymentId] = import_react.useState("");
+	const [reason, setReason] = import_react.useState("অতিরিক্ত জমা");
+	const [amount, setAmount] = import_react.useState("");
+	const [dateISO, setDateISO] = import_react.useState(getTodayISO());
+	const [method, setMethod] = import_react.useState("cash");
+	const [mobileProvider, setMobileProvider] = import_react.useState("bKash");
+	const [note, setNote] = import_react.useState("");
+	const [editReason, setEditReason] = import_react.useState("");
+	const [error, setError] = import_react.useState("");
+	const [voidTarget, setVoidTarget] = import_react.useState(null);
+	const refunds = import_react.useMemo(() => [...data.refunds || []].sort((a, b) => b.dateISO.localeCompare(a.dateISO)), [data.refunds]);
+	const studentPayments = import_react.useMemo(() => {
+		if (!studentId) return [];
+		return data.payments.filter((p) => p.studentId === studentId && isActiveRecord(p)).sort((a, b) => b.dateISO.localeCompare(a.dateISO));
+	}, [data.payments, studentId]);
+	const openAdd = () => {
+		setEditingRefund(null);
+		setStudentId(data.students[0]?.id || "");
+		setRelatedPaymentId("");
+		setReason("অতিরিক্ত জমা");
+		setAmount("");
+		setDateISO(getTodayISO());
+		setMethod("cash");
+		setMobileProvider("bKash");
+		setNote("");
+		setEditReason("");
+		setError("");
+		setFormOpen(true);
+	};
+	const openEdit = (rf) => {
+		setEditingRefund(rf);
+		setStudentId(rf.studentId);
+		setRelatedPaymentId(rf.relatedPaymentId || "");
+		setReason(rf.reason);
+		setAmount(String(rf.amount));
+		setDateISO(rf.dateISO);
+		setMethod(rf.method);
+		setMobileProvider(rf.mobileProvider || "bKash");
+		setNote(rf.note || "");
+		setEditReason("");
+		setError("");
+		setFormOpen(true);
+	};
+	const handleSubmit = (e) => {
+		e.preventDefault();
+		const parsedAmount = Number(fromBnDigits(amount).replace(/[^\d.]/g, ""));
+		if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+			setError("সঠিক রিফান্ড পরিমাণ লিখুন।");
+			return;
+		}
+		if (editingRefund) onUpdateRefund(editingRefund.id, {
+			amount: Math.round(parsedAmount),
+			dateISO: dateISO || getTodayISO(),
+			reason,
+			method,
+			mobileProvider: method === "mobile_banking" ? mobileProvider : void 0,
+			note: note.trim() || void 0
+		}, editReason.trim());
+		else {
+			if (!studentId) {
+				setError("শিক্ষার্থী নির্বাচন করুন।");
+				return;
+			}
+			const st = data.students.find((s) => s.id === studentId);
+			onAddRefund({
+				studentId,
+				studentNameSnapshot: st?.name,
+				amount: Math.round(parsedAmount),
+				dateISO: dateISO || getTodayISO(),
+				reason,
+				relatedPaymentId: relatedPaymentId || void 0,
+				method,
+				mobileProvider: method === "mobile_banking" ? mobileProvider : void 0,
+				note: note.trim() || void 0
+			});
+		}
+		setFormOpen(false);
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white p-4 shadow-sm",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-[15px] font-bold text-[#11221B]",
+						children: "রিফান্ড (টাকা ফেরত) ব্যবস্থাপনা"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[12px] text-[#687E76]",
+						children: "রিফান্ড করলে স্বয়ংক্রিয়ভাবে নিট মুনাফা ও বর্তমান ব্যালেন্স সমন্বয় হয়"
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: openAdd,
+						disabled: data.students.length === 0,
+						className: "inline-flex items-center gap-1.5 rounded-xl bg-[#B45309] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#92400E] disabled:opacity-50",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { size: 15 }), "রিফান্ড যোগ করুন"]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-3.5 grid grid-cols-3 gap-2.5",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[#DCE6E1] bg-[#FEF3C7]/60 p-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-semibold text-[#B45309]",
+								children: "মোট রিফান্ড"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-[16px] font-extrabold text-[#B45309] tabular-nums",
+								children: formatCurrency(summary.totalRefunds)
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-semibold text-[#687E76]",
+								children: "এই মাসে রিফান্ড"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-[16px] font-extrabold text-[#11221B] tabular-nums",
+								children: formatCurrency(summary.monthlyRefund)
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[#DCE6E1] bg-[#E3F2EC]/60 p-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-semibold text-[#0F6B50]",
+								children: "বর্তমান ব্যালেন্স"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-[16px] font-extrabold text-[#0F6B50] tabular-nums",
+								children: formatCurrency(summary.netBalance)
+							})]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white overflow-hidden",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "border-b border-[#DCE6E1] px-4 py-3",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("h4", {
+						className: "text-[14px] font-bold text-[#11221B]",
+						children: [
+							"রিফান্ড তালিকা (",
+							toBnDigits(refunds.length),
+							")"
+						]
+					})
+				}), refunds.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-10 text-center",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, {
+							size: 26,
+							className: "mx-auto text-[#687E76]/60"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-2 text-[14px] font-semibold text-[#11221B]",
+							children: "কোনো রিফান্ড রেকর্ড নেই"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-1 text-[12px] text-[#687E76]",
+							children: "অতিরিক্ত জমা, ভর্তি বাতিল বা ভুল পেমেন্ট ফেরত দিলে এখানে যোগ করুন।"
+						})
+					]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-[#DCE6E1]",
+					children: refunds.map((rf) => {
+						const voided = !isActiveRecord(rf);
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: `flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${voided ? "bg-[#F4F7F5]/70 opacity-75" : ""}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[14px] font-bold text-[#11221B]",
+											children: rf.studentNameSnapshot
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "rounded-md bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#B45309]",
+											children: rf.reason
+										}),
+										voided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "rounded-md bg-[#E5E7EB] px-1.5 py-0.5 text-[10px] font-bold text-[#4B5563]",
+											children: "বাতিল (Void)"
+										})
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "mt-0.5 text-[12px] text-[#687E76]",
+									children: [
+										rf.dateLabel,
+										" · ",
+										getShortMethodBn(rf.method, rf.mobileProvider),
+										rf.note ? ` · ${rf.note}` : ""
+									]
+								}),
+								voided && rf.voidReason && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-[11px] text-[#B91C1C]",
+									children: ["কারণ: ", rf.voidReason]
+								})
+							] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-3 sm:justify-end",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: `text-[15px] font-extrabold tabular-nums ${voided ? "line-through text-[#687E76]" : "text-[#B45309]"}`,
+									children: ["− ", formatCurrency(rf.amount)]
+								}), !voided && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => openEdit(rf),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#0F6B50] hover:bg-[#E3F2EC]",
+										title: "সম্পাদনা",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { size: 14 })
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setVoidTarget(rf),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#B91C1C] hover:bg-[#FEE2E2]",
+										title: "বাতিল (Void)",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Ban, { size: 14 })
+									})]
+								})]
+							})]
+						}, rf.id);
+					})
+				})]
+			}),
+			formOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+				onClick: () => setFormOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCE6E1] bg-white p-5 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between pb-3 border-b border-[#DCE6E1]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[16px] font-bold text-[#11221B]",
+							children: editingRefund ? "রিফান্ড সংশোধন" : "নতুন রিফান্ড রেকর্ড"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setFormOpen(false),
+							className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+						onSubmit: handleSubmit,
+						className: "mt-4 space-y-3",
+						children: [
+							error && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-xl bg-[#FEE2E2] px-3 py-2 text-[12px] font-semibold text-[#B91C1C]",
+								children: error
+							}),
+							!editingRefund && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "শিক্ষার্থী নির্বাচন করুন *"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+								value: studentId,
+								onChange: (e) => {
+									setStudentId(e.target.value);
+									setRelatedPaymentId("");
+								},
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+								children: data.students.map((st) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+									value: st.id,
+									children: [
+										st.name,
+										" (",
+										st.className,
+										")"
+									]
+								}, st.id))
+							})] }), studentPayments.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "সংশ্লিষ্ট পেমেন্ট (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+								value: relatedPaymentId,
+								onChange: (e) => setRelatedPaymentId(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: "",
+									children: "নির্বাচন করুন (ঐচ্ছিক)"
+								}), studentPayments.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+									value: p.id,
+									children: [
+										p.receiptNo,
+										" · ",
+										formatCurrency(p.amount),
+										" · ",
+										p.dateLabel
+									]
+								}, p.id))]
+							})] })] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "রিফান্ডের পরিমাণ (৳) *"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									inputMode: "numeric",
+									value: amount,
+									onChange: (e) => setAmount(e.target.value),
+									placeholder: "যেমন: 500",
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "তারিখ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "date",
+									value: dateISO,
+									onChange: (e) => setDateISO(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "কারণ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									value: reason,
+									onChange: (e) => setReason(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: REFUND_REASONS.map((r) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: r,
+										children: r
+									}, r))
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "মাধ্যম"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									value: method,
+									onChange: (e) => setMethod(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "cash",
+										children: "Cash (নগদ)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "mobile_banking",
+										children: "Mobile Banking"
+									})]
+								})] })]
+							}),
+							method === "mobile_banking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "প্রোভাইডার"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+								value: mobileProvider,
+								onChange: (e) => setMobileProvider(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+								children: MOBILE_PROVIDERS.map((mp) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: mp.id,
+									children: mp.label
+								}, mp.id))
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "নোট (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("textarea", {
+								rows: 2,
+								value: note,
+								onChange: (e) => setNote(e.target.value),
+								placeholder: "রিফান্ড সংক্রান্ত বিবরণ...",
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							editingRefund && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "সংশোধনের কারণ (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: editReason,
+								onChange: (e) => setEditReason(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex justify-end gap-2 pt-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setFormOpen(false),
+									className: "rounded-xl border border-[#DCE6E1] px-4 py-2.5 text-[13px] font-semibold text-[#11221B]",
+									children: "বাতিল"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "submit",
+									className: "rounded-xl bg-[#B45309] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#92400E]",
+									children: editingRefund ? "সংশোধন সংরক্ষণ" : "রিফান্ড সংরক্ষণ"
+								})]
+							})
+						]
+					})]
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(VoidReasonDialog, {
+				open: Boolean(voidTarget),
+				title: "রিফান্ড বাতিল (Void)",
+				description: `${voidTarget?.studentNameSnapshot || ""}-এর রিফান্ড (${formatCurrency(voidTarget?.amount || 0)}) বাতিল করলে ব্যালেন্সে টাকাটি পুনরায় সমন্বয় হবে।`,
+				onCancel: () => setVoidTarget(null),
+				onConfirm: (r) => {
+					if (voidTarget) onVoidRefund(voidTarget.id, r);
+					setVoidTarget(null);
+				}
+			})
+		]
+	});
+};
+// src/components/views/accounts/TeachersPayrollTab.tsx
+var TeachersPayrollTab = ({ data, onAddTeacher, onUpdateTeacher, onToggleTeacherActive, onDeleteTeacher, onPaySalary, onEditSalary, onVoidSalary }) => {
+	const defaultMonthKey = data.settings.activeMonthKey || getCurrentMonthKey();
+	const [selectedMonthKey, setSelectedMonthKey] = import_react.useState(defaultMonthKey);
+	const monthOptions = import_react.useMemo(() => buildMonthKeyOptions(defaultMonthKey, 11, 3), [defaultMonthKey]);
+	const payroll = import_react.useMemo(() => computeTeacherPayrollSummary(data, selectedMonthKey), [data, selectedMonthKey]);
+	const [teacherModalOpen, setTeacherModalOpen] = import_react.useState(false);
+	const [editingTeacher, setEditingTeacher] = import_react.useState(null);
+	const [tName, setTName] = import_react.useState("");
+	const [tPhone, setTPhone] = import_react.useState("");
+	const [tSubject, setTSubject] = import_react.useState("");
+	const [tAddress, setTAddress] = import_react.useState("");
+	const [tJoined, setTJoined] = import_react.useState(getTodayISO());
+	const [tSalary, setTSalary] = import_react.useState("");
+	const [tNote, setTNote] = import_react.useState("");
+	const [tError, setTError] = import_react.useState("");
+	const [salaryModalOpen, setSalaryModalOpen] = import_react.useState(false);
+	const [payingTeacher, setPayingTeacher] = import_react.useState(null);
+	const [editingSalary, setEditingSalary] = import_react.useState(null);
+	const [sMonthKey, setSMonthKey] = import_react.useState(defaultMonthKey);
+	const [sAmount, setSAmount] = import_react.useState("");
+	const [sDate, setSDate] = import_react.useState(getTodayISO());
+	const [sMethod, setSMethod] = import_react.useState("cash");
+	const [sProvider, setSProvider] = import_react.useState("bKash");
+	const [sNote, setSNote] = import_react.useState("");
+	const [sReason, setSReason] = import_react.useState("");
+	const [sError, setSError] = import_react.useState("");
+	const [voidSalaryTarget, setVoidSalaryTarget] = import_react.useState(null);
+	const [deleteTeacherTarget, setDeleteTeacherTarget] = import_react.useState(null);
+	const openAddTeacher = () => {
+		setEditingTeacher(null);
+		setTName("");
+		setTPhone("");
+		setTSubject("");
+		setTAddress("");
+		setTJoined(getTodayISO());
+		setTSalary("");
+		setTNote("");
+		setTError("");
+		setTeacherModalOpen(true);
+	};
+	const openEditTeacher = (t) => {
+		setEditingTeacher(t);
+		setTName(t.name);
+		setTPhone(t.phone);
+		setTSubject(t.subject || "");
+		setTAddress(t.address || "");
+		setTJoined(t.joinedDate);
+		setTSalary(String(t.monthlySalary));
+		setTNote(t.note || "");
+		setTError("");
+		setTeacherModalOpen(true);
+	};
+	const handleSaveTeacher = (e) => {
+		e.preventDefault();
+		if (!tName.trim()) {
+			setTError("শিক্ষকের নাম লিখুন।");
+			return;
+		}
+		const parsedSalary = Number(fromBnDigits(tSalary).replace(/[^\d.]/g, "")) || 0;
+		const payload = {
+			name: tName.trim(),
+			phone: tPhone.trim(),
+			subject: tSubject.trim() || void 0,
+			address: tAddress.trim() || void 0,
+			joinedDate: tJoined || getTodayISO(),
+			monthlySalary: Math.max(0, Math.round(parsedSalary)),
+			note: tNote.trim() || void 0
+		};
+		if (editingTeacher) onUpdateTeacher(editingTeacher.id, payload);
+		else onAddTeacher(payload);
+		setTeacherModalOpen(false);
+	};
+	const openPaySalary = (t, suggestedDue) => {
+		setEditingSalary(null);
+		setPayingTeacher(t);
+		setSMonthKey(selectedMonthKey);
+		setSAmount(String(suggestedDue > 0 ? suggestedDue : t.monthlySalary || ""));
+		setSDate(getTodayISO());
+		setSMethod("cash");
+		setSProvider("bKash");
+		setSNote("");
+		setSReason("");
+		setSError("");
+		setSalaryModalOpen(true);
+	};
+	const openEditSalary = (sp) => {
+		setPayingTeacher(null);
+		setEditingSalary(sp);
+		setSMonthKey(sp.monthKey);
+		setSAmount(String(sp.amount));
+		setSDate(sp.dateISO);
+		setSMethod(sp.method);
+		setSProvider(sp.mobileProvider || "bKash");
+		setSNote(sp.note || "");
+		setSReason("");
+		setSError("");
+		setSalaryModalOpen(true);
+	};
+	const handleSaveSalary = (e) => {
+		e.preventDefault();
+		const parsedAmount = Number(fromBnDigits(sAmount).replace(/[^\d.]/g, ""));
+		if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+			setSError("সঠিক বেতনের পরিমাণ লিখুন।");
+			return;
+		}
+		if (editingSalary) onEditSalary(editingSalary.id, {
+			monthKey: sMonthKey,
+			amount: Math.round(parsedAmount),
+			dateISO: sDate || getTodayISO(),
+			method: sMethod,
+			mobileProvider: sMethod === "mobile_banking" ? sProvider : void 0,
+			note: sNote.trim() || void 0
+		}, sReason.trim());
+		else if (payingTeacher) onPaySalary({
+			teacherId: payingTeacher.id,
+			monthKey: sMonthKey,
+			amount: Math.round(parsedAmount),
+			dateISO: sDate || getTodayISO(),
+			method: sMethod,
+			mobileProvider: sMethod === "mobile_banking" ? sProvider : void 0,
+			note: sNote.trim() || void 0
+		});
+		setSalaryModalOpen(false);
+	};
+	const allSalaries = import_react.useMemo(() => [...data.teacherSalaries || []].sort((a, b) => b.dateISO.localeCompare(a.dateISO)), [data.teacherSalaries]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white p-4 shadow-sm",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-wrap items-center justify-between gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-[15px] font-bold text-[#11221B]",
+						children: "শিক্ষক / স্যার ব্যবস্থাপনা ও সম্মানী"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[12px] text-[#687E76]",
+						children: "সম্মানী প্রদান করলে স্বয়ংক্রিয়ভাবে খরচে (\"শিক্ষক সম্মানী\") একবারই যুক্ত হয়"
+					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
+							value: selectedMonthKey,
+							onChange: (e) => setSelectedMonthKey(e.target.value),
+							className: "rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-2.5 py-2 text-[12px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]",
+							children: monthOptions.map((opt) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+								value: opt.key,
+								children: opt.label
+							}, opt.key))
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: openAddTeacher,
+							className: "inline-flex items-center gap-1.5 rounded-xl bg-[#0F6B50] px-3.5 py-2 text-[12px] font-semibold text-white hover:bg-[#0B533E]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { size: 15 }), "শিক্ষক যোগ"]
+						})]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "mt-3.5 grid grid-cols-3 gap-2.5",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-semibold text-[#687E76]",
+								children: "মোট মাসিক বেতন"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-[16px] font-extrabold text-[#11221B] tabular-nums",
+								children: formatCurrency(payroll.totalMonthlySalaryExpected)
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[#DCE6E1] bg-[#E3F2EC]/70 p-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[11px] font-semibold text-[#0F6B50]",
+								children: [
+									"পরিশোধিত (",
+									payroll.monthLabel,
+									")"
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-[16px] font-extrabold text-[#0F6B50] tabular-nums",
+								children: formatCurrency(payroll.totalPaidThisMonth)
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "rounded-xl border border-[#DCE6E1] bg-[#FEF3C7]/70 p-3",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] font-semibold text-[#B45309]",
+								children: "বকেয়া সম্মানী"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "mt-1 text-[16px] font-extrabold text-[#B45309] tabular-nums",
+								children: formatCurrency(payroll.totalDueThisMonth)
+							})]
+						})
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white overflow-hidden",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex items-center justify-between border-b border-[#DCE6E1] px-4 py-3",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("h4", {
+						className: "text-[14px] font-bold text-[#11221B]",
+						children: [
+							"শিক্ষক তালিকা (",
+							toBnDigits(payroll.rows.length),
+							" জন)"
+						]
+					})
+				}), payroll.rows.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-10 text-center",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-[14px] font-semibold text-[#11221B]",
+						children: "এখনও কোনো শিক্ষক যোগ করা হয়নি"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-[12px] text-[#687E76]",
+						children: "\"শিক্ষক যোগ\" বোতামে ক্লিক করে স্যার/শিক্ষকদের তথ্য ও মাসিক সম্মানী নির্ধারণ করুন।"
+					})]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-[#DCE6E1]",
+					children: payroll.rows.map(({ teacher, paidThisMonth, dueThisMonth, totalPaidAllTime }) => /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: `p-4 ${teacher.active ? "" : "bg-[#F4F7F5]/65 opacity-80"}`,
+						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-wrap items-center gap-2",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "text-[15px] font-bold text-[#11221B]",
+												children: teacher.name
+											}),
+											teacher.subject && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "rounded-md bg-[#E3F2EC] px-2 py-0.5 text-[11px] font-semibold text-[#0F6B50]",
+												children: teacher.subject
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `rounded-md px-2 py-0.5 text-[10px] font-bold ${teacher.active ? "bg-[#DCFCE7] text-[#166534]" : "bg-[#E5E7EB] text-[#4B5563]"}`,
+												children: teacher.active ? "সক্রিয়" : "নিষ্ক্রিয়"
+											})
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#687E76]",
+										children: [
+											teacher.phone && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+												className: "inline-flex items-center gap-1",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx(Phone, { size: 12 }),
+													" ",
+													teacher.phone
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["মাসিক বেতন: ", formatCurrency(teacher.monthlySalary)] }),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["মোট প্রদান (সর্বমোট): ", formatCurrency(totalPaidAllTime)] })
+										]
+									}),
+									teacher.note && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-1 text-[12px] text-[#687E76]",
+										children: ["নোট: ", teacher.note]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "mt-2 flex flex-wrap items-center gap-2 text-[12px]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "rounded-lg bg-[#E3F2EC] px-2.5 py-1 font-semibold text-[#0F6B50]",
+											children: ["এই মাসে পরিশোধ: ", formatCurrency(paidThisMonth)]
+										}), teacher.active && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: `rounded-lg px-2.5 py-1 font-semibold ${dueThisMonth > 0 ? "bg-[#FEF3C7] text-[#B45309]" : "bg-[#DCFCE7] text-[#166534]"}`,
+											children: dueThisMonth > 0 ? `বাকি: ${formatCurrency(dueThisMonth)}` : "এই মাসের বেতন পরিশোধিত"
+										})]
+									})
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center gap-1.5",
+								children: [
+									teacher.active && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openPaySalary(teacher, dueThisMonth),
+										className: "inline-flex items-center gap-1 rounded-xl bg-[#0F6B50] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[#0B533E]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Banknote, { size: 14 }), "বেতন দিন"]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => openEditTeacher(teacher),
+										className: "rounded-lg border border-[#DCE6E1] p-2 text-[#0F6B50] hover:bg-[#E3F2EC]",
+										title: "সম্পাদনা",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { size: 14 })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onToggleTeacherActive(teacher.id),
+										className: "rounded-lg border border-[#DCE6E1] p-2 text-[#687E76] hover:bg-[#F4F7F5]",
+										title: teacher.active ? "নিষ্ক্রিয় করুন" : "পুনরায় সক্রিয় করুন",
+										children: teacher.active ? /* @__PURE__ */ import_jsx_runtime.jsx(UserX, { size: 14 }) : /* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { size: 14 })
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setDeleteTeacherTarget(teacher),
+										className: "rounded-lg border border-[#DCE6E1] p-2 text-[#B91C1C] hover:bg-[#FEE2E2]",
+										title: "তালিকা থেকে মুছুন",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { size: 14 })
+									})
+								]
+							})]
+						})
+					}, teacher.id))
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-2xl border border-[#DCE6E1] bg-white overflow-hidden",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "border-b border-[#DCE6E1] px-4 py-3",
+					children: /* @__PURE__ */ import_jsx_runtime.jsxs("h4", {
+						className: "text-[14px] font-bold text-[#11221B]",
+						children: [
+							"সম্মানী প্রদানের ইতিহাস (",
+							toBnDigits(allSalaries.length),
+							")"
+						]
+					})
+				}), allSalaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "px-4 py-8 text-center text-[13px] text-[#687E76]",
+					children: "এখনও কোনো শিক্ষক সম্মানী প্রদান রেকর্ড নেই।"
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "divide-y divide-[#DCE6E1]",
+					children: allSalaries.map((sp) => {
+						const voided = !isActiveRecord(sp);
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: `flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${voided ? "bg-[#F4F7F5]/70 opacity-75" : ""}`,
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex flex-wrap items-center gap-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[14px] font-bold text-[#11221B]",
+											children: sp.teacherNameSnapshot
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "rounded-md bg-[#E3F2EC] px-2 py-0.5 text-[10px] font-bold text-[#0F6B50]",
+											children: sp.monthLabel
+										}),
+										voided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "rounded-md bg-[#E5E7EB] px-1.5 py-0.5 text-[10px] font-bold text-[#4B5563]",
+											children: "বাতিল (Void)"
+										})
+									]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "mt-0.5 text-[12px] text-[#687E76]",
+									children: [
+										sp.dateLabel,
+										" · ",
+										getShortMethodBn(sp.method, sp.mobileProvider),
+										sp.note ? ` · ${sp.note}` : ""
+									]
+								}),
+								voided && sp.voidReason && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-[11px] text-[#B91C1C]",
+									children: ["কারণ: ", sp.voidReason]
+								})
+							] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-3 sm:justify-end",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `text-[15px] font-extrabold tabular-nums ${voided ? "line-through text-[#687E76]" : "text-[#B91C1C]"}`,
+									children: formatCurrency(sp.amount)
+								}), !voided && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => openEditSalary(sp),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#0F6B50] hover:bg-[#E3F2EC]",
+										title: "সম্পাদনা",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { size: 14 })
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => setVoidSalaryTarget(sp),
+										className: "rounded-lg border border-[#DCE6E1] p-1.5 text-[#B91C1C] hover:bg-[#FEE2E2]",
+										title: "বাতিল (Void)",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(Ban, { size: 14 })
+									})]
+								})]
+							})]
+						}, sp.id);
+					})
+				})]
+			}),
+			teacherModalOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+				onClick: () => setTeacherModalOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCE6E1] bg-white p-5 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between pb-3 border-b border-[#DCE6E1]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[16px] font-bold text-[#11221B]",
+							children: editingTeacher ? "শিক্ষকের তথ্য সম্পাদনা" : "নতুন শিক্ষক যোগ"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setTeacherModalOpen(false),
+							className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+						onSubmit: handleSaveTeacher,
+						className: "mt-4 space-y-3",
+						children: [
+							tError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-xl bg-[#FEE2E2] px-3 py-2 text-[12px] font-semibold text-[#B91C1C]",
+								children: tError
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "নাম *"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: tName,
+								onChange: (e) => setTName(e.target.value),
+								placeholder: "যেমন: মো. করিম স্যার",
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "মোবাইল নম্বর"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "tel",
+									value: tPhone,
+									onChange: (e) => setTPhone(e.target.value),
+									placeholder: "01XXXXXXXXX",
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "বিষয়"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: tSubject,
+									onChange: (e) => setTSubject(e.target.value),
+									placeholder: "যেমন: গণিত",
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "মাসিক সম্মানী (৳)"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									inputMode: "numeric",
+									value: tSalary,
+									onChange: (e) => setTSalary(e.target.value),
+									placeholder: "যেমন: 8000",
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "যোগদানের তারিখ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "date",
+									value: tJoined,
+									onChange: (e) => setTJoined(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "ঠিকানা (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: tAddress,
+								onChange: (e) => setTAddress(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "নোট (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: tNote,
+								onChange: (e) => setTNote(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex justify-end gap-2 pt-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setTeacherModalOpen(false),
+									className: "rounded-xl border border-[#DCE6E1] px-4 py-2.5 text-[13px] font-semibold text-[#11221B]",
+									children: "বাতিল"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "submit",
+									className: "inline-flex items-center gap-1 rounded-xl bg-[#0F6B50] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#0B533E]",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { size: 15 }), editingTeacher ? "সংরক্ষণ" : "যোগ করুন"]
+								})]
+							})
+						]
+					})]
+				})
+			}),
+			salaryModalOpen && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]",
+				onClick: () => setSalaryModalOpen(false),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DCE6E1] bg-white p-5 shadow-2xl",
+					onClick: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between pb-3 border-b border-[#DCE6E1]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-[16px] font-bold text-[#11221B]",
+							children: editingSalary ? "সম্মানী সংশোধন" : "শিক্ষক সম্মানী প্রদান"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[12px] text-[#687E76]",
+							children: editingSalary?.teacherNameSnapshot || payingTeacher?.name
+						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setSalaryModalOpen(false),
+							className: "rounded-lg p-1.5 text-[#687E76] hover:bg-[#F4F7F5]",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { size: 18 })
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+						onSubmit: handleSaveSalary,
+						className: "mt-4 space-y-3",
+						children: [
+							sError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-xl bg-[#FEE2E2] px-3 py-2 text-[12px] font-semibold text-[#B91C1C]",
+								children: sError
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "কোন মাসের সম্মানী"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									value: sMonthKey,
+									onChange: (e) => setSMonthKey(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: monthOptions.map((opt) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: opt.key,
+										children: opt.label
+									}, opt.key))
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "পরিমাণ (৳) *"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									inputMode: "numeric",
+									value: sAmount,
+									onChange: (e) => setSAmount(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] font-semibold text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "তারিখ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "date",
+									value: sDate,
+									onChange: (e) => setSDate(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+								})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+									children: "মাধ্যম"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("select", {
+									value: sMethod,
+									onChange: (e) => setSMethod(e.target.value),
+									className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "cash",
+										children: "Cash (নগদ)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+										value: "mobile_banking",
+										children: "Mobile Banking"
+									})]
+								})] })]
+							}),
+							sMethod === "mobile_banking" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "প্রোভাইডার"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+								value: sProvider,
+								onChange: (e) => setSProvider(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2.5 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white",
+								children: MOBILE_PROVIDERS.map((mp) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
+									value: mp.id,
+									children: mp.label
+								}, mp.id))
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "নোট (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: sNote,
+								onChange: (e) => setSNote(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							editingSalary && /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								className: "mb-1 block text-[12px] font-semibold text-[#11221B]",
+								children: "সংশোধনের কারণ (ঐচ্ছিক)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: sReason,
+								onChange: (e) => setSReason(e.target.value),
+								className: "w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
+							})] }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "rounded-xl bg-[#E3F2EC]/70 px-3 py-2 text-[11px] text-[#0F6B50]",
+								children: "সংরক্ষণ করলে খরচের তালিকায় \"শিক্ষক সম্মানী\" ক্যাটাগরিতে স্বয়ংক্রিয়ভাবে একবারই যুক্ত/আপডেট হবে।"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex justify-end gap-2 pt-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setSalaryModalOpen(false),
+									className: "rounded-xl border border-[#DCE6E1] px-4 py-2.5 text-[13px] font-semibold text-[#11221B]",
+									children: "বাতিল"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "submit",
+									className: "rounded-xl bg-[#0F6B50] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#0B533E]",
+									children: editingSalary ? "সংশোধন সংরক্ষণ" : "সম্মানী সংরক্ষণ"
+								})]
+							})
+						]
+					})]
+				})
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(VoidReasonDialog, {
+				open: Boolean(voidSalaryTarget),
+				title: "শিক্ষক সম্মানী বাতিল (Void)",
+				description: `${voidSalaryTarget?.teacherNameSnapshot || ""}-এর ${voidSalaryTarget?.monthLabel || ""} মাসের সম্মানী (${formatCurrency(voidSalaryTarget?.amount || 0)}) বাতিল করলে খরচের সংযুক্ত এন্ট্রিও বাতিল হবে।`,
+				onCancel: () => setVoidSalaryTarget(null),
+				onConfirm: (reason) => {
+					if (voidSalaryTarget) onVoidSalary(voidSalaryTarget.id, reason);
+					setVoidSalaryTarget(null);
+				}
+			}),
+			deleteTeacherTarget && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "শিক্ষক তালিকা থেকে অপসারণ",
+				description: `আপনি কি "${deleteTeacherTarget.name}"-কে তালিকা থেকে সরাতে চান? পূর্বের সম্মানী প্রদানের ইতিহাস ও খরচ সম্পূর্ণ সুরক্ষিত থাকবে।`,
+				confirmLabel: "অপসারণ করুন",
+				danger: true,
+				onCancel: () => setDeleteTeacherTarget(null),
+				onConfirm: () => {
+					onDeleteTeacher(deleteTeacherTarget.id);
+					setDeleteTeacherTarget(null);
+				}
+			})
+		]
+	});
+};
 // src/components/views/AccountsView.tsx
 var SUB_TABS = [
 	{
@@ -14124,6 +20624,18 @@ var SUB_TABS = [
 		label: "আয়-ব্যয়"
 	},
 	{
+		id: "teachers",
+		label: "শিক্ষক সম্মানী"
+	},
+	{
+		id: "refunds",
+		label: "রিফান্ড"
+	},
+	{
+		id: "audit",
+		label: "অডিট হিস্ট্রি"
+	},
+	{
 		id: "reports",
 		label: "রিপোর্ট"
 	}
@@ -14139,11 +20651,12 @@ function downloadTextFile(content, filename, mime = "text/csv;charset=utf-8;") {
 	document.body.removeChild(a);
 	URL.revokeObjectURL(url);
 }
-function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, onSubTabChange, preselectedPayment, onClearPreselectedPayment, onRecordPayment, onReversePayment, onCreateOtherFee, onDeleteOtherFee, onAddExpense, onDeleteExpense, onOpenReceipt, onSelectStudent, onToast }) {
+function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, onSubTabChange, preselectedPayment, onClearPreselectedPayment, onRecordPayment, onEditPayment, onVoidPayment, onCreateOtherFee, onDeleteOtherFee, onAddIncome, onUpdateIncome, onVoidIncome, onAddExpense, onUpdateExpense, onVoidExpense, onAddTeacher, onUpdateTeacher, onToggleTeacherActive, onDeleteTeacher, onPaySalary, onEditSalary, onVoidSalary, onAddRefund, onUpdateRefund, onVoidRefund, onOpenReceipt, onSelectStudent, onToast }) {
 	const activeStudents = import_react.useMemo(() => data.students.filter((s) => s.active), [data.students]);
 	const [selectedStudentId, setSelectedStudentId] = import_react.useState(activeStudents[0]?.id || data.students[0]?.id || "");
 	const [feeType, setFeeType] = import_react.useState("tuition");
-	const [monthLabel, setMonthLabel] = import_react.useState(data.settings.activeMonthLabel);
+	const activeMonthKey = data.settings.activeMonthKey || parseMonthLabelToKey(data.settings.activeMonthLabel) || getCurrentMonthKey();
+	const [selectedMonthKey, setSelectedMonthKey] = import_react.useState(activeMonthKey);
 	const [selectedOtherFeeId, setSelectedOtherFeeId] = import_react.useState("");
 	const [amount, setAmount] = import_react.useState("");
 	const [method, setMethod] = import_react.useState("cash");
@@ -14152,7 +20665,8 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 	const [dateISO, setDateISO] = import_react.useState(getTodayISO());
 	const [note, setNote] = import_react.useState("");
 	const [payError, setPayError] = import_react.useState(null);
-	const [confirmReverseId, setConfirmReverseId] = import_react.useState(null);
+	const [editingPayment, setEditingPayment] = import_react.useState(null);
+	const [voidingPayment, setVoidingPayment] = import_react.useState(null);
 	const [ofTitle, setOfTitle] = import_react.useState("");
 	const [ofCategory, setOfCategory] = import_react.useState("পরীক্ষার ফি");
 	const [ofAmount, setOfAmount] = import_react.useState("");
@@ -14164,21 +20678,15 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 	const [confirmDeleteOtherFee, setConfirmDeleteOtherFee] = import_react.useState(null);
 	const [ledgerTab, setLedgerTab] = import_react.useState("all");
 	const [ledgerQuery, setLedgerQuery] = import_react.useState("");
-	const [expTitle, setExpTitle] = import_react.useState("");
-	const [expCategory, setExpCategory] = import_react.useState("প্রিন্ট ও শিট");
-	const [expAmount, setExpAmount] = import_react.useState("");
-	const [expMethod, setExpMethod] = import_react.useState("cash");
-	const [expProvider, setExpProvider] = import_react.useState("bKash");
-	const [expDateISO, setExpDateISO] = import_react.useState(getTodayISO());
-	const [expNote, setExpNote] = import_react.useState("");
-	const [expError, setExpError] = import_react.useState(null);
-	const [confirmDeleteExpenseId, setConfirmDeleteExpenseId] = import_react.useState(null);
+	const duplicatePaymentIds = import_react.useMemo(() => findDuplicatePaymentIds(data.payments), [data.payments]);
 	const selectedStudent = import_react.useMemo(() => data.students.find((s) => s.id === selectedStudentId) || activeStudents[0] || data.students[0], [
 		data.students,
 		activeStudents,
 		selectedStudentId
 	]);
 	const selectedLedger = import_react.useMemo(() => selectedStudent ? computeStudentLedgerSummary(data, selectedStudent) : null, [data, selectedStudent]);
+	const selectedMonthTracking = import_react.useMemo(() => selectedStudent ? computeStudentMonthlyTracking(data, selectedStudent) : null, [data, selectedStudent]);
+	const monthlyBreakdown6M = import_react.useMemo(() => computeMonthlyIncomeBreakdown(data.payments, 6, getTodayISO(), data.incomes || []), [data.payments, data.incomes]);
 	const studentOtherFees = import_react.useMemo(() => {
 		if (!selectedStudent) return [];
 		const assignedIds = new Set(selectedLedger?.otherFeeDetails.map((d) => d.feeItem.id) || []);
@@ -14199,6 +20707,7 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 		if (!preselectedPayment) return;
 		setSelectedStudentId(preselectedPayment.studentId);
 		setFeeType(preselectedPayment.feeType);
+		if (preselectedPayment.forMonthKey) setSelectedMonthKey(preselectedPayment.forMonthKey);
 		if (preselectedPayment.feeType === "other" && preselectedPayment.otherFeeId) {
 			setSelectedOtherFeeId(preselectedPayment.otherFeeId);
 			const feeObj = data.otherFeeItems.find((f) => f.id === preselectedPayment.otherFeeId);
@@ -14210,8 +20719,14 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 		} else if (preselectedPayment.feeType === "tuition") {
 			const stu = data.students.find((s) => s.id === preselectedPayment.studentId);
 			if (stu) {
-				const tuitionDue = Math.max(0, stu.monthlyFee - stu.paidThisMonth) + Math.max(0, stu.previousDue);
-				setAmount(tuitionDue > 0 ? String(tuitionDue) : String(stu.monthlyFee));
+				if (preselectedPayment.forMonthKey && preselectedPayment.forMonthKey !== activeMonthKey) {
+					const monthRow = computeStudentMonthlyTracking(data, stu).months.find((m) => m.monthKey === preselectedPayment.forMonthKey);
+					const monthDue = monthRow ? monthRow.due : stu.monthlyFee;
+					setAmount(monthDue > 0 ? String(monthDue) : String(stu.monthlyFee));
+				} else {
+					const tuitionDue = getStudentTuitionDue(stu, activeMonthKey);
+					setAmount(tuitionDue > 0 ? String(tuitionDue) : String(stu.monthlyFee));
+				}
 			}
 		}
 		setPayError(null);
@@ -14245,7 +20760,8 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 				studentId: selectedStudent?.id || "",
 				amount,
 				feeType,
-				monthLabel,
+				monthLabel: formatMonthLabelBn(selectedMonthKey),
+				forMonthKey: selectedMonthKey,
 				otherFeeId: feeType === "other" ? selectedOtherFeeId : void 0,
 				method,
 				mobileProvider: method === "mobile_banking" ? mobileProvider : void 0,
@@ -14291,31 +20807,6 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 		setOfDueDate("");
 		setOfNote("");
 	};
-	const handleSubmitExpense = (e) => {
-		e.preventDefault();
-		setExpError(null);
-		if (!expTitle.trim()) {
-			setExpError("খরচের বিবরণ লিখুন।");
-			return;
-		}
-		const parsed = Number(expAmount.replace(/[৳,\s]/g, ""));
-		if (!Number.isFinite(parsed) || parsed <= 0) {
-			setExpError("সঠিক টাকার পরিমাণ লিখুন।");
-			return;
-		}
-		onAddExpense({
-			title: expTitle.trim(),
-			category: expCategory,
-			amount: Math.round(parsed),
-			method: expMethod,
-			mobileProvider: expMethod === "mobile_banking" ? expProvider : void 0,
-			dateISO: expDateISO,
-			note: expNote.trim() || void 0
-		});
-		setExpTitle("");
-		setExpAmount("");
-		setExpNote("");
-	};
 	const filteredLedgerPayments = import_react.useMemo(() => {
 		const q = ledgerQuery.trim().toLowerCase();
 		return data.payments.filter((p) => {
@@ -14329,10 +20820,14 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 		ledgerTab,
 		ledgerQuery
 	]);
-	const monthSelectOptions = import_react.useMemo(() => {
-		const set = /* @__PURE__ */ new Set([data.settings.activeMonthLabel, ...MONTH_OPTIONS]);
-		return Array.from(set);
-	}, [data.settings.activeMonthLabel]);
+	const monthKeyOptions = import_react.useMemo(() => {
+		const base = buildMonthKeyOptions(activeMonthKey, 11, 3);
+		if (!base.some((m) => m.key === selectedMonthKey)) base.push({
+			key: selectedMonthKey,
+			label: formatMonthLabelBn(selectedMonthKey)
+		});
+		return base;
+	}, [activeMonthKey, selectedMonthKey]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "space-y-4",
 		children: [
@@ -14419,31 +20914,52 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 								})]
 							})]
 						}),
-						selectedStudent && selectedLedger && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "grid grid-cols-3 gap-2 p-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] text-xs",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[#687E76]",
-									children: "বেতন বাকি"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: `font-bold font-mono tabular-nums mt-0.5 ${selectedLedger.totalTuitionDue > 0 ? "text-[#B91C1C]" : "text-[#0F6B50]"}`,
-									children: formatCurrency(selectedLedger.totalTuitionDue)
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[#687E76]",
-									children: "অন্যান্য ফি বাকি"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: `font-bold font-mono tabular-nums mt-0.5 ${selectedLedger.otherFeesDue > 0 ? "text-[#B45309]" : "text-[#0F6B50]"}`,
-									children: formatCurrency(selectedLedger.otherFeesDue)
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[#687E76]",
-									children: "মোট বকেয়া"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: `font-bold font-mono tabular-nums mt-0.5 ${selectedLedger.totalDueAll > 0 ? "text-[#11221B]" : "text-[#0F6B50]"}`,
-									children: formatCurrency(selectedLedger.totalDueAll)
-								})] })
-							]
+						selectedStudent && selectedLedger && selectedMonthTracking && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-2 p-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-3 gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[#687E76]",
+										children: "বেতন বাকি"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: `font-bold font-mono tabular-nums mt-0.5 ${selectedLedger.totalTuitionDue > 0 ? "text-[#B91C1C]" : "text-[#0F6B50]"}`,
+										children: formatCurrency(selectedLedger.totalTuitionDue)
+									})] }),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[#687E76]",
+										children: "অন্যান্য ফি বাকি"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: `font-bold font-mono tabular-nums mt-0.5 ${selectedLedger.otherFeesDue > 0 ? "text-[#B45309]" : "text-[#0F6B50]"}`,
+										children: formatCurrency(selectedLedger.otherFeesDue)
+									})] }),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[#687E76]",
+										children: "মোট বকেয়া"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: `font-bold font-mono tabular-nums mt-0.5 ${selectedLedger.totalDueAll > 0 ? "text-[#11221B]" : "text-[#0F6B50]"}`,
+										children: formatCurrency(selectedLedger.totalDueAll)
+									})] })
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pt-2 border-t border-[#DCE6E1] flex flex-wrap items-center justify-between gap-2 text-[11px]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[#0B533E] font-semibold",
+									children: [
+										"পরিশোধ: ",
+										selectedMonthTracking.paidMonthsCount,
+										" মাস · বাকি:",
+										" ",
+										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: selectedMonthTracking.dueMonthsCount > 0 ? "text-[#B91C1C]" : "text-[#0F6B50]",
+											children: [selectedMonthTracking.dueMonthsCount, " মাস"]
+										})
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "font-mono text-[#445C53]",
+									children: ["মোট আদায়: ", /* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: formatCurrency(selectedMonthTracking.totalCollectedAllTime) })]
+								})]
+							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-1.5",
@@ -14465,26 +20981,35 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 								})]
 							})]
 						}),
-						feeType === "tuition" ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-1",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
 								htmlFor: "pay-month",
 								className: "text-xs font-semibold text-[#445C53]",
-								children: "মাস নির্বাচন"
+								children: [
+									"কোন মাসের ",
+									feeType === "tuition" ? "বেতন" : "ফি",
+									" জমা নিচ্ছেন"
+								]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "relative",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
 									id: "pay-month",
-									value: monthLabel,
-									onChange: (e) => setMonthLabel(e.target.value),
+									value: selectedMonthKey,
+									onChange: (e) => setSelectedMonthKey(e.target.value),
 									className: "w-full min-h-[44px] pl-3 pr-9 rounded-xl border border-[#DCE6E1] bg-white text-sm text-[#11221B] appearance-none outline-none focus:border-[#0F6B50]",
-									children: monthSelectOptions.map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: m,
-										children: m
-									}, m))
+									children: monthKeyOptions.map((m) => {
+										const mRow = selectedMonthTracking?.months.find((x) => x.monthKey === m.key);
+										const tag = feeType === "tuition" && mRow ? mRow.status === "paid" ? " (পরিশোধিত)" : mRow.status === "partial" ? ` (আংশিক · বাকি ${formatCurrency(mRow.due)})` : " (বকেয়া)" : m.key === activeMonthKey ? " (চলতি মাস)" : m.key > activeMonthKey ? " (অগ্রিম)" : "";
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+											value: m.key,
+											children: [m.label, tag]
+										}, m.key);
+									})
 								}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-4 h-4 text-[#687E76] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" })]
 							})]
-						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						}),
+						feeType === "other" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "space-y-1",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 								htmlFor: "pay-other-fee",
@@ -14663,63 +21188,90 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 						children: "এখনো কোনো পেমেন্ট এন্ট্রি হয়নি।"
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "divide-y divide-[#EAF2EE] max-h-[600px] overflow-y-auto",
-						children: data.payments.slice(0, 12).map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "px-4 py-3 flex items-start justify-between gap-3 hover:bg-[#F4F7F5]/60 transition-colors",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0 flex-1",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2 flex-wrap",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-											type: "button",
-											onClick: () => onSelectStudent(p.studentId),
-											className: "text-sm font-semibold text-[#11221B] hover:text-[#0F6B50] truncate cursor-pointer",
-											children: p.studentNameSnapshot
-										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-											className: `px-1.5 py-0.5 rounded text-[10px] font-semibold ${p.feeType === "tuition" ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-[#FEF3E2] text-[#B45309]"}`,
-											children: p.feeType === "tuition" ? "বেতন" : "অন্যান্য"
-										})]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-[#687E76] mt-0.5 truncate",
-										children: [
-											p.categoryLabel,
-											" · ",
-											getShortMethodBn(p.method, p.mobileProvider),
-											p.transactionId ? ` · ${p.transactionId}` : ""
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-[11px] text-[#687E76] font-mono mt-0.5",
-										children: [
-											p.receiptNo,
-											" · ",
-											p.dateLabel
-										]
-									})
-								]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex flex-col items-end gap-1.5 shrink-0",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm font-bold font-mono tabular-nums text-[#0F6B50]",
-									children: formatCurrency(p.amount)
+						children: data.payments.slice(0, 12).map((p) => {
+							const isVoided = !isActiveRecord(p);
+							const isDup = duplicatePaymentIds.has(p.id);
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: `px-4 py-3 flex items-start justify-between gap-3 transition-colors ${isVoided ? "bg-[#F4F7F5]/75 opacity-75" : "hover:bg-[#F4F7F5]/60"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 flex-1",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-1.5 flex-wrap",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+													type: "button",
+													onClick: () => onSelectStudent(p.studentId),
+													className: "text-sm font-semibold text-[#11221B] hover:text-[#0F6B50] truncate cursor-pointer",
+													children: p.studentNameSnapshot
+												}),
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `px-1.5 py-0.5 rounded text-[10px] font-semibold ${p.feeType === "tuition" ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-[#FEF3E2] text-[#B45309]"}`,
+													children: p.feeType === "tuition" ? "বেতন" : "অন্যান্য"
+												}),
+												isVoided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "px-1.5 py-0.5 rounded bg-[#E5E7EB] text-[#4B5563] text-[10px] font-bold",
+													children: "বাতিল (Void)"
+												}),
+												isDup && !isVoided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold",
+													children: "সম্ভাব্য ডুপ্লিকেট"
+												})
+											]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-xs text-[#687E76] mt-0.5 truncate",
+											children: [
+												p.categoryLabel,
+												" · ",
+												getShortMethodBn(p.method, p.mobileProvider),
+												p.transactionId ? ` · ${p.transactionId}` : ""
+											]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-[11px] text-[#687E76] font-mono mt-0.5",
+											children: [
+												p.receiptNo,
+												" · ",
+												p.dateLabel
+											]
+										}),
+										isVoided && p.voidReason && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-[11px] text-[#B91C1C] mt-0.5",
+											children: ["কারণ: ", p.voidReason]
+										})
+									]
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-1.5",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => onOpenReceipt(p),
-										className: "px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold flex items-center gap-1 cursor-pointer",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Receipt, { className: "w-3 h-3" }), "রশিদ"]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onClick: () => setConfirmReverseId(p.id),
-										"aria-label": "পেমেন্ট বাতিল করুন",
-										className: "w-7 h-7 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
+									className: "flex flex-col items-end gap-1.5 shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: `text-sm font-bold font-mono tabular-nums ${isVoided ? "line-through text-[#687E76]" : "text-[#0F6B50]"}`,
+										children: formatCurrency(p.amount)
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onOpenReceipt(p),
+											className: "px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold flex items-center gap-1 cursor-pointer",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Receipt, { className: "w-3 h-3" }), "রশিদ"]
+										}), !isVoided && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setEditingPayment(p),
+											"aria-label": "পেমেন্ট সংশোধন করুন",
+											title: "সংশোধন",
+											className: "w-7 h-7 rounded-lg bg-[#E3F2EC] text-[#0F6B50] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => setVoidingPayment(p),
+											"aria-label": "পেমেন্ট বাতিল করুন",
+											title: "বাতিল (Void)",
+											className: "w-7 h-7 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Ban, { className: "w-3.5 h-3.5" })
+										})] })]
 									})]
 								})]
-							})]
-						}, p.id))
+							}, p.id);
+						})
 					})]
 				})]
 			}),
@@ -14749,7 +21301,7 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 								id: "of-title",
 								type: "text",
-								placeholder: "যেমন: বার্ষিক পরীক্ষার ফি ২০২৬",
+								placeholder: `যেমন: বার্ষিক পরীক্ষার ফি ${toBnDigits(getLocalYear())}`,
 								value: ofTitle,
 								onChange: (e) => setOfTitle(e.target.value),
 								className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] outline-none focus:border-[#0F6B50]"
@@ -15133,291 +21685,137 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 								]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: "text-xs font-mono font-bold text-[#0F6B50] tabular-nums",
-								children: formatCurrency(filteredLedgerPayments.reduce((sum, p) => sum + p.amount, 0))
+								children: formatCurrency(filteredLedgerPayments.filter(isActiveRecord).reduce((sum, p) => sum + p.amount, 0))
 							})]
 						}), filteredLedgerPayments.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "p-8 text-center text-sm text-[#687E76]",
 							children: "কোনো লেনদেন পাওয়া যায়নি।"
 						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "divide-y divide-[#EAF2EE]",
-							children: filteredLedgerPayments.map((p) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-4 py-3 flex items-start justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0 flex-1",
-									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-2 flex-wrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: "text-sm font-semibold text-[#11221B]",
-												children: p.studentNameSnapshot
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-												className: `px-1.5 py-0.5 rounded text-[10px] font-semibold ${p.feeType === "tuition" ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-[#FEF3E2] text-[#B45309]"}`,
-												children: p.feeType === "tuition" ? "মাসিক বেতন" : "অন্যান্য ফি"
-											})]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-											className: "text-xs text-[#445C53] mt-0.5",
-											children: [
-												p.categoryLabel,
-												" · ",
-												p.monthLabel
-											]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-											className: "text-[11px] text-[#687E76] mt-0.5",
-											children: [
-												getMethodDisplayBn(p.method, p.mobileProvider),
-												p.transactionId ? ` · Trx: ${p.transactionId}` : "",
-												p.note ? ` · ${p.note}` : ""
-											]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-											className: "text-[11px] text-[#687E76] font-mono mt-0.5",
-											children: [
-												p.receiptNo,
-												" · ",
-												p.dateLabel
-											]
-										})
-									]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex flex-col items-end gap-1.5 shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-sm font-bold font-mono tabular-nums text-[#0F6B50]",
-										children: formatCurrency(p.amount)
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onClick: () => onOpenReceipt(p),
-										className: "px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold cursor-pointer no-print",
-										children: "রশিদ"
+							children: filteredLedgerPayments.map((p) => {
+								const isVoided = !isActiveRecord(p);
+								const isDup = duplicatePaymentIds.has(p.id);
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: `px-4 py-3 flex items-start justify-between gap-3 ${isVoided ? "bg-[#F4F7F5]/75 opacity-75" : ""}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0 flex-1",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-1.5 flex-wrap",
+												children: [
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-sm font-semibold text-[#11221B]",
+														children: p.studentNameSnapshot
+													}),
+													/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: `px-1.5 py-0.5 rounded text-[10px] font-semibold ${p.feeType === "tuition" ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-[#FEF3E2] text-[#B45309]"}`,
+														children: p.feeType === "tuition" ? "মাসিক বেতন" : "অন্যান্য ফি"
+													}),
+													isVoided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "px-1.5 py-0.5 rounded bg-[#E5E7EB] text-[#4B5563] text-[10px] font-bold",
+														children: "বাতিল (Void)"
+													}),
+													isDup && !isVoided && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "px-1.5 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold",
+														children: "সম্ভাব্য ডুপ্লিকেট"
+													})
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-xs text-[#445C53] mt-0.5",
+												children: [
+													p.categoryLabel,
+													" · ",
+													p.monthLabel
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-[11px] text-[#687E76] mt-0.5",
+												children: [
+													getMethodDisplayBn(p.method, p.mobileProvider),
+													p.transactionId ? ` · Trx: ${p.transactionId}` : "",
+													p.note ? ` · ${p.note}` : ""
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-[11px] text-[#687E76] font-mono mt-0.5",
+												children: [
+													p.receiptNo,
+													" · ",
+													p.dateLabel
+												]
+											}),
+											isVoided && p.voidReason && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-[11px] text-[#B91C1C] mt-0.5",
+												children: ["কারণ: ", p.voidReason]
+											})
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex flex-col items-end gap-1.5 shrink-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: `text-sm font-bold font-mono tabular-nums ${isVoided ? "line-through text-[#687E76]" : "text-[#0F6B50]"}`,
+											children: formatCurrency(p.amount)
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-1 no-print",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => onOpenReceipt(p),
+												className: "px-2 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] text-[11px] font-semibold cursor-pointer",
+												children: "রশিদ"
+											}), !isVoided && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setEditingPayment(p),
+												"aria-label": "সংশোধন",
+												className: "w-7 h-7 rounded-lg bg-[#E3F2EC] text-[#0F6B50] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Pencil, { className: "w-3.5 h-3.5" })
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setVoidingPayment(p),
+												"aria-label": "বাতিল",
+												className: "w-7 h-7 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Ban, { className: "w-3.5 h-3.5" })
+											})] })]
+										})]
 									})]
-								})]
-							}, p.id))
+								}, p.id);
+							})
 						})]
 					})
 				]
 			}),
-			subTab === "expenses" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "space-y-4",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-3 gap-2.5",
-					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-[#687E76]",
-								children: "মোট আয়"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#0F6B50] mt-1",
-								children: formatCurrency(summary.totalCollected)
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-[#687E76]",
-								children: "মোট খরচ"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#B91C1C] mt-1",
-								children: formatCurrency(summary.totalExpense)
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "bg-[#0F6B50] text-white rounded-2xl p-3.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs opacity-85",
-								children: "নিট উদ্বৃত্ত"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-sm sm:text-lg font-bold font-mono tabular-nums mt-1",
-								children: formatCurrency(summary.netBalance)
-							})]
-						})
-					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "grid grid-cols-1 lg:grid-cols-12 gap-4 items-start",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
-						onSubmit: handleSubmitExpense,
-						className: "lg:col-span-5 bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3",
-						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-								className: "text-base font-bold text-[#11221B]",
-								children: "নতুন খরচ যোগ করুন"
-							}),
-							expError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "p-2.5 rounded-xl bg-[#FEECEC] text-[#B91C1C] text-xs font-medium",
-								children: expError
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									htmlFor: "exp-title",
-									className: "text-xs font-semibold text-[#445C53]",
-									children: "খরচের বিবরণ"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									id: "exp-title",
-									type: "text",
-									placeholder: "যেমন: প্রশ্ন ফটোকপি",
-									value: expTitle,
-									onChange: (e) => setExpTitle(e.target.value),
-									className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										htmlFor: "exp-cat",
-										className: "text-xs font-semibold text-[#445C53]",
-										children: "খাত"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "relative",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
-											id: "exp-cat",
-											value: expCategory,
-											onChange: (e) => setExpCategory(e.target.value),
-											className: "w-full min-h-[42px] pl-3 pr-8 rounded-xl border border-[#DCE6E1] bg-white text-xs sm:text-sm appearance-none outline-none focus:border-[#0F6B50]",
-											children: EXPENSE_CATEGORIES.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: c,
-												children: c
-											}, c))
-										}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-4 h-4 text-[#687E76] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" })]
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										htmlFor: "exp-amount",
-										className: "text-xs font-semibold text-[#445C53]",
-										children: "পরিমাণ (৳)"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										id: "exp-amount",
-										type: "number",
-										min: 1,
-										placeholder: "500",
-										value: expAmount,
-										onChange: (e) => setExpAmount(e.target.value),
-										className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm font-mono outline-none focus:border-[#0F6B50]"
-									})]
-								})]
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "grid grid-cols-2 gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										htmlFor: "exp-date",
-										className: "text-xs font-semibold text-[#445C53]",
-										children: "তারিখ"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-										id: "exp-date",
-										type: "date",
-										value: expDateISO,
-										onChange: (e) => setExpDateISO(e.target.value),
-										className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-xs font-mono outline-none focus:border-[#0F6B50]"
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "space-y-1",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-										htmlFor: "exp-method",
-										className: "text-xs font-semibold text-[#445C53]",
-										children: "মাধ্যম"
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "relative",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("select", {
-											id: "exp-method",
-											value: expMethod,
-											onChange: (e) => setExpMethod(e.target.value),
-											className: "w-full min-h-[42px] pl-3 pr-8 rounded-xl border border-[#DCE6E1] bg-white text-xs sm:text-sm appearance-none outline-none focus:border-[#0F6B50]",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "cash",
-												children: "Cash (নগদ)"
-											}), /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-												value: "mobile_banking",
-												children: "Mobile Banking"
-											})]
-										}), /* @__PURE__ */ import_jsx_runtime.jsx(ChevronDown, { className: "w-4 h-4 text-[#687E76] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" })]
-									})]
-								})]
-							}),
-							expMethod === "mobile_banking" && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "grid grid-cols-4 gap-1.5",
-								children: [
-									"bKash",
-									"Nagad",
-									"Rocket",
-									"Other"
-								].map((p) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setExpProvider(p),
-									className: `min-h-[34px] rounded-lg text-xs font-semibold border cursor-pointer ${expProvider === p ? "bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]" : "bg-white border-[#DCE6E1] text-[#687E76]"}`,
-									children: p
-								}, p))
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("input", {
-								type: "text",
-								placeholder: "নোট (ঐচ্ছিক)",
-								value: expNote,
-								onChange: (e) => setExpNote(e.target.value),
-								className: "w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-							}),
-							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "submit",
-								className: "w-full min-h-[44px] rounded-xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-sm font-bold cursor-pointer",
-								children: "খরচ সংরক্ষণ করুন"
-							})
-						]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "lg:col-span-7 bg-white rounded-2xl border border-[#DCE6E1] overflow-hidden",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "px-4 py-3 border-b border-[#EAF2EE]",
-							children: /* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
-								className: "text-sm font-bold text-[#11221B]",
-								children: [
-									"খরচের তালিকা (",
-									data.expenses.length,
-									")"
-								]
-							})
-						}), data.expenses.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "p-6 text-center text-sm text-[#687E76]",
-							children: "কোনো খরচ নেই।"
-						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-							className: "divide-y divide-[#EAF2EE]",
-							children: data.expenses.map((exp) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "px-4 py-3 flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-										className: "text-sm font-semibold text-[#11221B] truncate",
-										children: exp.title
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-[#687E76] mt-0.5",
-										children: [
-											exp.category,
-											" · ",
-											getShortMethodBn(exp.method, exp.mobileProvider),
-											" ·",
-											" ",
-											exp.dateLabel
-										]
-									})]
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2 shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-sm font-bold font-mono tabular-nums text-[#B91C1C]",
-										children: formatCurrency(exp.amount)
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										onClick: () => setConfirmDeleteExpenseId(exp.id),
-										"aria-label": "খরচ মুছুন",
-										className: "w-8 h-8 rounded-lg bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center cursor-pointer",
-										children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" })
-									})]
-								})]
-							}, exp.id))
-						})]
-					})]
-				})]
+			subTab === "expenses" && /* @__PURE__ */ import_jsx_runtime.jsx(IncomeExpenseTab, {
+				data,
+				summary,
+				onAddIncome,
+				onUpdateIncome,
+				onVoidIncome,
+				onAddExpense,
+				onUpdateExpense,
+				onVoidExpense,
+				onNotify: onToast
+			}),
+			subTab === "teachers" && /* @__PURE__ */ import_jsx_runtime.jsx(TeachersPayrollTab, {
+				data,
+				onAddTeacher,
+				onUpdateTeacher,
+				onToggleTeacherActive,
+				onDeleteTeacher,
+				onPaySalary,
+				onEditSalary,
+				onVoidSalary
+			}),
+			subTab === "refunds" && /* @__PURE__ */ import_jsx_runtime.jsx(RefundsTab, {
+				data,
+				summary,
+				onAddRefund,
+				onUpdateRefund,
+				onVoidRefund
+			}),
+			subTab === "audit" && /* @__PURE__ */ import_jsx_runtime.jsx(AuditHistoryTab, {
+				data,
+				onEditPayment: (p) => setEditingPayment(p),
+				onVoidPayment: (p) => setVoidingPayment(p),
+				onNotify: onToast
 			}),
 			subTab === "reports" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "space-y-4 print-surface",
@@ -15425,16 +21823,16 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "hidden print:flex items-center gap-3 pb-3 border-b border-[#DCE6E1]",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-							src: data.settings.logoDataUrl || "/hishabi-logo.png",
-							alt: "হিসাবি (Hishabi)",
-							className: "w-10 h-10 rounded-xl object-contain bg-white"
+							src: data.settings.logoDataUrl || "/batchfee-logo.png",
+							alt: "BatchFee",
+							className: "w-10 h-10 rounded-xl object-contain shrink-0"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
 							className: "text-lg font-bold text-[#11221B]",
-							children: [data.settings.centerName || "হিসাবি", " — আর্থিক ও একাডেমিক রিপোর্ট"]
+							children: [data.settings.centerName || "BatchFee", " — আর্থিক ও একাডেমিক রিপোর্ট"]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs text-[#687E76]",
 							children: [
-								"হিসাবি (Hishabi) · ",
+								"BatchFee · ",
 								data.settings.activeMonthLabel,
 								data.settings.phone ? ` · ${data.settings.phone}` : ""
 							]
@@ -15475,8 +21873,9 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 							]
 						})]
 					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx(PeriodCalendarReport, { data }),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "grid grid-cols-3 gap-2.5",
+						className: "grid grid-cols-2 lg:grid-cols-4 gap-2.5",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
@@ -15490,23 +21889,173 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[11px] sm:text-xs text-[#687E76]",
+										children: [
+											"মাসিক আয় (",
+											data.settings.activeMonthLabel,
+											")"
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#0F6B50] mt-1",
+										children: formatCurrency(summary.monthlyIncome)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[10px] text-[#687E76] mt-0.5",
+										children: "মাস শেষে স্বয়ংক্রিয়ভাবে ০ হবে"
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-[#E3F2EC] rounded-2xl border border-[#0F6B50]/20 p-3.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] sm:text-xs text-[#0B533E]",
+										children: "৬ মাসের আয়"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#0B533E] mt-1",
+										children: formatCurrency(summary.sixMonthIncome)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-[#0B533E]/85 mt-0.5 font-mono",
+										children: ["সম্ভাব্য: ", formatCurrency(summary.sixMonthPotentialIncome)]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] sm:text-xs text-[#687E76]",
+										children: "বাৎসরিক আয়"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#11221B] mt-1",
+										children: formatCurrency(summary.yearlyIncome)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-[#687E76] mt-0.5 font-mono",
+										children: ["সম্ভাব্য: ", formatCurrency(summary.yearlyPotentialIncome)]
+									})
+								]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "bg-white rounded-2xl border border-[#DCE6E1] p-4 space-y-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm font-bold text-[#11221B]",
+								children: "গত ৬ মাসের মাসভিত্তিক আয়ের হিসাব"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-[11px] font-mono text-[#0F6B50] font-semibold",
+								children: ["মোট ", formatCurrency(summary.sixMonthIncome)]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2",
+							children: monthlyBreakdown6M.map((pt) => {
+								const maxVal = Math.max(summary.monthlyExpectedTuition, ...monthlyBreakdown6M.map((x) => x.totalIncome), 1);
+								const pct = Math.min(100, Math.round(pt.totalIncome / maxVal * 100));
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "p-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] space-y-1.5",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center justify-between gap-2 text-xs",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-semibold text-[#11221B] truncate",
+												children: pt.label
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "font-bold font-mono tabular-nums text-[#0F6B50] shrink-0",
+												children: formatCurrency(pt.totalIncome)
+											})]
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-1.5 rounded-full bg-white overflow-hidden",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "h-full bg-[#0F6B50] rounded-full transition-all",
+												style: { width: `${pct}%` }
+											})
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-[10px] font-mono text-[#687E76]",
+											children: [
+												"বেতন ",
+												formatCurrency(pt.tuitionIncome),
+												" · ফি",
+												" ",
+												formatCurrency(pt.otherIncome),
+												pt.extraIncome > 0 ? ` · অন্যান্য ${formatCurrency(pt.extraIncome)}` : "",
+												" ",
+												"(",
+												pt.count,
+												"টি)"
+											]
+										})
+									]
+								}, pt.monthKey);
+							})
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 lg:grid-cols-4 gap-2.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[11px] sm:text-xs text-[#687E76]",
-									children: "মাসিক আয়"
+									className: "text-xs text-[#687E76]",
+									children: "অন্যান্য আয়"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#0F6B50] mt-1",
-									children: formatCurrency(summary.monthlyIncome)
+									className: "text-base font-bold font-mono tabular-nums text-[#0F6B50] mt-1",
+									children: formatCurrency(summary.extraIncomeTotal)
 								})]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[#687E76]",
+										children: "মোট খরচ (সম্মানীসহ)"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums text-[#B91C1C] mt-1",
+										children: formatCurrency(summary.totalExpense)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-[#687E76] mt-0.5 font-mono",
+										children: ["শিক্ষক সম্মানী: ", formatCurrency(summary.totalTeacherSalaryPaid)]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-white rounded-2xl border border-[#DCE6E1] p-3.5",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[11px] sm:text-xs text-[#687E76]",
-									children: "বার্ষিক আয়"
+									className: "text-xs text-[#687E76]",
+									children: "মোট রিফান্ড"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-sm sm:text-lg font-bold font-mono tabular-nums text-[#11221B] mt-1",
-									children: formatCurrency(summary.yearlyIncome)
+									className: "text-base font-bold font-mono tabular-nums text-[#B45309] mt-1",
+									children: formatCurrency(summary.totalRefunds)
 								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "bg-[#0F6B50] rounded-2xl p-3.5 text-white",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-white/85",
+										children: "বর্তমান নিট ব্যালেন্স"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-base font-bold font-mono tabular-nums mt-1",
+										children: formatCurrency(summary.netBalance)
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-[10px] text-white/80 mt-0.5 font-mono",
+										children: ["মাসিক মুনাফা: ", formatCurrency(summary.monthlyProfit)]
+									})
+								]
 							})
 						]
 					}),
@@ -15699,7 +22248,7 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 													children: [
 														s.className,
 														" · ",
-														getBatchName(data.batches, s.batchId)
+														getStudentBatchNames(data.batches, s)
 													]
 												}),
 												/* @__PURE__ */ import_jsx_runtime.jsx("td", {
@@ -15723,15 +22272,24 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 					})
 				]
 			}),
-			confirmReverseId && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
-				title: "পেমেন্ট বাতিল করবেন?",
-				description: "এই পেমেন্ট বাতিল করলে শিক্ষার্থীর সংশ্লিষ্ট খাতের (বেতন বা অন্যান্য ফি) বকেয়া আগের অবস্থায় ফিরে যাবে।",
-				confirmLabel: "হ্যাঁ, বাতিল করুন",
-				onConfirm: () => {
-					onReversePayment(confirmReverseId);
-					setConfirmReverseId(null);
-				},
-				onCancel: () => setConfirmReverseId(null)
+			/* @__PURE__ */ import_jsx_runtime.jsx(PaymentEditModal, {
+				open: Boolean(editingPayment),
+				payment: editingPayment,
+				onClose: () => setEditingPayment(null),
+				onSave: (paymentId, updates, reason) => {
+					onEditPayment(paymentId, updates, reason);
+					setEditingPayment(null);
+				}
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(VoidReasonDialog, {
+				open: Boolean(voidingPayment),
+				title: "পেমেন্ট বাতিল (Void)",
+				description: voidingPayment ? `${voidingPayment.studentNameSnapshot}-এর রশিদ ${voidingPayment.receiptNo} (${formatCurrency(voidingPayment.amount)}) বাতিল করলে সংশ্লিষ্ট বকেয়া পুনরায় হিসাব হবে এবং রেকর্ডটি অডিট লগে সংরক্ষিত থাকবে।` : "",
+				onCancel: () => setVoidingPayment(null),
+				onConfirm: (reason) => {
+					if (voidingPayment) onVoidPayment(voidingPayment.id, reason);
+					setVoidingPayment(null);
+				}
 			}),
 			confirmDeleteOtherFee && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
 				title: `"${confirmDeleteOtherFee.title}" মুছবেন?`,
@@ -15742,23 +22300,15 @@ function AccountsView({ data, summary, classSummaries, batchSummaries, subTab, o
 					setConfirmDeleteOtherFee(null);
 				},
 				onCancel: () => setConfirmDeleteOtherFee(null)
-			}),
-			confirmDeleteExpenseId && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
-				title: "খরচের এন্ট্রি মুছবেন?",
-				description: "এই খরচের হিসাব স্থায়ীভাবে মুছে ফেলা হবে।",
-				confirmLabel: "মুছে ফেলুন",
-				onConfirm: () => {
-					onDeleteExpense(confirmDeleteExpenseId);
-					setConfirmDeleteExpenseId(null);
-				},
-				onCancel: () => setConfirmDeleteExpenseId(null)
 			})
 		]
 	});
 }
 // src/components/views/BatchesView.tsx
-function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDeleteClass, onSaveBatch, onDeleteBatch, onSaveAttendance, onSelectStudent }) {
+function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDeleteClass, onSaveBatch, onToggleBatchActive, onDeleteBatch, onSaveAttendance, onSelectStudent }) {
 	const [subTab, setSubTab] = import_react.useState("batches");
+	const [batchStatusFilter, setBatchStatusFilter] = import_react.useState("all");
+	const [membersBatchId, setMembersBatchId] = import_react.useState(null);
 	const [classFormOpen, setClassFormOpen] = import_react.useState(false);
 	const [editingClass, setEditingClass] = import_react.useState(null);
 	const [clsName, setClsName] = import_react.useState("");
@@ -15853,14 +22403,15 @@ function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDele
 			schedule: schedule.trim() || "প্রতিদিন",
 			time: time.trim() || "বিকাল ৪:০০",
 			room: room.trim() || "রুম ১",
-			monthlyFee: Math.round(fee)
+			monthlyFee: Math.round(fee),
+			active: editingBatch ? isBatchActive(editingBatch) : true
 		}, editingBatch?.id);
 		setFormOpen(false);
 	};
 	const openAttendanceSheet = (batchId, date = attendanceDate) => {
 		setAttendanceBatchId(batchId);
 		setAttendanceDate(date);
-		const members = data.students.filter((s) => s.active && s.batchId === batchId);
+		const members = data.students.filter((s) => s.active && isStudentInBatch(s, batchId));
 		const existing = data.attendance.find((a) => a.batchId === batchId && a.dateISO === date);
 		const map = {};
 		for (const m of members) map[m.id] = existing ? existing.presentStudentIds.includes(m.id) : true;
@@ -15868,8 +22419,20 @@ function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDele
 	};
 	const attendanceMembers = import_react.useMemo(() => {
 		if (!attendanceBatchId) return [];
-		return data.students.filter((s) => s.active && s.batchId === attendanceBatchId);
+		return data.students.filter((s) => s.active && isStudentInBatch(s, attendanceBatchId));
 	}, [attendanceBatchId, data.students]);
+	const membersBatch = data.batches.find((b) => b.id === membersBatchId) || null;
+	const membersBatchStudents = import_react.useMemo(() => {
+		if (!membersBatchId) return [];
+		return data.students.filter((s) => isStudentInBatch(s, membersBatchId)).sort((a, b) => Number(b.active) - Number(a.active) || a.name.localeCompare(b.name));
+	}, [membersBatchId, data.students]);
+	const visibleBatchSummaries = import_react.useMemo(() => {
+		if (batchStatusFilter === "active") return batchSummaries.filter((bs) => isBatchActive(bs.batch));
+		if (batchStatusFilter === "closed") return batchSummaries.filter((bs) => !isBatchActive(bs.batch));
+		return batchSummaries;
+	}, [batchSummaries, batchStatusFilter]);
+	const activeBatchCount = batchSummaries.filter((bs) => isBatchActive(bs.batch)).length;
+	const closedBatchCount = batchSummaries.length - activeBatchCount;
 	const handleConfirmAttendance = () => {
 		if (!attendanceBatchId) return;
 		const presentIds = [];
@@ -15892,9 +22455,13 @@ function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDele
 					className: "text-xs text-[#687E76] mt-0.5",
 					children: [
 						data.classes.length,
-						"টি ক্লাস · ",
+						"টি ক্লাস · মোট ",
 						data.batches.length,
-						"টি ব্যাচ"
+						"টি ব্যাচ (চালু ",
+						activeBatchCount,
+						" · বন্ধ ",
+						closedBatchCount,
+						")"
 					]
 				})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center gap-2",
@@ -15919,125 +22486,182 @@ function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDele
 					})]
 				})]
 			}),
-			subTab === "batches" && (batchSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center space-y-2",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-base font-bold text-[#11221B]",
-					children: "এখনো কোনো ব্যাচ তৈরি করা হয়নি"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "text-xs text-[#687E76]",
-					children: "\"নতুন ব্যাচ\" বাটনে ক্লিক করে প্রথম ব্যাচ যোগ করুন।"
-				})]
-			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
-				children: batchSummaries.map(({ batch, studentCount, collected, totalDue, collectionRate }) => /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
-					className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] flex flex-col gap-3",
+			subTab === "batches" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "space-y-3",
+				children: [batchSummaries.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex items-center gap-1.5",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-start justify-between gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
-										className: "text-base font-bold text-[#11221B] truncate",
-										children: batch.name
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-[#445C53] mt-0.5",
-										children: [
-											batch.className,
-											" · ",
-											batch.subject
-										]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-										className: "text-xs text-[#687E76] mt-0.5",
-										children: [
-											batch.schedule,
-											" · ",
-											batch.time,
-											" · ",
-											batch.room
-										]
-									})
-								]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex items-center gap-1 shrink-0",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => openEditForm(batch),
-									"aria-label": `${batch.name} সম্পাদনা`,
-									className: "w-8 h-8 rounded-lg text-[#445C53] hover:bg-[#EAF2EE] flex items-center justify-center cursor-pointer",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "w-4 h-4" })
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-									type: "button",
-									onClick: () => setConfirmDeleteBatch(batch),
-									"aria-label": `${batch.name} মুছুন`,
-									className: "w-8 h-8 rounded-lg text-[#687E76] hover:bg-[#FEECEC] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer",
-									children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
-								})]
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "grid grid-cols-3 gap-2 pt-2 border-t border-[#EAF2EE] text-xs",
+						{
+							id: "all",
+							label: `সব (${batchSummaries.length})`
+						},
+						{
+							id: "active",
+							label: `চালু (${activeBatchCount})`
+						},
+						{
+							id: "closed",
+							label: `বন্ধ (${closedBatchCount})`
+						}
+					].map((opt) => /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => setBatchStatusFilter(opt.id),
+						className: `px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${batchStatusFilter === opt.id ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-white border border-[#DCE6E1] text-[#687E76] hover:text-[#11221B]"}`,
+						children: opt.label
+					}, opt.id))
+				}), visibleBatchSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center space-y-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-base font-bold text-[#11221B]",
+						children: batchSummaries.length === 0 ? "এখনো কোনো ব্যাচ তৈরি করা হয়নি" : "এই তালিকায় কোনো ব্যাচ নেই"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[#687E76]",
+						children: batchSummaries.length === 0 ? "\"নতুন ব্যাচ\" বাটনে ক্লিক করে প্রথম ব্যাচ যোগ করুন।" : "অন্য ফিল্টার বেছে নিন অথবা নতুন ব্যাচ তৈরি করুন।"
+					})]
+				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "grid grid-cols-1 md:grid-cols-2 gap-3.5",
+					children: visibleBatchSummaries.map(({ batch, studentCount, collected, totalDue, collectionRate }) => {
+						const open = isBatchActive(batch);
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
+							className: `p-4 rounded-2xl bg-white border border-[#DCE6E1] flex flex-col gap-3 ${open ? "" : "opacity-80"}`,
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[#687E76]",
-									children: "শিক্ষার্থী"
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "font-bold font-mono text-[#11221B] flex items-center gap-1 mt-0.5",
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center gap-2 flex-wrap",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+													className: "text-base font-bold text-[#11221B] truncate",
+													children: batch.name
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: `px-2 py-0.5 rounded-md text-[10px] font-bold ${open ? "bg-[#E3F2EC] text-[#0B533E]" : "bg-[#EAF2EE] text-[#687E76]"}`,
+													children: open ? "চালু" : "বন্ধ"
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-xs text-[#445C53] mt-0.5",
+												children: [
+													batch.className,
+													" · ",
+													batch.subject
+												]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+												className: "text-xs text-[#687E76] mt-0.5",
+												children: [
+													batch.schedule,
+													" · ",
+													batch.time,
+													" · ",
+													batch.room
+												]
+											})
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex items-center gap-1 shrink-0",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => onToggleBatchActive(batch.id),
+												"aria-label": open ? `${batch.name} বন্ধ করুন` : `${batch.name} চালু করুন`,
+												title: open ? "ব্যাচ বন্ধ করুন" : "ব্যাচ পুনরায় চালু করুন",
+												className: `w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer transition-colors ${open ? "text-[#687E76] hover:bg-[#FEF3E2] hover:text-[#B45309]" : "text-[#0F6B50] bg-[#E3F2EC] hover:bg-[#D5EBE2]"}`,
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Power, { className: "w-4 h-4" })
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => openEditForm(batch),
+												"aria-label": `${batch.name} সম্পাদনা`,
+												className: "w-8 h-8 rounded-lg text-[#445C53] hover:bg-[#EAF2EE] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "w-4 h-4" })
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: () => setConfirmDeleteBatch(batch),
+												"aria-label": `${batch.name} মুছুন`,
+												className: "w-8 h-8 rounded-lg text-[#687E76] hover:bg-[#FEECEC] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
+											})
+										]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "grid grid-cols-3 gap-2 pt-2 border-t border-[#EAF2EE] text-xs",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-3.5 h-3.5 text-[#0F6B50]" }),
-										studentCount,
-										" জন"
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#687E76]",
+											children: "শিক্ষার্থী"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "font-bold font-mono text-[#11221B] flex items-center gap-1 mt-0.5",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-3.5 h-3.5 text-[#0F6B50]" }),
+												studentCount,
+												" জন"
+											]
+										})] }),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#687E76]",
+											children: "আদায়"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "font-bold font-mono text-[#0F6B50] mt-0.5",
+											children: formatCurrency(collected)
+										})] }),
+										/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#687E76]",
+											children: "মোট বকেয়া"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "font-bold font-mono text-[#B91C1C] mt-0.5",
+											children: formatCurrency(totalDue)
+										})] })
 									]
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[#687E76]",
-									children: "আদায়"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "font-bold font-mono text-[#0F6B50] mt-0.5",
-									children: formatCurrency(collected)
-								})] }),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[#687E76]",
-									children: "মোট বকেয়া"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "font-bold font-mono text-[#B91C1C] mt-0.5",
-									children: formatCurrency(totalDue)
-								})] })
-							]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "space-y-1",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "flex justify-between text-[11px] text-[#687E76]",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-									"বেতন: ",
-									formatCurrency(batch.monthlyFee),
-									"/মাস"
-								] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-									className: "font-mono font-semibold text-[#0F6B50]",
-									children: [collectionRate, "%"]
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "w-full h-1.5 bg-[#EAF2EE] rounded-full overflow-hidden",
-								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "h-full bg-[#0F6B50] rounded-full",
-									style: { width: `${collectionRate}%` }
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "flex justify-between text-[11px] text-[#687E76]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+											"বেতন: ",
+											formatCurrency(batch.monthlyFee),
+											"/মাস"
+										] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "font-mono font-semibold text-[#0F6B50]",
+											children: [collectionRate, "%"]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "w-full h-1.5 bg-[#EAF2EE] rounded-full overflow-hidden",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "h-full bg-[#0F6B50] rounded-full",
+											style: { width: `${collectionRate}%` }
+										})
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "grid grid-cols-2 gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => setMembersBatchId(batch.id),
+										className: "w-full min-h-[42px] px-2 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-3.5 h-3.5 text-[#0F6B50] shrink-0" }),
+											"তালিকা (",
+											studentCount,
+											")"
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => openAttendanceSheet(batch.id),
+										disabled: studentCount === 0 || !open,
+										className: "w-full min-h-[42px] px-2 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "w-3.5 h-3.5 shrink-0" }), "হাজিরা নিন"]
+									})]
 								})
-							})]
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => openAttendanceSheet(batch.id),
-							disabled: studentCount === 0,
-							className: "w-full min-h-[42px] rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] disabled:opacity-50 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "w-4 h-4" }), "আজকের হাজিরা নিন"]
-						})
-					]
-				}, batch.id))
-			})),
+							]
+						}, batch.id);
+					})
+				})]
+			}),
 			subTab === "classes" && (classSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "bg-white rounded-2xl border border-[#DCE6E1] p-8 text-center space-y-2",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -16448,9 +23072,95 @@ function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDele
 					]
 				})
 			}),
+			membersBatch && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#11221B]/45 backdrop-blur-xs",
+				role: "dialog",
+				"aria-modal": "true",
+				onClick: () => setMembersBatchId(null),
+				children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "w-full sm:max-w-md max-h-[85dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl border border-[#DCE6E1] shadow-2xl overflow-hidden",
+					onClick: (e) => e.stopPropagation(),
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "px-5 py-4 border-b border-[#EAF2EE] flex items-center justify-between shrink-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+									className: "text-base font-bold text-[#11221B] truncate",
+									children: [membersBatch.name, " — শিক্ষার্থী তালিকা"]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs text-[#687E76]",
+									children: [
+										"মোট ",
+										membersBatchStudents.length,
+										" জন (সক্রিয় ",
+										membersBatchStudents.filter((s) => s.active).length,
+										" জন)"
+									]
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setMembersBatchId(null),
+								"aria-label": "বন্ধ করুন",
+								className: "w-8 h-8 rounded-lg flex items-center justify-center text-[#687E76] hover:bg-[#EAF2EE] cursor-pointer shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex-1 overflow-y-auto divide-y divide-[#EAF2EE]",
+							children: membersBatchStudents.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "p-8 text-center text-sm text-[#687E76]",
+								children: "এই ব্যাচে এখনো কোনো শিক্ষার্থী নেই।"
+							}) : membersBatchStudents.map((st) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									setMembersBatchId(null);
+									onSelectStudent(st.id);
+								},
+								className: `w-full px-5 py-3 flex items-center justify-between gap-3 text-left hover:bg-[#F8FBFA] cursor-pointer ${st.active ? "" : "opacity-65"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-3 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold leading-none shrink-0",
+										style: {
+											backgroundColor: `${st.avatarTone}1A`,
+											color: st.avatarTone
+										},
+										children: st.initials
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-sm font-bold text-[#11221B] truncate",
+											children: [st.name, !st.active && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "ml-1.5 text-[10px] font-semibold text-[#687E76]",
+												children: "(নিষ্ক্রিয়)"
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[11px] font-mono text-[#687E76] truncate",
+											children: st.phone
+										})]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-xs font-bold font-mono text-[#0F6B50] shrink-0",
+									children: [formatCurrency(getStudentBatchFee(st, membersBatch.id)), "/মাস"]
+								})]
+							}, st.id))
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "p-4 border-t border-[#EAF2EE] shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setMembersBatchId(null),
+								className: "w-full min-h-[42px] rounded-xl bg-[#EAF2EE] text-[#11221B] text-xs font-bold cursor-pointer",
+								children: "বন্ধ করুন"
+							})
+						})
+					]
+				})
+			}),
 			confirmDeleteBatch && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
 				title: "ব্যাচ মুছে ফেলবেন?",
-				description: `"${confirmDeleteBatch.name}" ব্যাচটি মুছে ফেললে এটি তালিকা থেকে সরে যাবে।`,
+				description: `"${confirmDeleteBatch.name}" ব্যাচটি তালিকা থেকে মুছে ফেলা হবে। তবে পূর্ববর্তী বেতন লেনদেনের ইতিহাস সম্পূর্ণ সংরক্ষিত থাকবে।`,
 				confirmLabel: "মুছে ফেলুন",
 				onConfirm: () => {
 					onDeleteBatch(confirmDeleteBatch.id);
@@ -16472,57 +23182,90 @@ function BatchesView({ data, classSummaries, batchSummaries, onSaveClass, onDele
 	});
 }
 // src/components/views/DashboardView.tsx
-function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStudent, onAddExpense, onViewDueList, onViewBatches, onSelectStudent, onOpenReceipt }) {
-	const dueStudents = data.students.filter((s) => s.active && getStudentDue(s, data.otherFeeItems) > 0).sort((a, b) => getStudentDue(b, data.otherFeeItems) - getStudentDue(a, data.otherFeeItems)).slice(0, 5);
-	const recentPayments = data.payments.slice(0, 4);
+function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStudent, onAddExpense, onViewDueList, onViewBatches, onSelectStudent, onOpenReceipt, onOpenDetail }) {
+	const lang = data.settings.language || "bn";
+	const copy = getCopy(lang);
+	const currentMonthKey = getLocalMonthKey();
+	const [viewedMonthKey, setViewedMonthKey] = import_react.useState(currentMonthKey);
+	const isViewingCurrentMonth = viewedMonthKey === currentMonthKey;
+	const viewedPeriodStats = computeMonthPeriodSummary(data, viewedMonthKey);
+	const viewedMonthLabel = formatMonthLabel(viewedMonthKey, lang);
+	const activeMonthKey = data.settings.activeMonthKey || currentMonthKey;
+	const displayedMonthlyIncome = isViewingCurrentMonth ? summary.monthlyIncome : viewedPeriodStats.totalIncome;
+	const displayedTuitionIncome = isViewingCurrentMonth ? summary.monthlyTuitionIncome : viewedPeriodStats.tuitionIncome;
+	const displayedOtherIncome = isViewingCurrentMonth ? summary.monthlyOtherIncome + summary.monthlyExtraIncome : viewedPeriodStats.otherFeeIncome + viewedPeriodStats.extraIncome;
+	const dueStudents = data.students.filter((s) => s.active && getStudentDue(s, data.otherFeeItems, activeMonthKey) > 0).sort((a, b) => getStudentDue(b, data.otherFeeItems, activeMonthKey) - getStudentDue(a, data.otherFeeItems, activeMonthKey)).slice(0, 5);
+	const recentPayments = (isViewingCurrentMonth ? data.payments : data.payments.filter((p) => p.dateISO.slice(0, 7) === viewedMonthKey)).slice(0, 4);
+	const activeBatchSummaries = batchSummaries.filter((item) => isBatchActive(item.batch));
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "space-y-5",
+		className: "space-y-4",
 		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx(CalendarPeriodNavigator, {
+				monthKey: viewedMonthKey,
+				onChangeMonthKey: setViewedMonthKey,
+				lang,
+				compact: true
+			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "grid grid-cols-2 lg:grid-cols-4 gap-3",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-4 rounded-2xl bg-[#0F6B50] text-white",
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onOpenDetail("collection", "month"),
+						"aria-label": copy.monthlyCollection,
+						className: "p-4 rounded-2xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-left transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F6B50]/40 focus:ring-offset-1",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-xs opacity-85",
-								children: [
-									"মোট আদায় (",
-									data.settings.activeMonthLabel,
-									")"
-								]
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+									className: "text-xs opacity-85 truncate",
+									children: [copy.monthlyCollection, /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "hidden sm:inline",
+										children: [
+											" (",
+											viewedMonthLabel,
+											")"
+										]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-3.5 h-3.5 opacity-80 shrink-0" })]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-2xl font-bold font-mono tabular-nums mt-1",
-								children: formatCurrency(summary.totalCollected)
+								children: formatCurrency(displayedMonthlyIncome)
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "w-full h-1.5 rounded-full bg-white/20 mt-2.5 overflow-hidden",
+								className: "w-full h-1.5 rounded-full bg-white/25 mt-2.5 overflow-hidden",
 								children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "h-full rounded-full bg-white transition-all",
-									style: { width: `${summary.collectionRate}%` }
+									className: "h-full rounded-full bg-[#FF8A00] transition-all",
+									style: { width: `${isViewingCurrentMonth ? summary.collectionRate : summary.monthlyExpectedTuition > 0 ? Math.min(100, Math.round(viewedPeriodStats.tuitionIncome / summary.monthlyExpectedTuition * 100)) : 0}%` }
 								})
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "text-[11px] opacity-85 mt-1.5 truncate",
 								children: [
-									"বেতন ",
-									formatCurrency(summary.tuitionCollected),
-									" · অন্যান্য",
+									copy.tuition,
 									" ",
-									formatCurrency(summary.otherFeeCollected)
+									formatCurrency(displayedTuitionIncome),
+									" · ",
+									copy.other,
+									" ",
+									formatCurrency(displayedOtherIncome)
 								]
 							})
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
-						onClick: onViewDueList,
-						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] text-left hover:bg-[#FAFDFB] transition-colors cursor-pointer",
+						onClick: () => onOpenDetail("due"),
+						"aria-label": copy.totalDue,
+						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] text-left hover:bg-[#FAFDFB] hover:border-[#B91C1C]/30 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/25 focus:ring-offset-1",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: "text-xs text-[#687E76]",
-								children: "মোট বকেয়া"
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center justify-between gap-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs text-[#687E76] truncate",
+									children: copy.totalDue
+								}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-3.5 h-3.5 text-[#687E76] shrink-0" })]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-2xl font-bold font-mono tabular-nums text-[#B91C1C] mt-1",
@@ -16531,38 +23274,50 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "text-[11px] text-[#445C53] mt-2 truncate",
 								children: [
-									"বেতন ",
+									copy.tuition,
+									" ",
 									formatCurrency(summary.tuitionDueTotal),
-									" · ফি",
+									" · ",
+									copy.fee,
 									" ",
 									formatCurrency(summary.otherFeeDueTotal)
 								]
 							})
 						]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] flex items-center gap-2.5 sm:gap-3",
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onOpenDetail("students"),
+						"aria-label": copy.activeStudents,
+						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] hover:bg-[#FAFDFB] hover:border-[#0F6B50]/35 flex items-center gap-2.5 sm:gap-3 text-left transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F6B50]/30 focus:ring-offset-1",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 							className: "w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-4.5 h-4.5 sm:w-5 sm:h-5" })
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0",
+							className: "min-w-0 flex-1",
 							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-xs text-[#687E76] truncate",
-									children: "সক্রিয় শিক্ষার্থী"
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-xs text-[#687E76] truncate",
+										children: copy.activeStudents
+									}), /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-3.5 h-3.5 text-[#687E76] shrink-0" })]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "text-lg sm:text-xl font-bold font-mono tabular-nums text-[#11221B]",
-									children: [summary.totalStudents, " জন"]
+									children: [summary.totalStudents, copy.personUnit ? ` ${copy.personUnit}` : ""]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "text-[11px] text-[#0F6B50] font-medium truncate",
 									children: [
-										summary.totalClasses,
-										" ক্লাস · ",
-										summary.activeBatches,
-										" ব্যাচ"
+										copy.totalLabel,
+										" ",
+										summary.allStudentsCount,
+										copy.personUnit ? ` ${copy.personUnit}` : "",
+										" · ",
+										summary.totalBatches,
+										" ",
+										copy.batchesLabel
 									]
 								})
 							]
@@ -16571,36 +23326,109 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] flex items-center gap-2.5 sm:gap-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EAF2EE] text-[#445C53] flex items-center justify-center shrink-0",
+							className: "w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF2E6] text-[#EA580C] flex items-center justify-center shrink-0",
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(Wallet, { className: "w-4.5 h-4.5 sm:w-5 sm:h-5" })
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
 							children: [
 								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-xs text-[#687E76] truncate",
-									children: "নিট ক্যাশ ব্যালেন্স"
+									children: isViewingCurrentMonth ? copy.netCashProfit : copy.selectedMonthProfit
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 									className: "text-lg sm:text-xl font-bold font-mono tabular-nums text-[#11221B]",
-									children: formatCurrency(summary.netBalance)
+									children: formatCurrency(isViewingCurrentMonth ? summary.netBalance : viewedPeriodStats.netProfit)
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 									className: "text-[11px] text-[#687E76] truncate",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										isViewingCurrentMonth && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 											className: "hidden sm:inline",
 											children: [
-												"আজ ",
+												copy.today,
+												" ",
 												formatCurrency(summary.dailyIncome),
-												" · "
+												" ·",
+												" "
 											]
 										}),
-										"খরচ ",
-										formatCurrency(summary.totalExpense)
+										copy.expense,
+										" ",
+										formatCurrency(isViewingCurrentMonth ? summary.totalExpense : viewedPeriodStats.totalExpense)
 									]
 								})
 							]
 						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "grid grid-cols-3 gap-2 sm:gap-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onOpenDetail("collection", "six_months"),
+						className: "p-3 rounded-2xl bg-white border border-[#DCE6E1] hover:border-[#0F6B50]/40 text-left transition-colors cursor-pointer",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-[#687E76] truncate",
+								children: copy.sixMonthIncome
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm sm:text-base font-bold font-mono tabular-nums text-[#0F6B50] mt-0.5 truncate",
+								children: formatCurrency(summary.sixMonthIncome)
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[10px] sm:text-[11px] text-[#445C53] mt-0.5 truncate",
+								children: [
+									copy.potential,
+									" ",
+									formatCurrency(summary.sixMonthPotentialIncome)
+								]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onOpenDetail("collection", "year"),
+						className: "p-3 rounded-2xl bg-white border border-[#DCE6E1] hover:border-[#0F6B50]/40 text-left transition-colors cursor-pointer",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-[#687E76] truncate",
+								children: copy.yearlyIncome
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm sm:text-base font-bold font-mono tabular-nums text-[#11221B] mt-0.5 truncate",
+								children: formatCurrency(summary.yearlyIncome)
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[10px] sm:text-[11px] text-[#445C53] mt-0.5 truncate",
+								children: [
+									copy.potential,
+									" ",
+									formatCurrency(summary.yearlyPotentialIncome)
+								]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => onOpenDetail("collection", "all"),
+						className: "p-3 rounded-2xl bg-white border border-[#DCE6E1] hover:border-[#0F6B50]/40 text-left transition-colors cursor-pointer",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-[#687E76] truncate",
+								children: copy.allTimeCollected
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm sm:text-base font-bold font-mono tabular-nums text-[#0B533E] mt-0.5 truncate",
+								children: formatCurrency(summary.totalCollected)
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-[10px] sm:text-[11px] text-[#687E76] mt-0.5 truncate",
+								children: [data.payments.length, copy.transactionsUnit]
+							})
+						]
 					})
 				]
 			}),
@@ -16611,25 +23439,25 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 						type: "button",
 						onClick: onCollectFee,
 						className: "min-h-[46px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CreditCard, { className: "w-4 h-4 shrink-0" }), "পেমেন্ট গ্রহণ"]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CreditCard, { className: "w-4 h-4 shrink-0" }), copy.quickCollectFee]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onAddStudent,
 						className: "min-h-[46px] px-3 rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "w-4 h-4 shrink-0" }), "নতুন শিক্ষার্থী"]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "w-4 h-4 shrink-0" }), copy.quickAddStudent]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onAddExpense,
 						className: "min-h-[46px] px-3 rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4 shrink-0" }), "খরচ এন্ট্রি"]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "w-4 h-4 shrink-0" }), copy.quickAddExpense]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
 						onClick: onViewBatches,
 						className: "min-h-[46px] px-3 rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-4 h-4 shrink-0" }), "হাজিরা নিন"]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(BookOpen, { className: "w-4 h-4 shrink-0" }), copy.quickAttendance]
 					})
 				]
 			}),
@@ -16641,12 +23469,12 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 						className: "flex items-center justify-between px-0.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "text-base font-bold text-[#11221B]",
-							children: "বকেয়া শিক্ষার্থী"
+							children: copy.dueStudentsTitle
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onViewDueList,
 							className: "text-xs font-semibold text-[#0F6B50] hover:underline flex items-center gap-0.5 cursor-pointer",
-							children: ["সব দেখুন", /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-3.5 h-3.5" })]
+							children: [copy.viewAll, /* @__PURE__ */ import_jsx_runtime.jsx(ArrowUpRight, { className: "w-3.5 h-3.5" })]
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "bg-white rounded-2xl border border-[#DCE6E1] divide-y divide-[#EAF2EE] overflow-hidden",
@@ -16654,17 +23482,17 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 							className: "p-6 text-center space-y-2",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-sm font-semibold text-[#11221B]",
-								children: "এখনো কোনো শিক্ষার্থী যোগ করা হয়নি"
+								children: copy.noStudentsYet
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs text-[#687E76]",
-								children: "শুরু করতে প্রথমে ক্লাস ও ব্যাচ তৈরি করে শিক্ষার্থী ভর্তি করুন।"
+								children: copy.noStudentsHint
 							})]
 						}) : dueStudents.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "p-6 text-center text-sm text-[#0F6B50] font-medium",
-							children: "অভিনন্দন! এই মাসে কোনো শিক্ষার্থীর বকেয়া নেই।"
+							children: copy.allPaidCongrats
 						}) : dueStudents.map((st) => {
-							const due = getStudentDue(st, data.otherFeeItems);
-							const status = getStudentStatus(st, data.otherFeeItems);
+							const due = getStudentDue(st, data.otherFeeItems, activeMonthKey);
+							const status = getStudentStatus(st, data.otherFeeItems, activeMonthKey);
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => onSelectStudent(st.id),
@@ -16688,7 +23516,7 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 											children: [
 												st.className,
 												" · ",
-												getBatchName(data.batches, st.batchId)
+												getStudentBatchNames(data.batches, st)
 											]
 										})]
 									})]
@@ -16699,7 +23527,7 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 										children: formatCurrency(due)
 									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 										className: "text-[11px] text-[#687E76]",
-										children: status === "partial" ? "আংশিক বাকি" : "বকেয়া"
+										children: status === "partial" ? copy.partialDue : copy.due
 									})]
 								})]
 							}, st.id);
@@ -16711,25 +23539,25 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 						className: "flex items-center justify-between px-0.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 							className: "text-base font-bold text-[#11221B]",
-							children: "সক্রিয় ব্যাচ"
+							children: copy.activeBatchesTitle
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: onViewBatches,
 							className: "text-xs font-semibold text-[#0F6B50] hover:underline cursor-pointer",
-							children: "পরিচালনা"
+							children: copy.manage
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 						className: "space-y-2",
-						children: batchSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						children: activeBatchSummaries.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "p-6 rounded-2xl bg-white border border-[#DCE6E1] text-center space-y-1.5",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-sm font-semibold text-[#11221B]",
-								children: "এখনো কোনো ব্যাচ নেই"
+								children: batchSummaries.length === 0 ? copy.noBatchesYet : copy.noOpenBatches
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs text-[#687E76]",
-								children: "\"পরিচালনা\" বাটনে ক্লিক করে নতুন ক্লাস ও ব্যাচ তৈরি করুন।"
+								children: copy.createBatchHint
 							})]
-						}) : batchSummaries.slice(0, 3).map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						}) : activeBatchSummaries.slice(0, 3).map((item) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: onViewBatches,
 							className: "w-full p-3.5 rounded-2xl bg-white border border-[#DCE6E1] text-left hover:bg-[#F8FBFA] transition-colors cursor-pointer",
@@ -16741,7 +23569,7 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 										children: item.batch.name
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 										className: "text-xs font-bold font-mono text-[#0F6B50] shrink-0",
-										children: [item.studentCount, " জন"]
+										children: [item.studentCount, copy.personUnit ? ` ${copy.personUnit}` : ""]
 									})]
 								}),
 								/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
@@ -16757,7 +23585,7 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 									className: "w-full h-1.5 bg-[#EAF2EE] rounded-full mt-2 overflow-hidden",
 									children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "h-full bg-[#0F6B50] rounded-full transition-all",
+										className: "h-full bg-[#F97316] rounded-full transition-all",
 										style: { width: `${item.collectionRate}%` }
 									})
 								})
@@ -16768,12 +23596,18 @@ function DashboardView({ data, summary, batchSummaries, onCollectFee, onAddStude
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 				className: "space-y-2.5",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
-					className: "text-base font-bold text-[#11221B] px-0.5",
-					children: "সাম্প্রতিক পেমেন্ট"
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center justify-between px-0.5",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+						className: "text-base font-bold text-[#11221B]",
+						children: copy.recentPaymentsTitle
+					}), !isViewingCurrentMonth && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs font-semibold text-[#687E76]",
+						children: viewedMonthLabel
+					})]
 				}), recentPayments.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "bg-white rounded-2xl border border-[#DCE6E1] p-5 text-center text-xs text-[#687E76]",
-					children: "এখনো কোনো পেমেন্ট এন্ট্রি নেই।"
+					children: isViewingCurrentMonth ? copy.noPaymentsYet : copy.noEntriesForMonth
 				}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "grid grid-cols-1 md:grid-cols-2 gap-2.5",
 					children: recentPayments.map((pay) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -16886,12 +23720,22 @@ async function compressLogoFile(file) {
 		reader.readAsDataURL(file);
 	});
 }
-function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettings, onRolloverMonth, onRestoreBackup, onMarkBackupDone, onToast }) {
+function MoreView({ data, summary, notificationCount, onOpenNotifications, onUpdateSettings, onRolloverMonth, onRestoreBackup, onMarkBackupDone, onClearCollections, onClearDues, onClearAllFinancials, onFactoryReset, onResetMonthlyIncome, onResetYearlyIncome, onResetTotalIncome, onResetNetBalance, teachers, activeTeacherId, onSwitchTeacher, onCreateTeacher, onToast }) {
 	const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
 	const [form, setForm] = import_react.useState(data.settings);
-	const [nextMonth, setNextMonth] = import_react.useState(MONTH_OPTIONS.find((m) => m !== data.settings.activeMonthLabel) || MONTH_OPTIONS[0]);
+	const [newTeacherOpen, setNewTeacherOpen] = import_react.useState(false);
+	const [newTeacherName, setNewTeacherName] = import_react.useState("");
+	const [newTeacherPhone, setNewTeacherPhone] = import_react.useState("");
+	const currentMonthKey = data.settings.activeMonthKey || getLocalMonthKey();
+	const [nextMonthKey, setNextMonthKey] = import_react.useState(shiftMonthKey(currentMonthKey, 1));
 	const [confirmRollover, setConfirmRollover] = import_react.useState(false);
+	const lang = data.settings.language || "bn";
+	const themeMode = data.settings.themeMode || "light";
+	const copy = getCopy(lang);
+	const nextMonth = formatMonthLabel(nextMonthKey, "bn");
+	const nextMonthDisplay = formatMonthLabel(nextMonthKey, lang);
 	const [pendingRestore, setPendingRestore] = import_react.useState(null);
+	const [pendingReset, setPendingReset] = import_react.useState(null);
 	const [backupError, setBackupError] = import_react.useState(null);
 	const logoInputRef = import_react.useRef(null);
 	const backupInputRef = import_react.useRef(null);
@@ -16899,10 +23743,11 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 		e.preventDefault();
 		onUpdateSettings({
 			...form,
-			centerName: form.centerName.trim() || "হিসাবি",
+			centerName: form.centerName.trim() || "BatchFee",
 			directorName: form.directorName.trim(),
 			phone: form.phone.trim(),
 			address: form.address.trim(),
+			defaultPaymentDueDay: Math.min(31, Math.max(1, Math.round(Number(form.defaultPaymentDueDay) || 10))),
 			receiptNote: form.receiptNote.trim(),
 			smsTemplate: form.smsTemplate.trim() || "আসসালামু আলাইকুম {guardianName}। {centerName} থেকে জানানো যাচ্ছে যে, {studentName} ({className}, {batchName})-এর {month} পর্যন্ত পূর্বের বকেয়া {previousDue}, চলতি মাসের বেতন বাকি {currentTuitionDue}, অন্যান্য ফি বাকি {otherFeeDue} এবং মোট পরিশোধযোগ্য {totalDue}। অনুগ্রহ করে সুবিধাজনক সময়ে পরিশোধ করবেন। যোগাযোগ: {phone}"
 		});
@@ -16940,7 +23785,7 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
 		a.href = url;
-		a.download = `hishabi-backup-${getTodayISO()}.json`;
+		a.download = `batchfee-backup-${getTodayISO()}.json`;
 		document.body.appendChild(a);
 		a.click();
 		document.body.removeChild(a);
@@ -16984,7 +23829,7 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 						className: "min-w-0",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-sm font-bold text-[#0B533E]",
-							children: ["হিসাবি", " অ্যাপ ফোনে ইনস্টল করুন"]
+							children: ["BatchFee", " অ্যাপ ফোনে ইনস্টল করুন"]
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-xs text-[#445C53]",
 							children: isIOS ? "Safari-এর Share বাটন থেকে \"Add to Home Screen\" দিন।" : "ইন্টারনেট ছাড়াই দ্রুত ব্যবহার করতে হোম স্ক্রিনে রাখুন।"
@@ -17022,6 +23867,220 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 					className: "px-2.5 py-1 rounded-lg bg-[#FEECEC] text-[#B91C1C] text-xs font-bold font-mono shrink-0",
 					children: [notificationCount, "টি"]
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-4",
+				"data-no-i18n": "true",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-base font-bold text-[#11221B]",
+						children: copy.languageThemeTitle
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-[#687E76] mt-0.5 leading-relaxed",
+						children: copy.languageThemeDesc
+					})] }),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs font-bold text-[#445C53] flex items-center gap-1.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Globe, { className: "w-3.5 h-3.5 text-[#0F6B50]" }), copy.languageLabel]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-2 gap-2.5",
+							children: [{
+								id: "bn",
+								label: "বাংলা",
+								sub: "Bengali"
+							}, {
+								id: "en",
+								label: "English",
+								sub: "ইংরেজি"
+							}].map((opt) => {
+								const active = lang === opt.id;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										const updated = {
+											...data.settings,
+											language: opt.id
+										};
+										setForm((prev) => ({
+											...prev,
+											language: opt.id
+										}));
+										onUpdateSettings(updated);
+										onToast(getCopy(opt.id).languageChangedToast);
+									},
+									"aria-pressed": active,
+									className: `p-3 rounded-xl border text-left transition-colors cursor-pointer ${active ? "bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]" : "bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53] hover:bg-[#EAF2EE]"}`,
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm font-bold leading-tight",
+										children: opt.label
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] opacity-80 mt-0.5",
+										children: opt.sub
+									})]
+								}, opt.id);
+							})
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2 pt-2 border-t border-[#EAF2EE]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs font-bold text-[#445C53] flex items-center gap-1.5",
+							children: [themeMode === "dark" ? /* @__PURE__ */ import_jsx_runtime.jsx(Moon, { className: "w-3.5 h-3.5 text-[#0F6B50]" }) : themeMode === "system" ? /* @__PURE__ */ import_jsx_runtime.jsx(Monitor, { className: "w-3.5 h-3.5 text-[#0F6B50]" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Sun, { className: "w-3.5 h-3.5 text-[#0F6B50]" }), copy.themeLabel]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-3 gap-2",
+							children: [
+								{
+									id: "light",
+									label: copy.themeLight,
+									desc: copy.themeLightDesc,
+									Icon: Sun,
+									toast: copy.themeChangedLight
+								},
+								{
+									id: "dark",
+									label: copy.themeDark,
+									desc: copy.themeDarkDesc,
+									Icon: Moon,
+									toast: copy.themeChangedDark
+								},
+								{
+									id: "system",
+									label: copy.themeSystem,
+									desc: copy.themeSystemDesc,
+									Icon: Monitor,
+									toast: copy.themeChangedSystem
+								}
+							].map((opt) => {
+								const Icon = opt.Icon;
+								const active = themeMode === opt.id;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										const updated = {
+											...data.settings,
+											themeMode: opt.id
+										};
+										setForm((prev) => ({
+											...prev,
+											themeMode: opt.id
+										}));
+										onUpdateSettings(updated);
+										onToast(opt.toast);
+									},
+									"aria-pressed": active,
+									className: `p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col gap-1 ${active ? "bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]" : "bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53] hover:bg-[#EAF2EE]"}`,
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx(Icon, { className: "w-4 h-4 shrink-0" }),
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[11px] sm:text-xs font-bold leading-tight",
+											children: opt.label
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "hidden sm:block text-[10px] opacity-80 leading-snug",
+											children: opt.desc
+										})
+									]
+								}, opt.id);
+							})
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-start justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+								className: "text-base font-bold text-[#11221B]",
+								children: "শিক্ষক অ্যাকাউন্ট"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-[#687E76] mt-0.5",
+								children: "প্রত্যেক শিক্ষকের শিক্ষার্থী, ব্যাচ ও বেতন হিসাব আলাদাভাবে সংরক্ষিত থাকে।"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setNewTeacherOpen((prev) => !prev),
+							className: "min-h-[38px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "w-3.5 h-3.5" }), "নতুন শিক্ষক"]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 gap-2",
+						children: teachers.map((t) => {
+							const isCurrent = t.id === activeTeacherId;
+							return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									if (!isCurrent) onSwitchTeacher(t.id);
+								},
+								className: `px-3.5 py-2.5 rounded-xl border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${isCurrent ? "bg-[#F0F8F4] border-[#0F6B50]" : "bg-white border-[#DCE6E1] hover:bg-[#F8FBFA]"}`,
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-sm font-bold text-[#11221B] truncate",
+										children: t.name
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[11px] text-[#687E76] truncate font-mono",
+										children: t.phone || (isCurrent ? "সক্রিয় অ্যাকাউন্ট" : "সুইচ করতে ট্যাপ করুন")
+									})]
+								}), isCurrent && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "px-2 py-0.5 rounded-md bg-[#0F6B50] text-white text-[10px] font-bold flex items-center gap-1 shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "w-3 h-3" }), "সক্রিয়"]
+								})]
+							}, t.id);
+						})
+					}),
+					newTeacherOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+						onSubmit: (e) => {
+							e.preventDefault();
+							if (!newTeacherName.trim()) {
+								onToast("শিক্ষকের নাম লিখুন");
+								return;
+							}
+							onCreateTeacher(newTeacherName.trim(), newTeacherPhone.trim() || void 0);
+							setNewTeacherName("");
+							setNewTeacherPhone("");
+							setNewTeacherOpen(false);
+						},
+						className: "p-3.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] space-y-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: newTeacherName,
+								onChange: (e) => setNewTeacherName(e.target.value),
+								placeholder: "শিক্ষকের নাম *",
+								"aria-label": "নতুন শিক্ষকের নাম",
+								className: "w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-sm outline-none focus:border-[#0F6B50]"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "tel",
+								inputMode: "tel",
+								value: newTeacherPhone,
+								onChange: (e) => setNewTeacherPhone(e.target.value),
+								placeholder: "মোবাইল নম্বর (ঐচ্ছিক)",
+								"aria-label": "নতুন শিক্ষকের মোবাইল নম্বর",
+								className: "w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-sm font-mono outline-none focus:border-[#0F6B50]"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-end gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => setNewTeacherOpen(false),
+								className: "min-h-[38px] px-3.5 rounded-xl bg-white border border-[#DCE6E1] text-xs font-semibold text-[#445C53] cursor-pointer",
+								children: "বাতিল"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "submit",
+								className: "min-h-[38px] px-4 rounded-xl bg-[#0F6B50] text-white text-xs font-bold cursor-pointer",
+								children: "তৈরি ও চালু করুন"
+							})]
+						})]
+					})
+				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 				onSubmit: handleSaveSettings,
@@ -17156,20 +24215,42 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "space-y-1",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-							htmlFor: "set-receipt-note",
-							className: "text-xs font-semibold text-[#445C53]",
-							children: "রশিদের নিচের বার্তা"
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-							id: "set-receipt-note",
-							type: "text",
-							value: form.receiptNote,
-							onChange: (e) => setForm({
-								...form,
-								receiptNote: e.target.value
-							}),
-							className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+						className: "grid grid-cols-1 sm:grid-cols-3 gap-3",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								htmlFor: "set-due-day",
+								className: "text-xs font-semibold text-[#445C53]",
+								children: "ডিফল্ট বেতন দেওয়ার তারিখ (১–৩১)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								id: "set-due-day",
+								type: "number",
+								inputMode: "numeric",
+								min: 1,
+								max: 31,
+								value: form.defaultPaymentDueDay ?? 10,
+								onChange: (e) => setForm({
+									...form,
+									defaultPaymentDueDay: e.target.value ? Number(e.target.value) : 10
+								}),
+								className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm font-mono outline-none focus:border-[#0F6B50]"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "space-y-1 sm:col-span-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+								htmlFor: "set-receipt-note",
+								className: "text-xs font-semibold text-[#445C53]",
+								children: "রশিদের নিচের বার্তা"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								id: "set-receipt-note",
+								type: "text",
+								value: form.receiptNote,
+								onChange: (e) => setForm({
+									...form,
+									receiptNote: e.target.value
+								}),
+								className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+							})]
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17237,25 +24318,46 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 								className: "text-[#11221B]",
 								children: data.settings.activeMonthLabel
 							}),
-							"-এর অপরিশোধিত বেতন সকল সক্রিয় শিক্ষার্থীর পূর্বের বকেয়ায় যুক্ত হয়ে নতুন মাসের হিসাব শুরু হবে।"
+							"-এর মাসিক আদায় ",
+							/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								className: "text-[#0F6B50]",
+								children: "মোবাইলের ডিফল্ট টাইমজোন"
+							}),
+							" অনুযায়ী প্রতি মাসের ১ তারিখে এবং বাৎসরিক আয় প্রতি বছর ১ জানুয়ারিতে স্বয়ংক্রিয়ভাবে নতুন ০ থেকে শুরু হবে। পুরোনো সব পেমেন্ট রশিদ রিপোর্টে সুরক্ষিত থাকবে।"
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex flex-col sm:flex-row gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("select", {
-							"aria-label": "পরবর্তী মাস নির্বাচন",
-							value: nextMonth,
-							onChange: (e) => setNextMonth(e.target.value),
-							className: "flex-1 min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-sm outline-none focus:border-[#0F6B50]",
-							children: MONTH_OPTIONS.map((m) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-								value: m,
-								children: m
-							}, m))
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						className: "px-3 py-2 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] flex flex-wrap items-center justify-between gap-2 text-[11px]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+							className: "text-[#445C53] font-medium",
+							children: ["ডিভাইস টাইমজোন: ", /* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+								className: "font-mono text-[#11221B]",
+								children: getDeviceTimeZone()
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[#0F6B50] font-semibold",
+							children: "মাসিক ও বাৎসরিক অটো রিসেট চালু আছে"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(CalendarPeriodNavigator, {
+							monthKey: nextMonthKey,
+							onChangeMonthKey: setNextMonthKey,
+							lang,
+							showTimezone: false,
+							compact: true,
+							label: lang === "en" ? "Choose target month & year" : "টার্গেট মাস ও বছর নির্বাচন করুন"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: () => setConfirmRollover(true),
-							className: "px-5 min-h-[42px] rounded-xl bg-[#E3F2EC] text-[#0B533E] text-xs sm:text-sm font-bold cursor-pointer",
-							children: "নতুন মাস চালু করুন"
+							className: "w-full sm:w-auto px-5 min-h-[42px] rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs sm:text-sm font-bold cursor-pointer",
+							children: [
+								copy.rolloverButton,
+								" (",
+								nextMonthDisplay,
+								")"
+							]
 						})]
 					})
 				]
@@ -17305,30 +24407,187 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "bg-white rounded-2xl border border-[#F5C6C6] p-4 sm:p-5 space-y-3.5",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "w-8 h-8 rounded-xl bg-[#FEECEC] text-[#B91C1C] flex items-center justify-center shrink-0",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+								className: "text-sm sm:text-base font-bold text-[#11221B]",
+								children: "হিসাব ক্লিয়ার ও ব্যালেন্স জিরো (০)"
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-[11px] text-[#687E76]",
+								children: "ক্লিয়ার করার আগে চাইলে উপরের ব্যাকআপ ডাউনলোড করে সংরক্ষণ করতে পারেন।"
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-2 sm:grid-cols-5 gap-2",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[10px] text-[#687E76]",
+									children: "নিট মুনাফা / ক্যাশ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm font-bold font-mono tabular-nums text-[#11221B]",
+									children: formatCurrency(summary.netBalance)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[10px] text-[#687E76]",
+									children: "মাসিক আয়"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm font-bold font-mono tabular-nums text-[#0F6B50]",
+									children: formatCurrency(summary.monthlyIncome)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[10px] text-[#687E76]",
+									children: "বাৎসরিক আয়"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm font-bold font-mono tabular-nums text-[#0F6B50]",
+									children: formatCurrency(summary.yearlyIncome)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[10px] text-[#687E76]",
+									children: "মোট আয় / সংগ্রহ"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm font-bold font-mono tabular-nums text-[#11221B]",
+									children: formatCurrency(summary.totalCollected)
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-[#FEECEC]/60 border border-[#F5C6C6]",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-[10px] text-[#B91C1C]",
+									children: "মোট বকেয়া"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "text-xs sm:text-sm font-bold font-mono tabular-nums text-[#B91C1C]",
+									children: formatCurrency(summary.totalDue)
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2 pt-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[11px] font-bold text-[#445C53]",
+							children: "নির্দিষ্ট হিসাব আলাদাভাবে ০ করুন (রশিদ ও ইতিহাস মুছবে না)"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setPendingReset("monthly_only"),
+									className: "min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "মাসিক আয় ০ করুন" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] text-[#0F6B50] font-mono font-bold shrink-0",
+										children: formatCurrency(summary.monthlyIncome)
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setPendingReset("yearly_only"),
+									className: "min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "বাৎসরিক আয় ০ করুন" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] text-[#0F6B50] font-mono font-bold shrink-0",
+										children: formatCurrency(summary.yearlyIncome)
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setPendingReset("total_only"),
+									className: "min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "মোট আয় ০ করুন" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] text-[#11221B] font-mono font-bold shrink-0",
+										children: formatCurrency(summary.totalCollected)
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => setPendingReset("net_only"),
+									className: "min-h-[42px] px-3.5 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#EAF2EE] text-[#11221B] text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "নেট মুনাফা / ক্যাশ ০ করুন" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] text-[#11221B] font-mono font-bold shrink-0",
+										children: formatCurrency(summary.netBalance)
+									})]
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-2 pt-2 border-t border-[#F1E2E2]",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-[11px] font-bold text-[#B91C1C]",
+							children: "স্থায়ীভাবে রেকর্ড মুছে ০ করুন"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => setPendingReset("collections"),
+								className: "min-h-[44px] px-3.5 rounded-xl border border-[#DCE6E1] bg-[#F8FBFA] hover:bg-[#EAF2EE] text-[#11221B] text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2 transition-colors cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "আয়, খরচ ও সংগ্রহ ০ করুন" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[10px] text-[#687E76] font-mono shrink-0",
+									children: [data.payments.length + data.expenses.length, "টি"]
+								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => setPendingReset("dues"),
+								className: "min-h-[44px] px-3.5 rounded-xl border border-[#DCE6E1] bg-[#F8FBFA] hover:bg-[#EAF2EE] text-[#11221B] text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-2 transition-colors cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "সকল বকেয়া ০ করুন" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[10px] text-[#B91C1C] font-mono shrink-0",
+									children: formatCurrency(summary.totalDue)
+								})]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setPendingReset("all_finances"),
+							className: "min-h-[46px] px-4 rounded-xl bg-[#B91C1C] hover:opacity-90 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-opacity cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, { className: "w-4 h-4" }), "সব হিসাব ও বকেয়া ০ করুন"]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => setPendingReset("factory"),
+							className: "min-h-[46px] px-4 rounded-xl border border-[#F5C6C6] bg-[#FEECEC] hover:bg-[#FBD6D6] text-[#B91C1C] text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" }), "সম্পূর্ণ অ্যাপ রিসেট (সব মুছুন)"]
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 flex items-center gap-3.5",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-					src: "/hishabi-logo.png",
-					alt: `${APP_NAME_BN} (${APP_NAME_EN})`,
-					className: "w-12 h-12 rounded-xl object-contain bg-white border border-[#DCE6E1] shrink-0"
+					src: "/batchfee-logo.png",
+					alt: APP_NAME_EN,
+					className: "w-14 h-14 rounded-2xl object-contain shrink-0"
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "min-w-0",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-sm font-bold text-[#11221B]",
-							children: [
-								APP_NAME_BN,
-								" (",
-								APP_NAME_EN,
-								")"
-							]
+							className: "text-base font-bold text-[#11221B]",
+							children: ["Batch", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[#F97316]",
+								children: "Fee"
+							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 							className: "text-xs text-[#687E76] mt-0.5",
-							children: [
-								"সংস্করণ ",
-								APP_VERSION,
-								" · সম্পূর্ণ অফলাইন কোচিং ও শিক্ষার্থী হিসাব ব্যবস্থাপনা"
-							]
+							children: ["Smart Fee Management · সংস্করণ ", APP_VERSION]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 							className: "text-[11px] text-[#0F6B50] font-medium mt-0.5",
@@ -17358,43 +24617,145 @@ function MoreView({ data, notificationCount, onOpenNotifications, onUpdateSettin
 					setPendingRestore(null);
 				},
 				onCancel: () => setPendingRestore(null)
+			}),
+			pendingReset === "monthly_only" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "মাসিক আয় ০ করবেন?",
+				description: `এই মাসের (${data.settings.activeMonthLabel}) মাসিক আয় (${formatCurrency(summary.monthlyIncome)}) এখন ০ হবে এবং পরের পেমেন্ট থেকে নতুন করে হিসাব হবে। পুরোনো রশিদ, ৬ মাস ও বাৎসরিক আয় অক্ষত থাকবে।`,
+				confirmLabel: "হ্যাঁ, ০ করুন",
+				danger: false,
+				onConfirm: () => {
+					onResetMonthlyIncome();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "yearly_only" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "বাৎসরিক আয় ০ করবেন?",
+				description: `চলতি বছরের বাৎসরিক আয় (${formatCurrency(summary.yearlyIncome)}) এখন ০ হবে। নতুন বছর (১ জানুয়ারি) শুরু হলে এটি আবার স্বয়ংক্রিয়ভাবে ০ থেকে হিসাব হবে। পুরোনো রশিদ অক্ষত থাকবে।`,
+				confirmLabel: "হ্যাঁ, ০ করুন",
+				danger: false,
+				onConfirm: () => {
+					onResetYearlyIncome();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "total_only" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "মোট আয় ০ করবেন?",
+				description: `সর্বমোট আয় (${formatCurrency(summary.totalCollected)}) এখন ০ হবে এবং এরপরের পেমেন্ট থেকে নতুন করে গণনা হবে। শিক্ষার্থীর রশিদ ও বকেয়া অক্ষত থাকবে।`,
+				confirmLabel: "হ্যাঁ, ০ করুন",
+				danger: false,
+				onConfirm: () => {
+					onResetTotalIncome();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "net_only" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "নেট মুনাফা / ক্যাশ ০ করবেন?",
+				description: `বর্তমান নেট মুনাফা / ক্যাশ (${formatCurrency(summary.netBalance)}) এখন ০ হবে। এরপর নতুন আয় বাড়বে ও খরচ কমবে ০ থেকে। কোনো রশিদ বা শিক্ষার্থীর তথ্য মুছবে না।`,
+				confirmLabel: "হ্যাঁ, ০ করুন",
+				danger: false,
+				onConfirm: () => {
+					onResetNetBalance();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "collections" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "আয়, খরচ ও সংগ্রহ ০ করবেন?",
+				description: `সব পেমেন্ট (${data.payments.length}টি) ও খরচ (${data.expenses.length}টি) মুছে নিট ক্যাশ, মাসিক আয়, ৬ মাসের আয়, বাৎসরিক আয় এবং মোট সংগ্রহ ০ হবে। শিক্ষার্থী ও ব্যাচ অক্ষত থাকবে।`,
+				confirmLabel: "হ্যাঁ, ০ করুন",
+				danger: true,
+				onConfirm: () => {
+					onClearCollections();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "dues" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "সকল বকেয়া ০ করবেন?",
+				description: `সকল শিক্ষার্থীর পূর্বের ও চলতি মাসের (${data.settings.activeMonthLabel}) বেতন বকেয়া এবং অপরিশোধিত অন্যান্য ফি ০ হবে (${formatCurrency(summary.totalDue)} → ৳ 0)। আগামী মাস থেকে নতুন বেতন স্বাভাবিকভাবে হিসাব হবে।`,
+				confirmLabel: "হ্যাঁ, বকেয়া ০ করুন",
+				danger: true,
+				onConfirm: () => {
+					onClearDues();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "all_finances" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "সব হিসাব ও বকেয়া ০ করবেন?",
+				description: "নিট ক্যাশ, মাসিক আয়, ৬ মাসের আয়, বাৎসরিক আয়, সকল সংগ্রহ/পেমেন্ট, খরচ, অন্যান্য ফি এবং সব শিক্ষার্থীর বকেয়া মুছে সম্পূর্ণ ৳ 0 করা হবে। শুধু ক্লাস, ব্যাচ, শিক্ষার্থী ও সেটিংস অক্ষত থাকবে।",
+				confirmLabel: "হ্যাঁ, সব ০ করুন",
+				danger: true,
+				onConfirm: () => {
+					onClearAllFinancials();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
+			}),
+			pendingReset === "factory" && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: "সম্পূর্ণ অ্যাপ রিসেট করবেন?",
+				description: "সকল শিক্ষার্থী, ক্লাস, ব্যাচ, হাজিরা, পেমেন্ট, খরচ, অন্যান্য ফি ও বকেয়া স্থায়ীভাবে মুছে অ্যাপটি একদম নতুন অবস্থায় চলে যাবে। শুধু প্রতিষ্ঠানের নাম, লোগো ও ঠিকানা সংরক্ষিত থাকবে।",
+				confirmLabel: "হ্যাঁ, সব মুছে ফেলুন",
+				danger: true,
+				onConfirm: () => {
+					onFactoryReset();
+					setPendingReset(null);
+				},
+				onCancel: () => setPendingReset(null)
 			})
 		]
 	});
 }
 // src/components/views/StudentFormModal.tsx
 function StudentFormModal({ classes, batches, initialStudent, onSave, onClose }) {
-	const defaultBatch = initialStudent ? batches.find((b) => b.id === initialStudent.batchId) || batches[0] : batches[0];
-	const defaultClass = initialStudent ? classes.find((c) => c.id === initialStudent.classId) || classes[0] : classes.find((c) => c.id === defaultBatch?.classId) || classes[0];
+	const initialEnrollments = import_react.useMemo(() => initialStudent ? getStudentEnrollments(initialStudent) : [], [initialStudent]);
+	const initialEnrolledIds = import_react.useMemo(() => new Set(initialEnrollments.map((e) => e.batchId)), [initialEnrollments]);
+	const selectableBatches = import_react.useMemo(() => batches.filter((b) => isBatchActive(b) || initialEnrolledIds.has(b.id)), [batches, initialEnrolledIds]);
 	const [name, setName] = import_react.useState(initialStudent?.name || "");
-	const [classId, setClassId] = import_react.useState(defaultClass?.id || "");
-	const [batchId, setBatchId] = import_react.useState(defaultBatch?.id || "");
 	const [joinedDate, setJoinedDate] = import_react.useState(initialStudent?.joinedDate || getTodayISO());
-	const [monthlyFee, setMonthlyFee] = import_react.useState(String(initialStudent?.monthlyFee ?? defaultBatch?.monthlyFee ?? 1500));
+	const [selectedBatchFees, setSelectedBatchFees] = import_react.useState(() => {
+		const map = {};
+		if (initialStudent) for (const e of initialEnrollments) map[e.batchId] = String(e.monthlyFee);
+		else {
+			const firstActive = batches.find(isBatchActive);
+			if (firstActive) map[firstActive.id] = String(firstActive.monthlyFee);
+		}
+		return map;
+	});
 	const [previousDue, setPreviousDue] = import_react.useState(String(initialStudent?.previousDue ?? 0));
-	const [studentPhone, setStudentPhone] = import_react.useState(initialStudent?.studentPhone || "");
-	const [guardianName, setGuardianName] = import_react.useState(initialStudent?.guardianName || "");
+	const [paymentDueDay, setPaymentDueDay] = import_react.useState(initialStudent?.paymentDueDay ? String(initialStudent.paymentDueDay) : "");
+	const [fatherName, setFatherName] = import_react.useState(initialStudent?.fatherName || initialStudent?.guardianName || "");
 	const [guardianRelation, setGuardianRelation] = import_react.useState(initialStudent?.guardianRelation || "বাবা");
 	const [phone, setPhone] = import_react.useState(initialStudent?.phone || "");
+	const [studentPhone, setStudentPhone] = import_react.useState(initialStudent?.studentPhone || "");
 	const [address, setAddress] = import_react.useState(initialStudent?.address || "");
 	const [error, setError] = import_react.useState(null);
-	const classBatches = batches.filter((b) => b.classId === classId);
-	const availableBatches = classBatches.length > 0 ? classBatches : batches;
-	const handleClassChange = (nextClassId) => {
-		setClassId(nextClassId);
-		const matching = batches.filter((b) => b.classId === nextClassId);
-		if (matching.length > 0) {
-			setBatchId(matching[0].id);
-			if (!initialStudent) setMonthlyFee(String(matching[0].monthlyFee));
-		}
+	const selectedBatchIds = Object.keys(selectedBatchFees);
+	const totalMonthlyFee = selectedBatchIds.reduce((sum, id) => {
+		const val = Number(selectedBatchFees[id]);
+		return sum + (Number.isFinite(val) && val > 0 ? Math.round(val) : 0);
+	}, 0);
+	const toggleBatch = (batch) => {
+		setSelectedBatchFees((prev) => {
+			if (batch.id in prev) {
+				const next = { ...prev };
+				delete next[batch.id];
+				return next;
+			}
+			return {
+				...prev,
+				[batch.id]: String(batch.monthlyFee)
+			};
+		});
 	};
-	const handleBatchChange = (nextBatchId) => {
-		setBatchId(nextBatchId);
-		const chosen = batches.find((b) => b.id === nextBatchId);
-		if (chosen) {
-			setClassId(chosen.classId);
-			if (!initialStudent) setMonthlyFee(String(chosen.monthlyFee));
-		}
+	const updateBatchFee = (batchId, feeStr) => {
+		setSelectedBatchFees((prev) => ({
+			...prev,
+			[batchId]: feeStr
+		}));
 	};
 	const handleSubmit = (e) => {
 		e.preventDefault();
@@ -17402,43 +24763,52 @@ function StudentFormModal({ classes, batches, initialStudent, onSave, onClose })
 			setError("শিক্ষার্থীর নাম লিখুন।");
 			return;
 		}
-		if (!batchId) {
-			setError("শিক্ষার্থী যোগ করার আগে \"ব্যাচ\" ট্যাব থেকে একটি ক্লাস ও ব্যাচ তৈরি করুন।");
+		if (selectedBatchIds.length === 0) {
+			setError("অন্তত একটি ব্যাচ নির্বাচন করুন। ব্যাচ না থাকলে \"ব্যাচ\" ট্যাব থেকে আগে ব্যাচ তৈরি করুন।");
 			return;
 		}
-		const feeNum = Number(monthlyFee);
-		if (!Number.isFinite(feeNum) || feeNum <= 0) {
-			setError("সঠিক মাসিক বেতনের পরিমাণ লিখুন।");
-			return;
+		const enrollments = [];
+		for (const id of selectedBatchIds) {
+			const feeNum = Number(selectedBatchFees[id]);
+			if (!Number.isFinite(feeNum) || feeNum <= 0) {
+				const bName = batches.find((b) => b.id === id)?.name || "নির্বাচিত ব্যাচ";
+				setError(`"${bName}" ব্যাচের জন্য সঠিক মাসিক বেতনের পরিমাণ লিখুন।`);
+				return;
+			}
+			enrollments.push({
+				batchId: id,
+				monthlyFee: Math.round(feeNum),
+				joinedDate: initialEnrollments.find((item) => item.batchId === id)?.joinedDate || joinedDate || getTodayISO()
+			});
 		}
 		const dueNum = Number(previousDue || 0);
 		if (!Number.isFinite(dueNum) || dueNum < 0) {
 			setError("পূর্বের বকেয়া ঋণাত্মক হতে পারবে না।");
 			return;
 		}
-		if (!guardianName.trim()) {
-			setError("অভিভাবকের নাম লিখুন।");
-			return;
-		}
 		if (!phone.trim() || phone.trim().length < 8) {
-			setError("সঠিক অভিভাবকের মোবাইল নম্বর লিখুন।");
+			setError("সঠিক মোবাইল নম্বর লিখুন।");
 			return;
 		}
-		const chosenClass = classes.find((c) => c.id === classId);
-		const chosenBatch = batches.find((b) => b.id === batchId);
+		const primaryBatch = batches.find((b) => b.id === enrollments[0].batchId);
+		const chosenClass = classes.find((c) => c.id === primaryBatch?.classId) || classes.find((c) => c.id === initialStudent?.classId);
+		const cleanFather = fatherName.trim();
 		setError(null);
 		onSave({
 			name: name.trim(),
-			classId: chosenClass?.id || chosenBatch?.classId || classId,
-			className: chosenClass?.name || chosenBatch?.className || "সাধারণ শ্রেণি",
-			batchId,
-			monthlyFee: Math.round(feeNum),
+			classId: chosenClass?.id || primaryBatch?.classId || "",
+			className: chosenClass?.name || primaryBatch?.className || "সাধারণ শ্রেণি",
+			batchId: enrollments[0].batchId,
+			batchEnrollments: enrollments,
+			monthlyFee: enrollments.reduce((sum, item) => sum + item.monthlyFee, 0),
 			previousDue: Math.round(dueNum),
+			paymentDueDay: paymentDueDay.trim() && Number.isFinite(Number(paymentDueDay)) ? Math.min(31, Math.max(1, Math.round(Number(paymentDueDay)))) : void 0,
 			joinedDate: joinedDate || getTodayISO(),
-			studentPhone: studentPhone.trim() || void 0,
-			guardianName: guardianName.trim(),
+			fatherName: cleanFather || void 0,
+			guardianName: cleanFather,
 			guardianRelation: guardianRelation.trim() || "বাবা",
 			phone: phone.trim(),
+			studentPhone: studentPhone.trim() || void 0,
 			address: address.trim() || void 0
 		});
 	};
@@ -17506,58 +24876,101 @@ function StudentFormModal({ classes, batches, initialStudent, onSave, onClose })
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "grid grid-cols-1 sm:grid-cols-2 gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									htmlFor: "st-class",
-									className: "text-xs font-semibold text-[#445C53]",
-									children: "ক্লাস নির্বাচন *"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									id: "st-class",
-									value: classId,
-									onChange: (e) => handleClassChange(e.target.value),
-									className: "w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] bg-white outline-none focus:border-[#0F6B50]",
-									children: classes.map((c) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: c.id,
-										children: c.name
-									}, c.id))
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									htmlFor: "st-batch",
-									className: "text-xs font-semibold text-[#445C53]",
-									children: "ব্যাচ নির্বাচন *"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
-									id: "st-batch",
-									value: batchId,
-									onChange: (e) => handleBatchChange(e.target.value),
-									className: "w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] bg-white outline-none focus:border-[#0F6B50]",
-									children: availableBatches.map((b) => /* @__PURE__ */ import_jsx_runtime.jsx("option", {
-										value: b.id,
-										children: b.name
-									}, b.id))
-								})]
-							})]
+							className: "space-y-2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-semibold text-[#445C53]",
+										children: "ব্যাচ নির্বাচন ও মাসিক বেতন *"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] text-[#0F6B50] font-semibold",
+										children: "একাধিক ব্যাচ যোগ করা যাবে"
+									})]
+								}),
+								selectableBatches.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "p-3.5 rounded-xl bg-[#FEF3E2] border border-[#B45309]/20 text-xs text-[#92400E] font-medium",
+									children: [
+										"কোনো চালু ব্যাচ পাওয়া যায়নি। শিক্ষার্থী ভর্তির আগে ",
+										/* @__PURE__ */ import_jsx_runtime.jsx("strong", { children: "ব্যাচ" }),
+										" ট্যাব থেকে অন্তত একটি ব্যাচ তৈরি বা চালু করুন।"
+									]
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "space-y-2 max-h-[220px] overflow-y-auto pr-0.5",
+									children: selectableBatches.map((batch) => {
+										const isSelected = batch.id in selectedBatchFees;
+										const closed = !isBatchActive(batch);
+										return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: `p-3 rounded-xl border transition-colors ${isSelected ? "bg-[#F0F8F4] border-[#0F6B50]" : "bg-white border-[#DCE6E1] hover:border-[#0F6B50]/40"}`,
+											children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "flex items-center justify-between gap-2.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+													type: "button",
+													onClick: () => toggleBatch(batch),
+													"aria-pressed": isSelected,
+													className: "flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: `w-5 h-5 rounded-md flex items-center justify-center border shrink-0 transition-colors ${isSelected ? "bg-[#0F6B50] border-[#0F6B50] text-white" : "bg-white border-[#B9CCC4]"}`,
+														children: isSelected && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" })
+													}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+														className: "min-w-0",
+														children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+															className: "text-sm font-bold text-[#11221B] truncate",
+															children: [batch.name, closed && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+																className: "ml-1.5 text-[10px] font-semibold text-[#687E76]",
+																children: "(বন্ধ)"
+															})]
+														}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+															className: "text-[11px] text-[#687E76] truncate",
+															children: [
+																batch.className,
+																" · ",
+																batch.time || "নির্ধারিত সময়"
+															]
+														})]
+													})]
+												}), !isSelected ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "text-xs font-mono font-semibold text-[#687E76] shrink-0",
+													children: formatCurrency(batch.monthlyFee)
+												}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center gap-1 shrink-0",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+														htmlFor: `batch-fee-${batch.id}`,
+														className: "text-[11px] font-semibold text-[#0B533E]",
+														children: "৳"
+													}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+														id: `batch-fee-${batch.id}`,
+														type: "number",
+														inputMode: "numeric",
+														"aria-label": `${batch.name} ব্যাচের মাসিক বেতন`,
+														value: selectedBatchFees[batch.id],
+														onChange: (e) => updateBatchFee(batch.id, e.target.value),
+														className: "w-24 px-2 py-1.5 rounded-lg border border-[#0F6B50]/40 bg-white text-sm font-mono font-bold text-[#11221B] text-right outline-none focus:border-[#0F6B50]"
+													})]
+												})]
+											})
+										}, batch.id);
+									})
+								}),
+								selectedBatchIds.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-3.5 py-2.5 rounded-xl bg-[#E3F2EC] border border-[#0F6B50]/15 flex items-center justify-between gap-2 text-xs",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-[#0B533E] font-semibold",
+										children: [
+											"মোট মাসিক বেতন (",
+											selectedBatchIds.length,
+											"টি ব্যাচ)"
+										]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-sm font-bold font-mono tabular-nums text-[#0B533E]",
+										children: formatCurrency(totalMonthlyFee)
+									})]
+								})
+							]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "grid grid-cols-2 gap-3",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "space-y-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
-									htmlFor: "st-fee",
-									className: "text-xs font-semibold text-[#445C53]",
-									children: "মাসিক বেতন (৳) *"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
-									id: "st-fee",
-									type: "number",
-									inputMode: "numeric",
-									value: monthlyFee,
-									onChange: (e) => setMonthlyFee(e.target.value),
-									className: "w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]"
-								})]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-1",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 									htmlFor: "st-due",
@@ -17571,6 +24984,23 @@ function StudentFormModal({ classes, batches, initialStudent, onSave, onClose })
 									onChange: (e) => setPreviousDue(e.target.value),
 									className: "w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]"
 								})]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									htmlFor: "st-dueday",
+									className: "text-xs font-semibold text-[#445C53]",
+									children: "বেতনের তারিখ (১–৩১, ঐচ্ছিক)"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									id: "st-dueday",
+									type: "number",
+									inputMode: "numeric",
+									min: 1,
+									max: 31,
+									value: paymentDueDay,
+									onChange: (e) => setPaymentDueDay(e.target.value),
+									placeholder: "যেমন: 10",
+									className: "w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold text-[#11221B] outline-none focus:border-[#0F6B50]"
+								})]
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17580,12 +25010,12 @@ function StudentFormModal({ classes, batches, initialStudent, onSave, onClose })
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 									htmlFor: "st-guardian",
 									className: "text-xs font-semibold text-[#445C53]",
-									children: "অভিভাবকের নাম *"
+									children: "পিতার / অভিভাবকের নাম (ঐচ্ছিক)"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									id: "st-guardian",
 									type: "text",
-									value: guardianName,
-									onChange: (e) => setGuardianName(e.target.value),
+									value: fatherName,
+									onChange: (e) => setFatherName(e.target.value),
 									placeholder: "যেমন: মো. করিম",
 									className: "w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] outline-none focus:border-[#0F6B50]"
 								})]
@@ -17624,7 +25054,7 @@ function StudentFormModal({ classes, batches, initialStudent, onSave, onClose })
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 									htmlFor: "st-phone",
 									className: "text-xs font-semibold text-[#445C53]",
-									children: "অভিভাবকের মোবাইল *"
+									children: "মোবাইল নম্বর *"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									id: "st-phone",
 									type: "tel",
@@ -17639,7 +25069,7 @@ function StudentFormModal({ classes, batches, initialStudent, onSave, onClose })
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
 									htmlFor: "st-sphone",
 									className: "text-xs font-semibold text-[#445C53]",
-									children: "শিক্ষার্থীর মোবাইল (ঐচ্ছিক)"
+									children: "বিকল্প মোবাইল (ঐচ্ছিক)"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
 									id: "st-sphone",
 									type: "tel",
@@ -17691,9 +25121,14 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 	const [confirmDeleteStudent, setConfirmDeleteStudent] = import_react.useState(false);
 	const [confirmReversePaymentId, setConfirmReversePaymentId] = import_react.useState(null);
 	const [transferOpen, setTransferOpen] = import_react.useState(false);
-	const [targetBatchId, setTargetBatchId] = import_react.useState(data.batches.find((b) => b.id !== student.batchId)?.id || student.batchId);
+	const enrollments = getStudentEnrollments(student);
+	const enrolledBatchIds = new Set(enrollments.map((e) => e.batchId));
+	const availableTransferBatches = data.batches.filter((b) => isBatchActive(b) && !enrolledBatchIds.has(b.id));
+	const [sourceBatchId, setSourceBatchId] = import_react.useState(enrollments[0]?.batchId || student.batchId);
+	const [targetBatchId, setTargetBatchId] = import_react.useState(availableTransferBatches[0]?.id || "");
 	const [updateFee, setUpdateFee] = import_react.useState(true);
 	const ledger = computeStudentLedgerSummary(data, student);
+	const monthTracking = computeStudentMonthlyTracking(data, student);
 	const att = getStudentAttendanceStats(student.id, data.attendance);
 	const allStudentPayments = data.payments.filter((p) => p.studentId === student.id);
 	const visiblePayments = historyTab === "all" ? allStudentPayments : allStudentPayments.filter((p) => p.feeType === historyTab);
@@ -17768,7 +25203,7 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 										children: [
 											student.className,
 											" · ",
-											getBatchName(data.batches, student.batchId)
+											getStudentBatchNames(data.batches, student)
 										]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
@@ -17799,10 +25234,12 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 								/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									onClick: () => {
-										setTargetBatchId(data.batches.find((b) => b.id !== student.batchId)?.id || student.batchId);
+										const defaultSrc = enrollments[0]?.batchId || student.batchId;
+										setSourceBatchId(defaultSrc);
+										setTargetBatchId(data.batches.find((b) => isBatchActive(b) && b.id !== defaultSrc)?.id || "");
 										setTransferOpen(true);
 									},
-									disabled: data.batches.length < 2,
+									disabled: data.batches.filter(isBatchActive).length < 2 && enrollments.length < 2,
 									className: "min-h-[42px] rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#EAF2EE] disabled:opacity-50 cursor-pointer",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(ArrowRightLeft, { className: "w-3.5 h-3.5 shrink-0" }), "ব্যাচ বদল"]
 								}),
@@ -17817,19 +25254,62 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "px-4 py-3 rounded-2xl bg-white border border-[#DCE6E1] flex items-center justify-between gap-3",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-							className: "text-xs text-[#687E76]",
-							children: [
-								"অভিভাবক (",
-								student.guardianRelation,
-								")"
-							]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-							className: "text-sm font-bold text-[#11221B]",
-							children: student.guardianName
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "text-sm font-mono font-semibold text-[#445C53] tabular-nums",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-xs text-[#687E76]",
+								children: [
+									"পিতা / অভিভাবক (",
+									student.guardianRelation,
+									")"
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-sm font-bold text-[#11221B] truncate",
+								children: student.guardianName || student.fatherName || "উল্লেখ করা হয়নি"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-sm font-mono font-semibold text-[#445C53] tabular-nums shrink-0",
 							children: student.phone
+						})]
+					}),
+					enrollments.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] space-y-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+								className: "text-sm font-bold text-[#11221B]",
+								children: [
+									"ভর্তিকৃত ব্যাচ সমূহ (",
+									enrollments.length,
+									"টি)"
+								]
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: onEditStudent,
+								className: "text-xs font-semibold text-[#0F6B50] hover:underline cursor-pointer no-print",
+								children: "ব্যাচ যোগ / পরিবর্তন"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "grid grid-cols-1 sm:grid-cols-2 gap-2",
+							children: enrollments.map((enr) => {
+								const bt = data.batches.find((b) => b.id === enr.batchId);
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-3.5 py-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-xs font-bold text-[#11221B] truncate",
+											children: [bt ? bt.name : "মুছে ফেলা ব্যাচ", bt && !isBatchActive(bt) ? " (বন্ধ)" : ""]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[11px] text-[#687E76] truncate",
+											children: bt ? `${bt.className} · ${bt.time}` : "পুরোনো রেকর্ড"
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+										className: "text-xs font-bold font-mono text-[#0F6B50] shrink-0",
+										children: [formatCurrency(enr.monthlyFee), "/মাস"]
+									})]
+								}, enr.batchId);
+							})
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -17975,6 +25455,118 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "p-4 rounded-2xl bg-white border border-[#DCE6E1] space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h2", {
+									className: "text-sm font-bold text-[#11221B]",
+									children: [
+										"মাসভিত্তিক বেতনের হিসাব (",
+										monthTracking.totalMonthsElapsed,
+										" মাস)"
+									]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									className: "text-[11px] font-mono text-[#687E76]",
+									children: ["মোট আদায় ", formatCurrency(monthTracking.totalCollectedAllTime)]
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "p-2.5 rounded-xl bg-[#E3F2EC] border border-[#0F6B50]/15",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#0B533E]",
+											children: "পরিশোধিত মাস"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-base font-bold font-mono text-[#0B533E] mt-0.5",
+											children: [monthTracking.paidMonthsCount, " মাস"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "p-2.5 rounded-xl bg-[#FEECEC] border border-[#B91C1C]/15",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#B91C1C]",
+											children: "বাকি মাস"
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-base font-bold font-mono text-[#B91C1C] mt-0.5",
+											children: [monthTracking.dueMonthsCount, " মাস"]
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#687E76]",
+											children: "মোট আদায়"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-sm sm:text-base font-bold font-mono text-[#0F6B50] mt-0.5",
+											children: formatCurrency(monthTracking.totalCollectedAllTime)
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "p-2.5 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-[#687E76]",
+											children: "মোট বকেয়া"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: `text-sm sm:text-base font-bold font-mono mt-0.5 ${monthTracking.totalDueAll > 0 ? "text-[#B91C1C]" : "text-[#0F6B50]"}`,
+											children: formatCurrency(monthTracking.totalDueAll)
+										})]
+									})
+								]
+							}),
+							monthTracking.months.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "divide-y divide-[#EAF2EE] border border-[#EAF2EE] rounded-xl max-h-[260px] overflow-y-auto",
+								children: monthTracking.months.map((m) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "px-3 py-2.5 flex items-center justify-between gap-2 text-xs",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-1.5 flex-wrap",
+											children: [
+												/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "font-bold text-[#11221B]",
+													children: m.label
+												}),
+												m.isCurrent && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "px-1.5 py-0.5 rounded bg-[#EAF2EE] text-[#0B533E] text-[10px] font-semibold",
+													children: "চলতি"
+												}),
+												m.isAdvance && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+													className: "px-1.5 py-0.5 rounded bg-[#E0E7FF] text-[#3730A3] text-[10px] font-semibold",
+													children: "অগ্রিম"
+												})
+											]
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+											className: "text-[11px] font-mono text-[#687E76] mt-0.5",
+											children: [
+												"জমা ",
+												formatCurrency(m.paid),
+												" / ",
+												formatCurrency(m.expected)
+											]
+										})]
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex items-center gap-2 shrink-0",
+										children: m.status === "paid" ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "px-2 py-1 rounded-lg bg-[#E3F2EC] text-[#0B533E] text-[11px] font-bold",
+											children: "পরিশোধিত"
+										}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: `text-[11px] font-bold font-mono ${m.status === "partial" ? "text-[#B45309]" : "text-[#B91C1C]"}`,
+											children: ["বাকি ", formatCurrency(m.due)]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onPayNow(student.id, "tuition", void 0, m.monthKey),
+											className: "px-2.5 py-1 rounded-lg bg-[#0F6B50] text-white text-[11px] font-bold cursor-pointer no-print",
+											children: "জমা নিন"
+										})] })
+									})]
+								}, m.monthKey))
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 						className: "space-y-2.5",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex flex-wrap items-center justify-between gap-2 px-0.5",
@@ -18101,12 +25693,40 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "p-5 space-y-3.5",
 						children: [
-							/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-								className: "text-xs text-[#687E76]",
-								children: ["বর্তমান ব্যাচ: ", /* @__PURE__ */ import_jsx_runtime.jsx("strong", {
-									className: "text-[#11221B]",
-									children: getBatchName(data.batches, student.batchId)
+							enrollments.length > 1 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("label", {
+									htmlFor: "source-batch",
+									className: "text-xs font-semibold text-[#445C53]",
+									children: "কোন ব্যাচ থেকে স্থানান্তর করবেন"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+									id: "source-batch",
+									value: sourceBatchId,
+									onChange: (e) => {
+										const nextSrc = e.target.value;
+										setSourceBatchId(nextSrc);
+									},
+									className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]",
+									children: enrollments.map((enr) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+										value: enr.batchId,
+										children: [
+											getBatchName(data.batches, enr.batchId),
+											" (",
+											formatCurrency(enr.monthlyFee),
+											")"
+										]
+									}, enr.batchId))
 								})]
+							}) : /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-xs text-[#687E76]",
+								children: [
+									"বর্তমান ব্যাচ:",
+									" ",
+									/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+										className: "text-[#11221B]",
+										children: getBatchName(data.batches, sourceBatchId)
+									})
+								]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "space-y-1",
@@ -18114,12 +25734,15 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 									htmlFor: "transfer-batch",
 									className: "text-xs font-semibold text-[#445C53]",
 									children: "নতুন ব্যাচ নির্বাচন করুন"
-								}), /* @__PURE__ */ import_jsx_runtime.jsx("select", {
+								}), availableTransferBatches.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "p-3 rounded-xl bg-[#F8FBFA] border border-[#DCE6E1] text-xs text-[#687E76]",
+									children: "স্থানান্তরের জন্য অন্য কোনো চালু ব্যাচ নেই। প্রথমে নতুন একটি ব্যাচ তৈরি বা চালু করুন।"
+								}) : /* @__PURE__ */ import_jsx_runtime.jsx("select", {
 									id: "transfer-batch",
 									value: targetBatchId,
 									onChange: (e) => setTargetBatchId(e.target.value),
 									className: "w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]",
-									children: data.batches.filter((b) => b.id !== student.batchId).map((b) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
+									children: availableTransferBatches.map((b) => /* @__PURE__ */ import_jsx_runtime.jsxs("option", {
 										value: b.id,
 										children: [
 											b.name,
@@ -18140,7 +25763,7 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 									onChange: (e) => setUpdateFee(e.target.checked),
 									className: "mt-0.5 accent-[#0F6B50]"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
-									"মাসিক বেতন নতুন ব্যাচের নির্ধারিত ফি (",
+									"এই ব্যাচের মাসিক বেতন নতুন ব্যাচের নির্ধারিত ফি (",
 									formatCurrency(targetBatch.monthlyFee),
 									")-এ পরিবর্তন করুন"
 								] })]
@@ -18154,11 +25777,13 @@ function StudentProfileView({ data, student, onBack, onEditStudent, onToggleActi
 									children: "বাতিল"
 								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
+									disabled: !targetBatchId,
 									onClick: () => {
-										onTransferBatch(student.id, targetBatchId, updateFee);
+										if (!targetBatchId) return;
+										onTransferBatch(student.id, targetBatchId, updateFee, sourceBatchId);
 										setTransferOpen(false);
 									},
-									className: "min-h-[42px] rounded-xl bg-[#0F6B50] text-white text-xs font-bold cursor-pointer",
+									className: "min-h-[42px] rounded-xl bg-[#0F6B50] disabled:opacity-50 text-white text-xs font-bold cursor-pointer",
 									children: "স্থানান্তর করুন"
 								})]
 							})
@@ -18208,8 +25833,10 @@ var STATUS_TABS = [
 		label: "পরিশোধিত"
 	}
 ];
-function StudentsView({ data, searchQuery, onSearchChange, statusFilter, onStatusFilterChange, batchFilter, onBatchFilterChange, activeFilter, onActiveFilterChange, onSelectStudent, onOpenAddStudent }) {
-	const filtered = filterStudents(data.students, data.batches, data.otherFeeItems, searchQuery, statusFilter, batchFilter, activeFilter);
+function StudentsView({ data, searchQuery, onSearchChange, statusFilter, onStatusFilterChange, batchFilter, onBatchFilterChange, activeFilter, onActiveFilterChange, onSelectStudent, onOpenAddStudent, onDeleteStudent }) {
+	const [studentToDelete, setStudentToDelete] = import_react.useState(null);
+	const activeMonthKey = data.settings.activeMonthKey;
+	const filtered = filterStudents(data.students, data.batches, data.otherFeeItems, searchQuery, statusFilter, batchFilter, activeFilter, activeMonthKey);
 	const activeCount = data.students.filter((s) => s.active).length;
 	const inactiveCount = data.students.length - activeCount;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -18349,66 +25976,172 @@ function StudentsView({ data, searchQuery, onSearchChange, statusFilter, onStatu
 			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "grid grid-cols-1 md:grid-cols-2 gap-2.5",
 				children: filtered.map((st) => {
-					const due = getStudentDue(st, data.otherFeeItems);
-					const status = getStudentStatus(st, data.otherFeeItems);
+					const due = getStudentDue(st, data.otherFeeItems, activeMonthKey);
+					const status = getStudentStatus(st, data.otherFeeItems, activeMonthKey);
 					const statusClass = !st.active ? "text-[#687E76]" : status === "paid" ? "text-[#0F6B50]" : status === "partial" ? "text-[#B45309]" : "text-[#B91C1C]";
-					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-						type: "button",
-						onClick: () => onSelectStudent(st.id),
-						className: `p-3.5 rounded-2xl bg-white border border-[#DCE6E1] flex items-center justify-between gap-3 text-left hover:border-[#0F6B50]/50 hover:bg-[#FAFDFB] transition-colors cursor-pointer ${st.active ? "" : "opacity-70"}`,
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex items-center gap-3 min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "w-11 h-11 rounded-full flex items-center justify-center text-[13px] font-bold leading-none whitespace-nowrap shrink-0",
-								style: {
-									backgroundColor: `${st.avatarTone}1A`,
-									color: st.avatarTone
-								},
-								children: st.initials
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: `p-3.5 rounded-2xl bg-white border border-[#DCE6E1] flex items-center justify-between gap-2.5 hover:border-[#0F6B50]/50 hover:bg-[#FAFDFB] transition-colors ${st.active ? "" : "opacity-70"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => onSelectStudent(st.id),
+							className: "flex-1 min-w-0 flex items-center justify-between gap-3 text-left cursor-pointer",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-3 min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "w-11 h-11 rounded-full flex items-center justify-center text-[13px] font-bold leading-none whitespace-nowrap shrink-0",
+									style: {
+										backgroundColor: `${st.avatarTone}1A`,
+										color: st.avatarTone
+									},
+									children: st.initials
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+										className: "text-[15px] font-bold text-[#11221B] truncate",
+										children: st.name
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "text-xs text-[#687E76] truncate",
+										children: [
+											st.className,
+											" · ",
+											getStudentBatchNames(data.batches, st),
+											!st.active ? " · নিষ্ক্রিয়" : ""
+										]
+									})]
+								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0",
+								className: "text-right shrink-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-									className: "text-[15px] font-bold text-[#11221B] truncate",
-									children: st.name
-								}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
-									className: "text-xs text-[#687E76] truncate",
-									children: [
-										st.className,
-										" · ",
-										getBatchName(data.batches, st.batchId),
-										!st.active ? " · নিষ্ক্রিয়" : ""
-									]
+									className: `text-sm font-bold font-mono tabular-nums ${statusClass}`,
+									children: due > 0 ? formatCurrency(due) : "৳ 0"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: `text-[11px] font-semibold ${statusClass}`,
+									children: st.active ? getStatusLabelBn(status) : "নিষ্ক্রিয়"
 								})]
 							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "text-right shrink-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: `text-sm font-bold font-mono tabular-nums ${statusClass}`,
-								children: due > 0 ? formatCurrency(due) : "৳ 0"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-								className: `text-[11px] font-semibold ${statusClass}`,
-								children: st.active ? getStatusLabelBn(status) : "নিষ্ক্রিয়"
-							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => setStudentToDelete(st),
+							"aria-label": `${st.name}-কে মুছে ফেলুন`,
+							title: "শিক্ষার্থী মুছুন",
+							className: "w-9 h-9 rounded-xl flex items-center justify-center text-[#94A39D] hover:text-[#B91C1C] hover:bg-[#FEECEC] transition-colors shrink-0 cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
 						})]
 					}, st.id);
 				})
+			}),
+			studentToDelete && /* @__PURE__ */ import_jsx_runtime.jsx(ConfirmDialog, {
+				title: `"${studentToDelete.name}"-কে মুছে ফেলবেন?`,
+				description: "এই শিক্ষার্থীর তথ্য তালিকা ও অন্যান্য ফি থেকে মুছে যাবে। তবে পূর্ববর্তী পেমেন্ট রশিদের ইতিহাস সংরক্ষিত থাকবে।",
+				confirmLabel: "হ্যাঁ, মুছে ফেলুন",
+				danger: true,
+				onConfirm: () => {
+					onDeleteStudent(studentToDelete.id);
+					setStudentToDelete(null);
+				},
+				onCancel: () => setStudentToDelete(null)
 			})
 		]
 	});
+}
+// src/utils/teacherAccounts.ts
+var TEACHER_REGISTRY_KEY = "hishabi_teacher_accounts_v1";
+var DEFAULT_TEACHER_ID = "teacher-default";
+function getLocalDateISO() {
+	const now = /* @__PURE__ */ new Date();
+	return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+function getTeacherStorageKey(teacherId) {
+	if (!teacherId || teacherId === "teacher-default") return STORAGE_KEY;
+	return `${STORAGE_KEY}__${teacherId}`;
+}
+function createDefaultTeacherRegistry(defaultName = "প্রধান শিক্ষক") {
+	return {
+		activeTeacherId: DEFAULT_TEACHER_ID,
+		teachers: [{
+			id: DEFAULT_TEACHER_ID,
+			name: defaultName.trim() || "প্রধান শিক্ষক",
+			createdAtISO: getLocalDateISO()
+		}]
+	};
+}
+function loadTeacherRegistry() {
+	try {
+		const raw = window.localStorage.getItem(TEACHER_REGISTRY_KEY);
+		if (!raw) return createDefaultTeacherRegistry();
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed.teachers) || parsed.teachers.length === 0) return createDefaultTeacherRegistry();
+		const teachers = parsed.teachers.filter((t) => Boolean(t && typeof t.id === "string" && typeof t.name === "string"));
+		if (teachers.length === 0) return createDefaultTeacherRegistry();
+		return {
+			activeTeacherId: typeof parsed.activeTeacherId === "string" && teachers.some((t) => t.id === parsed.activeTeacherId) ? parsed.activeTeacherId : teachers[0].id,
+			teachers
+		};
+	} catch {
+		return createDefaultTeacherRegistry();
+	}
+}
+function saveTeacherRegistry(registry) {
+	try {
+		window.localStorage.setItem(TEACHER_REGISTRY_KEY, JSON.stringify(registry));
+	} catch {}
+}
+function addTeacherAccount(registry, name, phone) {
+	const cleanName = name.trim() || "নতুন শিক্ষক";
+	const created = {
+		id: `teacher-${Date.now()}-${Math.floor(Math.random() * 1e3)}`,
+		name: cleanName,
+		phone: phone?.trim() || void 0,
+		createdAtISO: getLocalDateISO()
+	};
+	return {
+		registry: {
+			activeTeacherId: created.id,
+			teachers: [...registry.teachers, created]
+		},
+		created
+	};
+}
+function renameTeacherAccount(registry, teacherId, name, phone) {
+	const cleanName = name.trim();
+	if (!cleanName) return registry;
+	return {
+		...registry,
+		teachers: registry.teachers.map((t) => t.id === teacherId ? {
+			...t,
+			name: cleanName,
+			phone: phone !== void 0 ? phone.trim() || void 0 : t.phone
+		} : t)
+	};
 }
 // src/App.tsx
 /**
 * Loads persisted user data without ever seeding demo or sample records.
 * Migrates real user data safely from any legacy storage key if present.
 */
-function loadInitialData() {
+function loadInitialDataForTeacher(teacherId) {
 	try {
-		const raw = window.localStorage.getItem(STORAGE_KEY);
+		const key = getTeacherStorageKey(teacherId);
+		const raw = window.localStorage.getItem(key);
 		if (raw) {
 			const check = parseAndValidateBackup(raw);
-			if (check.valid && check.data) return check.data;
+			if (check.valid && check.data) {
+				if ([
+					"হিসাবি",
+					"হিসাবী",
+					"Hishabi",
+					"Hisabi"
+				].includes(check.data.settings.centerName)) return {
+					...check.data,
+					settings: {
+						...check.data.settings,
+						centerName: APP_NAME_EN
+					}
+				};
+				return check.data;
+			}
 		}
-		for (const oldKey of LEGACY_STORAGE_KEYS) {
+		if (teacherId === "teacher-default") for (const oldKey of LEGACY_STORAGE_KEYS) {
 			const legacyRaw = window.localStorage.getItem(oldKey);
 			if (!legacyRaw) continue;
 			const check = parseAndValidateBackup(legacyRaw);
@@ -18422,7 +26155,8 @@ function loadInitialData() {
 	}
 }
 function App() {
-	const [data, setData] = import_react.useState(loadInitialData);
+	const [teacherRegistry, setTeacherRegistry] = import_react.useState(loadTeacherRegistry);
+	const [data, setData] = import_react.useState(() => loadInitialDataForTeacher(loadTeacherRegistry().activeTeacherId));
 	const [showSplash, setShowSplash] = import_react.useState(true);
 	const [splashFading, setSplashFading] = import_react.useState(false);
 	const [activeTab, setActiveTab] = import_react.useState("home");
@@ -18437,6 +26171,8 @@ function App() {
 	const [activeReceipt, setActiveReceipt] = import_react.useState(null);
 	const [smsStudent, setSmsStudent] = import_react.useState(null);
 	const [notifOpen, setNotifOpen] = import_react.useState(false);
+	const [dashboardDetailMode, setDashboardDetailMode] = import_react.useState(null);
+	const [dashboardDetailPeriod, setDashboardDetailPeriod] = import_react.useState("month");
 	const [toast, setToast] = import_react.useState(null);
 	import_react.useEffect(() => {
 		const fadeTimer = window.setTimeout(() => setSplashFading(true), 450);
@@ -18447,13 +26183,72 @@ function App() {
 		};
 	}, []);
 	import_react.useEffect(() => {
+		saveTeacherRegistry(teacherRegistry);
+	}, [teacherRegistry]);
+	import_react.useEffect(() => {
 		try {
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+			const storageKey = getTeacherStorageKey(teacherRegistry.activeTeacherId);
+			window.localStorage.setItem(storageKey, JSON.stringify(data));
 		} catch {}
-	}, [data]);
+	}, [data, teacherRegistry.activeTeacherId]);
+	const activeThemeMode = data.settings.themeMode || "light";
+	import_react.useEffect(() => {
+		const root = document.documentElement;
+		const media = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+		const applyTheme = () => {
+			const isDark = activeThemeMode === "dark" || activeThemeMode === "system" && Boolean(media?.matches);
+			root.classList.toggle("dark", isDark);
+			const themeMeta = document.querySelector("meta[name=\"theme-color\"]");
+			if (themeMeta) themeMeta.setAttribute("content", isDark ? "#09111E" : "#0B3B8C");
+		};
+		try {
+			window.localStorage.setItem("hishabi_theme_mode_v1", activeThemeMode);
+		} catch {}
+		applyTheme();
+		if (activeThemeMode === "system" && media) {
+			const listener = () => applyTheme();
+			if (media.addEventListener) {
+				media.addEventListener("change", listener);
+				return () => media.removeEventListener("change", listener);
+			}
+		}
+	}, [activeThemeMode]);
+	const activeLanguage = data.settings.language || "bn";
+	import_react.useEffect(() => {
+		document.documentElement.setAttribute("lang", activeLanguage);
+		try {
+			window.localStorage.setItem("hishabi_lang_v1", activeLanguage);
+		} catch {}
+		return startDOMTranslationObserver(activeLanguage);
+	}, [activeLanguage]);
+	import_react.useEffect(() => {
+		const checkRollover = () => {
+			setData((prev) => {
+				const res = applyAutoMonthlyRolloverIfNeeded(prev, /* @__PURE__ */ new Date());
+				if (res.rolledOver && res.toMonthLabel) window.setTimeout(() => {
+					showToast(res.yearRolledOver ? `নতুন বছর ও "${res.toMonthLabel}" শুরু হয়েছে — মাসিক ও বাৎসরিক আয় ০ থেকে শুরু` : `নতুন মাস "${res.toMonthLabel}" শুরু হয়েছে — মাসিক আদায় নতুন করে ০ থেকে শুরু`);
+				}, 300);
+				return res.data;
+			});
+		};
+		checkRollover();
+		const timer = window.setInterval(checkRollover, 6e4);
+		const onVisibility = () => {
+			if (document.visibilityState === "visible") checkRollover();
+		};
+		document.addEventListener("visibilitychange", onVisibility);
+		return () => {
+			window.clearInterval(timer);
+			document.removeEventListener("visibilitychange", onVisibility);
+		};
+	}, []);
 	import_react.useEffect(() => {
 		let cleanup;
 		const handleBackAction = () => {
+			if (dashboardDetailMode) {
+				setDashboardDetailMode(null);
+				return true;
+			}
 			if (notifOpen) {
 				setNotifOpen(false);
 				return true;
@@ -18496,6 +26291,7 @@ function App() {
 		}
 		return cleanup;
 	}, [
+		dashboardDetailMode,
 		notifOpen,
 		smsStudent,
 		activeReceipt,
@@ -18522,25 +26318,51 @@ function App() {
 		setSelectedStudentId(studentId);
 		setActiveTab("students");
 	};
-	const handlePayNow = (studentId, feeType, otherFeeId) => {
+	const handlePayNow = (studentId, feeType, otherFeeId, forMonthKey) => {
 		setPreselectedPayment({
 			studentId,
 			feeType,
-			otherFeeId
+			otherFeeId,
+			forMonthKey
 		});
 		setSelectedStudentId(null);
 		setAccountsSubTab("collect");
 		setActiveTab("accounts");
 	};
+	const activeTeacherName = import_react.useMemo(() => {
+		return teacherRegistry.teachers.find((t) => t.id === teacherRegistry.activeTeacherId)?.name?.trim() || data.settings.directorName?.trim() || "প্রধান শিক্ষক";
+	}, [teacherRegistry, data.settings.directorName]);
 	const handleRecordPayment = (input) => {
 		const { nextData, receipt } = recordPayment(data, input);
-		setData(nextData);
+		const auditedData = {
+			...nextData,
+			auditLogs: appendAuditLog(nextData, {
+				entityType: "payment",
+				entityId: receipt.id,
+				action: "create",
+				summary: `পেমেন্ট গ্রহণ: ${receipt.studentNameSnapshot} · ${receipt.receiptNo} (${formatCurrency(receipt.amount)})`,
+				afterSnapshot: `${receipt.studentNameSnapshot} · ${receipt.categoryLabel} · ${formatCurrency(receipt.amount)} · ${receipt.dateLabel}`,
+				performedBy: activeTeacherName
+			})
+		};
+		setData(auditedData);
 		showToast(`পেমেন্ট সফল: ${receipt.receiptNo}`);
 		return receipt;
 	};
+	const handleEditPayment = (paymentId, updates, reason) => {
+		try {
+			setData((prev) => editPayment(prev, paymentId, updates, reason, activeTeacherName).nextData);
+			showToast("পেমেন্ট সংশোধন ও অডিট লগ সংরক্ষিত হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "পেমেন্ট সংশোধন করা যায়নি");
+		}
+	};
+	const handleVoidPayment = (paymentId, reason = "বাতিল করা হয়েছে") => {
+		setData((prev) => voidPayment(prev, paymentId, reason, activeTeacherName));
+		showToast("পেমেন্ট বাতিল (Void) করে বকেয়া হালনাগাদ করা হয়েছে");
+	};
 	const handleReversePayment = (paymentId) => {
-		setData((prev) => reversePayment(prev, paymentId));
-		showToast("পেমেন্ট বাতিল করে বকেয়া হালনাগাদ করা হয়েছে");
+		handleVoidPayment(paymentId, "শিক্ষার্থীর প্রোফাইল থেকে বাতিল");
 	};
 	const handleSaveClass = (cls, editId) => {
 		if (editId) {
@@ -18601,12 +26423,17 @@ function App() {
 			showToast(`নতুন ব্যাচ "${batch.name}" তৈরি হয়েছে`);
 		}
 	};
+	const handleToggleBatchActive = (batchId) => {
+		const wasActive = data.batches.find((b) => b.id === batchId)?.active !== false;
+		setData((prev) => toggleBatchActive(prev, batchId));
+		showToast(wasActive ? "ব্যাচটি বন্ধ করা হয়েছে (লেনদেনের ইতিহাস সংরক্ষিত)" : "ব্যাচটি পুনরায় চালু করা হয়েছে");
+	};
 	const handleDeleteBatch = (batchId) => {
 		setData((prev) => ({
 			...prev,
 			batches: prev.batches.filter((b) => b.id !== batchId)
 		}));
-		showToast("ব্যাচ মুছে ফেলা হয়েছে");
+		showToast("ব্যাচ মুছে ফেলা হয়েছে (পূর্বের লেনদেন সংরক্ষিত)");
 	};
 	const handleSaveStudent = (values) => {
 		if (studentModalMode === "edit" && selectedStudent) {
@@ -18623,8 +26450,8 @@ function App() {
 		setData((prev) => toggleStudentActive(prev, studentId));
 		showToast(target?.active ? "শিক্ষার্থী নিষ্ক্রিয় করা হয়েছে" : "শিক্ষার্থী পুনরায় সক্রিয় করা হয়েছে");
 	};
-	const handleTransferStudentBatch = (studentId, targetBatchId, updateFeeToBatchDefault) => {
-		setData((prev) => transferStudentBatch(prev, studentId, targetBatchId, updateFeeToBatchDefault));
+	const handleTransferStudentBatch = (studentId, targetBatchId, updateFeeToBatchDefault, sourceBatchId) => {
+		setData((prev) => transferStudentBatch(prev, studentId, targetBatchId, updateFeeToBatchDefault, sourceBatchId));
 		showToast("ব্যাচ পরিবর্তন সম্পন্ন হয়েছে");
 	};
 	const handleDeleteStudent = (studentId) => {
@@ -18644,19 +26471,155 @@ function App() {
 		setData((prev) => saveBatchAttendance(prev, batchId, dateISO, presentIds, absentIds));
 		showToast(`হাজিরা সংরক্ষিত (উপস্থিত ${presentIds.length}, অনুপস্থিত ${absentIds.length})`);
 	};
-	const handleAddExpense = (payload) => {
-		setData((prev) => saveExpense(prev, payload));
-		showToast("খরচ সংরক্ষিত হয়েছে");
+	const handleAddIncome = (payload) => {
+		try {
+			setData((prev) => addIncomeRecord(prev, payload, activeTeacherName).nextData);
+			showToast("অন্যান্য আয় সংরক্ষিত হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "আয় সংরক্ষণ করা যায়নি");
+		}
 	};
-	const handleDeleteExpense = (expenseId) => {
-		setData((prev) => deleteExpense(prev, expenseId));
-		showToast("খরচের এন্ট্রি মুছে ফেলা হয়েছে");
+	const handleUpdateIncome = (incomeId, payload, reason) => {
+		try {
+			setData((prev) => updateIncomeRecord(prev, incomeId, payload, reason, activeTeacherName));
+			showToast("আয়ের তথ্য সংশোধন হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "আয় সংশোধন করা যায়নি");
+		}
+	};
+	const handleVoidIncome = (incomeId, reason) => {
+		setData((prev) => voidIncomeRecord(prev, incomeId, reason, activeTeacherName));
+		showToast("আয়ের এন্ট্রি বাতিল (Void) করা হয়েছে");
+	};
+	const handleAddExpense = (payload) => {
+		try {
+			setData((prev) => addExpenseRecord(prev, payload, activeTeacherName).nextData);
+			showToast("খরচ সংরক্ষিত হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "খরচ সংরক্ষণ করা যায়নি");
+		}
+	};
+	const handleUpdateExpense = (expenseId, payload, reason) => {
+		try {
+			setData((prev) => updateExpenseRecord(prev, expenseId, payload, reason, activeTeacherName));
+			showToast("খরচের তথ্য সংশোধন হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "খরচ সংশোধন করা যায়নি");
+		}
+	};
+	const handleVoidExpense = (expenseId, reason) => {
+		setData((prev) => voidExpenseRecord(prev, expenseId, reason, activeTeacherName));
+		showToast("খরচের এন্ট্রি বাতিল (Void) করা হয়েছে");
+	};
+	const handleAddTeacher = (payload) => {
+		try {
+			setData((prev) => addTeacherStaff(prev, payload, activeTeacherName).nextData);
+			showToast(`শিক্ষক "${payload.name}" যুক্ত হয়েছেন`);
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "শিক্ষক যোগ করা যায়নি");
+		}
+	};
+	const handleUpdateTeacher = (teacherId, payload) => {
+		try {
+			setData((prev) => updateTeacherStaff(prev, teacherId, payload, activeTeacherName));
+			showToast("শিক্ষকের তথ্য হালনাগাদ হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "তথ্য হালনাগাদ করা যায়নি");
+		}
+	};
+	const handleToggleTeacherActive = (teacherId) => {
+		setData((prev) => toggleTeacherStaffActive(prev, teacherId, activeTeacherName));
+		showToast("শিক্ষকের অবস্থা হালনাগাদ হয়েছে");
+	};
+	const handleDeleteTeacher = (teacherId) => {
+		setData((prev) => deleteTeacherStaff(prev, teacherId, activeTeacherName));
+		showToast("শিক্ষক তালিকা থেকে অপসারণ হয়েছে (বেতন ইতিহাস সংরক্ষিত)");
+	};
+	const handlePaySalary = (payload) => {
+		try {
+			setData((prev) => recordTeacherSalaryPayment(prev, payload, activeTeacherName).nextData);
+			showToast("শিক্ষক সম্মানী ও খরচ সংরক্ষিত হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "সম্মানী সংরক্ষণ করা যায়নি");
+		}
+	};
+	const handleEditSalary = (salaryId, payload, reason) => {
+		try {
+			setData((prev) => editTeacherSalaryPayment(prev, salaryId, payload, reason, activeTeacherName));
+			showToast("শিক্ষক সম্মানী ও সংযুক্ত খরচ সংশোধন হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "সম্মানী সংশোধন করা যায়নি");
+		}
+	};
+	const handleVoidSalary = (salaryId, reason) => {
+		setData((prev) => voidTeacherSalaryPayment(prev, salaryId, reason, activeTeacherName));
+		showToast("শিক্ষক সম্মানী ও সংযুক্ত খরচ বাতিল (Void) হয়েছে");
+	};
+	const handleAddRefund = (payload) => {
+		try {
+			setData((prev) => addRefundRecord(prev, payload, activeTeacherName).nextData);
+			showToast("রিফান্ড রেকর্ড সংরক্ষিত ও ব্যালেন্স সমন্বয় হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "রিফান্ড সংরক্ষণ করা যায়নি");
+		}
+	};
+	const handleUpdateRefund = (refundId, payload, editReason) => {
+		try {
+			setData((prev) => updateRefundRecord(prev, refundId, payload, editReason, activeTeacherName));
+			showToast("রিফান্ড সংশোধন হয়েছে");
+		} catch (err) {
+			showToast(err instanceof Error ? err.message : "রিফান্ড সংশোধন করা যায়নি");
+		}
+	};
+	const handleVoidRefund = (refundId, reason) => {
+		setData((prev) => voidRefundRecord(prev, refundId, reason, activeTeacherName));
+		showToast("রিফান্ড বাতিল (Void) করা হয়েছে");
 	};
 	const handleUpdateSettings = (settings) => {
 		setData((prev) => ({
 			...prev,
 			settings
 		}));
+		if (settings.directorName.trim()) setTeacherRegistry((prev) => renameTeacherAccount(prev, prev.activeTeacherId, settings.directorName, settings.phone || void 0));
+	};
+	const handleSwitchTeacher = (teacherId) => {
+		if (teacherId === teacherRegistry.activeTeacherId) return;
+		try {
+			window.localStorage.setItem(getTeacherStorageKey(teacherRegistry.activeTeacherId), JSON.stringify(data));
+		} catch {}
+		const nextReg = {
+			...teacherRegistry,
+			activeTeacherId: teacherId
+		};
+		saveTeacherRegistry(nextReg);
+		setTeacherRegistry(nextReg);
+		setData(loadInitialDataForTeacher(teacherId));
+		setSelectedStudentId(null);
+		setPreselectedPayment(null);
+		setStudentSearch("");
+		setStudentBatchFilter("all");
+		const teacherName = nextReg.teachers.find((t) => t.id === teacherId)?.name || "শিক্ষক";
+		showToast(`${teacherName}-এর অ্যাকাউন্টে পরিবর্তন হয়েছে`);
+	};
+	const handleCreateTeacher = (name, phone) => {
+		try {
+			window.localStorage.setItem(getTeacherStorageKey(teacherRegistry.activeTeacherId), JSON.stringify(data));
+		} catch {}
+		const { registry: nextReg, created } = addTeacherAccount(teacherRegistry, name, phone);
+		const freshData = createEmptyAppData();
+		freshData.settings.directorName = created.name;
+		if (created.phone) freshData.settings.phone = created.phone;
+		try {
+			window.localStorage.setItem(getTeacherStorageKey(created.id), JSON.stringify(freshData));
+		} catch {}
+		saveTeacherRegistry(nextReg);
+		setTeacherRegistry(nextReg);
+		setData(freshData);
+		setSelectedStudentId(null);
+		setPreselectedPayment(null);
+		setStudentSearch("");
+		setStudentBatchFilter("all");
+		showToast(`নতুন শিক্ষক অ্যাকাউন্ট "${created.name}" চালু হয়েছে`);
 	};
 	const handleRolloverMonth = (nextMonth) => {
 		setData((prev) => resetMonthlyBillingCycle(prev, nextMonth));
@@ -18668,6 +26631,42 @@ function App() {
 		setActiveTab("home");
 		showToast("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে");
 	};
+	const handleClearCollections = () => {
+		setData((prev) => clearCollectionsAndExpenses(prev));
+		showToast("আয়, খরচ, নিট ক্যাশ ও সকল সংগ্রহ ০ করা হয়েছে");
+	};
+	const handleClearDues = () => {
+		setData((prev) => clearAllDues(prev));
+		showToast("সকল শিক্ষার্থীর বকেয়া ০ করা হয়েছে");
+	};
+	const handleClearAllFinancials = () => {
+		setData((prev) => clearAllFinancials(prev));
+		setSelectedStudentId(null);
+		showToast("সব হিসাব, সংগ্রহ ও বকেয়া ০ করা হয়েছে");
+	};
+	const handleFactoryReset = () => {
+		setData((prev) => resetAllAppData(prev));
+		setSelectedStudentId(null);
+		setPreselectedPayment(null);
+		setActiveTab("home");
+		showToast("অ্যাপটি সম্পূর্ণ রিসেট করে নতুন অবস্থায় নেওয়া হয়েছে");
+	};
+	const handleResetMonthlyIncome = () => {
+		setData((prev) => resetMonthlyIncomeCounter(prev));
+		showToast("মাসিক আয় ০ করা হয়েছে");
+	};
+	const handleResetYearlyIncome = () => {
+		setData((prev) => resetYearlyIncomeCounter(prev));
+		showToast("বাৎসরিক আয় ০ করা হয়েছে");
+	};
+	const handleResetTotalIncome = () => {
+		setData((prev) => resetTotalIncomeCounter(prev));
+		showToast("মোট আয় ০ করা হয়েছে");
+	};
+	const handleResetNetBalance = () => {
+		setData((prev) => resetNetBalanceCounter(prev));
+		showToast("নেট মুনাফা / ক্যাশ ০ করা হয়েছে");
+	};
 	const handleOpenReceiptById = (paymentId) => {
 		const found = data.payments.find((p) => p.id === paymentId);
 		if (found) setActiveReceipt(found);
@@ -18676,19 +26675,22 @@ function App() {
 	const receiptLedger = receiptStudent ? computeStudentLedgerSummary(data, receiptStudent) : void 0;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [showSplash && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		"aria-hidden": "true",
-		className: `fixed inset-0 z-[100] bg-[#F4F7F5] flex flex-col items-center justify-center gap-3 transition-opacity duration-300 no-print ${splashFading ? "opacity-0 pointer-events-none" : "opacity-100"}`,
+		className: `fixed inset-0 z-[100] bg-gradient-to-b from-[#073183] via-[#052360] to-[#031947] flex flex-col items-center justify-center gap-4 transition-opacity duration-300 no-print ${splashFading ? "opacity-0 pointer-events-none" : "opacity-100"}`,
 		children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
-			src: "/hishabi-logo.png",
-			alt: `হিসাবি (Hishabi)`,
-			className: "w-24 h-24 rounded-2xl object-contain bg-white shadow-sm border border-[#DCE6E1]"
+			src: "/batchfee-logo.png",
+			alt: "BatchFee",
+			className: "w-32 h-32 object-contain drop-shadow-2xl"
 		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 			className: "text-center",
-			children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-				className: "text-2xl font-bold text-[#11221B] leading-tight",
-				children: "হিসাবি"
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+				className: "text-3xl font-bold text-white leading-tight tracking-tight",
+				children: ["Batch", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-[#FF8A00]",
+					children: "Fee"
+				})]
 			}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-				className: "text-sm font-semibold text-[#0F6B50] tracking-wide",
-				children: "Hishabi"
+				className: "text-xs font-medium text-white/80 tracking-[0.14em] uppercase mt-1",
+				children: "Smart Fee Management"
 			})]
 		})]
 	}), /* @__PURE__ */ import_jsx_runtime.jsxs(AppShell, {
@@ -18720,7 +26722,12 @@ function App() {
 				},
 				onViewBatches: () => handleTabChange("batches"),
 				onSelectStudent: handleOpenStudent,
-				onOpenReceipt: handleOpenReceiptById
+				onOpenReceipt: handleOpenReceiptById,
+				onOpenDetail: (mode, initialPeriod) => {
+					if (initialPeriod) setDashboardDetailPeriod(initialPeriod);
+					else setDashboardDetailPeriod("month");
+					setDashboardDetailMode(mode);
+				}
 			}),
 			activeTab === "students" && (selectedStudent ? /* @__PURE__ */ import_jsx_runtime.jsx(StudentProfileView, {
 				data,
@@ -18745,7 +26752,8 @@ function App() {
 				activeFilter: studentActiveFilter,
 				onActiveFilterChange: setStudentActiveFilter,
 				onSelectStudent: setSelectedStudentId,
-				onOpenAddStudent: () => setStudentModalMode("add")
+				onOpenAddStudent: () => setStudentModalMode("add"),
+				onDeleteStudent: handleDeleteStudent
 			})),
 			activeTab === "batches" && /* @__PURE__ */ import_jsx_runtime.jsx(BatchesView, {
 				data,
@@ -18754,6 +26762,7 @@ function App() {
 				onSaveClass: handleSaveClass,
 				onDeleteClass: handleDeleteClass,
 				onSaveBatch: handleSaveBatch,
+				onToggleBatchActive: handleToggleBatchActive,
 				onDeleteBatch: handleDeleteBatch,
 				onSaveAttendance: handleSaveAttendance,
 				onSelectStudent: handleOpenStudent
@@ -18768,17 +26777,33 @@ function App() {
 				preselectedPayment,
 				onClearPreselectedPayment: () => setPreselectedPayment(null),
 				onRecordPayment: handleRecordPayment,
-				onReversePayment: handleReversePayment,
+				onEditPayment: handleEditPayment,
+				onVoidPayment: handleVoidPayment,
 				onCreateOtherFee: handleCreateOtherFee,
 				onDeleteOtherFee: handleDeleteOtherFee,
+				onAddIncome: handleAddIncome,
+				onUpdateIncome: handleUpdateIncome,
+				onVoidIncome: handleVoidIncome,
 				onAddExpense: handleAddExpense,
-				onDeleteExpense: handleDeleteExpense,
+				onUpdateExpense: handleUpdateExpense,
+				onVoidExpense: handleVoidExpense,
+				onAddTeacher: handleAddTeacher,
+				onUpdateTeacher: handleUpdateTeacher,
+				onToggleTeacherActive: handleToggleTeacherActive,
+				onDeleteTeacher: handleDeleteTeacher,
+				onPaySalary: handlePaySalary,
+				onEditSalary: handleEditSalary,
+				onVoidSalary: handleVoidSalary,
+				onAddRefund: handleAddRefund,
+				onUpdateRefund: handleUpdateRefund,
+				onVoidRefund: handleVoidRefund,
 				onOpenReceipt: setActiveReceipt,
 				onSelectStudent: handleOpenStudent,
 				onToast: showToast
 			}),
 			activeTab === "more" && /* @__PURE__ */ import_jsx_runtime.jsx(MoreView, {
 				data,
+				summary,
 				notificationCount: notifications.length,
 				onOpenNotifications: () => setNotifOpen(true),
 				onUpdateSettings: handleUpdateSettings,
@@ -18791,8 +26816,20 @@ function App() {
 						lastBackupAt: (/* @__PURE__ */ new Date()).toISOString()
 					}
 				})),
+				onClearCollections: handleClearCollections,
+				onClearDues: handleClearDues,
+				onClearAllFinancials: handleClearAllFinancials,
+				onFactoryReset: handleFactoryReset,
+				onResetMonthlyIncome: handleResetMonthlyIncome,
+				onResetYearlyIncome: handleResetYearlyIncome,
+				onResetTotalIncome: handleResetTotalIncome,
+				onResetNetBalance: handleResetNetBalance,
+				teachers: teacherRegistry.teachers,
+				activeTeacherId: teacherRegistry.activeTeacherId,
+				onSwitchTeacher: handleSwitchTeacher,
+				onCreateTeacher: handleCreateTeacher,
 				onToast: showToast
-			}),
+			}, teacherRegistry.activeTeacherId),
 			studentModalMode && /* @__PURE__ */ import_jsx_runtime.jsx(StudentFormModal, {
 				classes: data.classes,
 				batches: data.batches,
@@ -18805,7 +26842,7 @@ function App() {
 				student: receiptStudent,
 				ledger: receiptLedger,
 				settings: data.settings,
-				batchName: receiptStudent ? getBatchName(data.batches, receiptStudent.batchId) : "—",
+				batchName: receiptStudent ? getStudentBatchNames(data.batches, receiptStudent) : activeReceipt.batchNameSnapshot || "—",
 				onClose: () => setActiveReceipt(null)
 			}),
 			smsStudent && /* @__PURE__ */ import_jsx_runtime.jsx(SMSComposerModal, {
@@ -18824,6 +26861,26 @@ function App() {
 				onSelectStudent: handleOpenStudent,
 				onClose: () => setNotifOpen(false)
 			}),
+			dashboardDetailMode && /* @__PURE__ */ import_jsx_runtime.jsx(DashboardDetailModal, {
+				mode: dashboardDetailMode,
+				initialPeriod: dashboardDetailPeriod,
+				data,
+				summary,
+				classSummaries,
+				batchSummaries,
+				onClose: () => setDashboardDetailMode(null),
+				onSelectStudent: handleOpenStudent,
+				onPayNow: handlePayNow,
+				onOpenReceipt: handleOpenReceiptById,
+				onViewAllStudents: () => {
+					setStudentActiveFilter("all");
+					setStudentStatusFilter("all");
+					setStudentSearch("");
+					setSelectedStudentId(null);
+					setActiveTab("students");
+				},
+				onViewBatches: () => handleTabChange("batches")
+			}, `${dashboardDetailMode}-${dashboardDetailPeriod}`),
 			toast && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				role: "status",
 				"aria-live": "polite",

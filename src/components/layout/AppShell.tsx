@@ -8,9 +8,11 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { APP_NAME_BN, APP_NAME_EN } from '../../data/coachingData';
+import { APP_NAME_EN } from '../../data/coachingData';
 import { useOnlineStatus } from '../../hooks/usePWAInstall';
-import type { CenterSettings, NavTab } from '../../types';
+import type { AppLanguage, CenterSettings, NavTab } from '../../types';
+import { formatMonthLabel, getLocalMonthKey } from '../../utils/dateSystem';
+import { getCopy } from '../../utils/i18n';
 
 interface AppShellProps {
   settings: CenterSettings;
@@ -21,14 +23,6 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Home }[] = [
-  { id: 'home', label: 'হোম', icon: Home },
-  { id: 'students', label: 'শিক্ষার্থী', icon: Users },
-  { id: 'batches', label: 'ব্যাচ', icon: BookOpen },
-  { id: 'accounts', label: 'হিসাব', icon: Wallet },
-  { id: 'more', label: 'আরও', icon: Settings },
-];
-
 export function AppShell({
   settings,
   activeTab,
@@ -38,8 +32,25 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const isOnline = useOnlineStatus();
-  const logoSrc = settings.logoDataUrl || '/hishabi-logo.png';
-  const displayName = settings.centerName || APP_NAME_BN;
+  const lang: AppLanguage = settings.language || 'bn';
+  const copy = getCopy(lang);
+  const logoSrc = settings.logoDataUrl || '/batchfee-logo.png';
+  const legacyNames = ['হিসাবি', 'হিসাবী', 'Hishabi', 'Hisabi'];
+  const displayName =
+    !settings.centerName || legacyNames.includes(settings.centerName)
+      ? APP_NAME_EN
+      : settings.centerName;
+
+  const monthKey = settings.activeMonthKey || getLocalMonthKey();
+  const displayMonth = formatMonthLabel(monthKey, lang);
+
+  const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: copy.navHome, icon: Home },
+    { id: 'students', label: copy.navStudents, icon: Users },
+    { id: 'batches', label: copy.navBatches, icon: BookOpen },
+    { id: 'accounts', label: copy.navAccounts, icon: Wallet },
+    { id: 'more', label: copy.navMore, icon: Settings },
+  ];
 
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#11221B] flex flex-col lg:flex-row">
@@ -49,21 +60,25 @@ export function AppShell({
           <div className="flex items-center gap-3">
             <img
               src={logoSrc}
-              alt={`${APP_NAME_BN} (${APP_NAME_EN})`}
-              className="w-10 h-10 rounded-xl object-contain bg-white border border-[#DCE6E1] shrink-0"
+              alt={APP_NAME_EN}
+              className="w-11 h-11 rounded-xl object-contain shrink-0"
             />
             <div className="min-w-0">
               <h1 className="text-base font-bold text-[#11221B] truncate">
-                {displayName}
+                {displayName === 'BatchFee' ? (
+                  <>Batch<span className="text-[#F97316]">Fee</span></>
+                ) : (
+                  displayName
+                )}
               </h1>
-              <p className="text-xs text-[#687E76] truncate">
-                {settings.activeMonthLabel}
+              <p className="text-[11px] text-[#687E76] truncate">
+                {displayName === 'BatchFee' ? copy.appSubtitle : displayMonth}
               </p>
             </div>
           </div>
         </div>
 
-        <nav aria-label="ডেস্কটপ মেনু" className="flex-1 p-3 space-y-1">
+        <nav aria-label={copy.desktopMenu} className="flex-1 p-3 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -88,10 +103,10 @@ export function AppShell({
 
         <div className="p-4 border-t border-[#EAF2EE] text-xs text-[#687E76]">
           <p className="font-semibold text-[#445C53] truncate">
-            {settings.directorName || `${APP_NAME_BN} (${APP_NAME_EN})`}
+            {settings.directorName || `${APP_NAME_EN} — Smart Fee Management`}
           </p>
           <p className="mt-0.5 truncate">
-            {settings.address || 'অফলাইন হিসাব ব্যবস্থাপনা'}
+            {settings.address || copy.offlineAccounting}
           </p>
         </div>
       </aside>
@@ -103,17 +118,28 @@ export function AppShell({
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src={logoSrc}
-              alt={`${APP_NAME_BN} (${APP_NAME_EN})`}
-              className="w-8 h-8 rounded-lg object-contain bg-white border border-[#DCE6E1] lg:hidden shrink-0"
+              alt={APP_NAME_EN}
+              className="w-9 h-9 rounded-lg object-contain lg:hidden shrink-0"
             />
             <div className="min-w-0">
               <p className="text-[11px] text-[#687E76] leading-tight lg:hidden">
-                {settings.activeMonthLabel}
+                {displayMonth}
               </p>
               <h2 className="text-base sm:text-lg font-bold text-[#11221B] truncate leading-tight">
-                <span className="lg:hidden">{displayName}</span>
+                <span className="lg:hidden">
+                  {displayName === 'BatchFee' ? (
+                    <>Batch<span className="text-[#F97316]">Fee</span></>
+                  ) : (
+                    displayName
+                  )}
+                </span>
                 <span className="hidden lg:inline">
-                  {NAV_ITEMS.find((n) => n.id === activeTab)?.label} · {displayName}
+                  {NAV_ITEMS.find((n) => n.id === activeTab)?.label} ·{' '}
+                  {displayName === 'BatchFee' ? (
+                    <>Batch<span className="text-[#F97316]">Fee</span></>
+                  ) : (
+                    displayName
+                  )}
                 </span>
               </h2>
             </div>
@@ -123,18 +149,18 @@ export function AppShell({
             {!isOnline && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF3E2] text-[#B45309] text-xs font-semibold whitespace-nowrap">
                 <WifiOff className="w-3.5 h-3.5" />
-                অফলাইন
+                {copy.offline}
               </span>
             )}
             <button
               type="button"
               onClick={onOpenNotifications}
-              aria-label={`নোটিফিকেশন সেন্টার (${notificationCount}টি)`}
+              aria-label={copy.notificationsAria(notificationCount)}
               className="relative w-10 h-10 rounded-full bg-white border border-[#DCE6E1] flex items-center justify-center text-[#11221B] hover:bg-[#EAF2EE] transition-colors cursor-pointer"
             >
               <Bell className="w-4.5 h-4.5" />
               {notificationCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold flex items-center justify-center font-mono tabular-nums">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F97316] text-white text-[10px] font-bold flex items-center justify-center font-mono tabular-nums shadow-sm">
                   {notificationCount > 99 ? '99+' : notificationCount}
                 </span>
               )}
@@ -150,7 +176,7 @@ export function AppShell({
 
       {/* Exact Design 01 — Material 3 Tonal Indicator Bottom Navigation Bar */}
       <nav
-        aria-label="প্রধান নেভিগেশন"
+        aria-label={copy.mainNav}
         className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-[#DCE6E1] grid grid-cols-5 items-center px-1 pt-1.5 pb-safe no-print"
       >
         {NAV_ITEMS.map((item) => {

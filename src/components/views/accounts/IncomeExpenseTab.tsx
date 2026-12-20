@@ -321,7 +321,7 @@ export const IncomeExpenseTab: React.FC<IncomeExpenseTabProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hishabi-income-expense-${getTodayISO()}.csv`;
+    a.download = `batchfee-income-expense-${getTodayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify('আয়-ব্যয়ের CSV ফাইল ডাউনলোড হয়েছে।');

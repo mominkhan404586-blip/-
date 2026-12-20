@@ -62,16 +62,16 @@ export function ReceiptModal({
         <div className="bg-[#0F6B50] px-5 py-4 text-white flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src={settings.logoDataUrl || '/hishabi-logo.png'}
-              alt={settings.centerName || 'হিসাবি (Hishabi)'}
-              className="w-10 h-10 rounded-xl object-contain bg-white shrink-0"
+              src={settings.logoDataUrl || '/batchfee-logo.png'}
+              alt={settings.centerName || 'BatchFee'}
+              className="w-10 h-10 rounded-xl object-contain shrink-0"
             />
             <div className="min-w-0">
               <h2 id="receipt-modal-title" className="text-base font-bold truncate">
-                {settings.centerName || 'হিসাবি (Hishabi)'}
+                {settings.centerName || 'BatchFee'}
               </h2>
               <p className="text-xs opacity-85 truncate">
-                হিসাবি (Hishabi) · পেমেন্ট রশিদ
+                BatchFee · পেমেন্ট রশিদ
                 {settings.phone ? ` · ${settings.phone}` : ''}
               </p>
             </div>

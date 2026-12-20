@@ -15,7 +15,6 @@ import { StudentFormModal, type StudentFormValues } from './components/views/Stu
 import { StudentProfileView } from './components/views/StudentProfileView';
 import { StudentsView } from './components/views/StudentsView';
 import {
-  APP_NAME_BN,
   APP_NAME_EN,
   LEGACY_STORAGE_KEYS,
   createEmptyAppData,
@@ -101,6 +100,7 @@ import {
   saveTeacherRegistry,
   type TeacherRegistry,
 } from './utils/teacherAccounts';
+import { startDOMTranslationObserver } from './utils/i18n';
 
 /**
  * Loads persisted user data without ever seeding demo or sample records.
@@ -112,7 +112,19 @@ function loadInitialDataForTeacher(teacherId: string): AppData {
     const raw = window.localStorage.getItem(key);
     if (raw) {
       const check = parseAndValidateBackup(raw);
-      if (check.valid && check.data) return check.data;
+      if (check.valid && check.data) {
+        const legacyDefaults = ['হিসাবি', 'হিসাবী', 'Hishabi', 'Hisabi'];
+        if (legacyDefaults.includes(check.data.settings.centerName)) {
+          return {
+            ...check.data,
+            settings: {
+              ...check.data.settings,
+              centerName: APP_NAME_EN,
+            },
+          };
+        }
+        return check.data;
+      }
     }
 
     if (teacherId === DEFAULT_TEACHER_ID) {
@@ -173,7 +185,7 @@ export default function App() {
     useState<CollectionPeriod>('month');
   const [toast, setToast] = useState<string | null>(null);
 
-  // Brief branded Hishabi splash screen on cold launch
+  // Brief branded BatchFee splash screen on cold launch
   useEffect(() => {
     const fadeTimer = window.setTimeout(() => setSplashFading(true), 450);
     const hideTimer = window.setTimeout(() => setShowSplash(false), 750);
@@ -196,6 +208,55 @@ export default function App() {
       // storage full or unavailable
     }
   }, [data, teacherRegistry.activeTeacherId]);
+
+  // Apply Theme Mode (light / dark / system) immediately without app restart
+  const activeThemeMode = data.settings.themeMode || 'light';
+  useEffect(() => {
+    const root = document.documentElement;
+    const media =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+
+    const applyTheme = () => {
+      const isDark =
+        activeThemeMode === 'dark' ||
+        (activeThemeMode === 'system' && Boolean(media?.matches));
+      root.classList.toggle('dark', isDark);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isDark ? '#09111E' : '#0B3B8C');
+      }
+    };
+
+    try {
+      window.localStorage.setItem('hishabi_theme_mode_v1', activeThemeMode);
+    } catch {
+      // ignore storage errors
+    }
+
+    applyTheme();
+    if (activeThemeMode === 'system' && media) {
+      const listener = () => applyTheme();
+      if (media.addEventListener) {
+        media.addEventListener('change', listener);
+        return () => media.removeEventListener('change', listener);
+      }
+    }
+    return undefined;
+  }, [activeThemeMode]);
+
+  // Apply Bilingual Language (bn / en) immediately across all views & modals
+  const activeLanguage = data.settings.language || 'bn';
+  useEffect(() => {
+    document.documentElement.setAttribute('lang', activeLanguage);
+    try {
+      window.localStorage.setItem('hishabi_lang_v1', activeLanguage);
+    } catch {
+      // ignore storage errors
+    }
+    return startDOMTranslationObserver(activeLanguage);
+  }, [activeLanguage]);
 
   // Automatic monthly rollover using device's default local timezone
   useEffect(() => {
@@ -905,21 +966,21 @@ export default function App() {
       {showSplash && (
         <div
           aria-hidden="true"
-          className={`fixed inset-0 z-[100] bg-[#F4F7F5] flex flex-col items-center justify-center gap-3 transition-opacity duration-300 no-print ${
+          className={`fixed inset-0 z-[100] bg-gradient-to-b from-[#073183] via-[#052360] to-[#031947] flex flex-col items-center justify-center gap-4 transition-opacity duration-300 no-print ${
             splashFading ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         >
           <img
-            src="/hishabi-logo.png"
-            alt={`${APP_NAME_BN} (${APP_NAME_EN})`}
-            className="w-24 h-24 rounded-2xl object-contain bg-white shadow-sm border border-[#DCE6E1]"
+            src="/batchfee-logo.png"
+            alt="BatchFee"
+            className="w-32 h-32 object-contain drop-shadow-2xl"
           />
           <div className="text-center">
-            <p className="text-2xl font-bold text-[#11221B] leading-tight">
-              {APP_NAME_BN}
+            <p className="text-3xl font-bold text-white leading-tight tracking-tight">
+              Batch<span className="text-[#FF8A00]">Fee</span>
             </p>
-            <p className="text-sm font-semibold text-[#0F6B50] tracking-wide">
-              {APP_NAME_EN}
+            <p className="text-xs font-medium text-white/80 tracking-[0.14em] uppercase mt-1">
+              Smart Fee Management
             </p>
           </div>
         </div>

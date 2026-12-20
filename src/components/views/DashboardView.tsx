@@ -8,8 +8,10 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { useState } from 'react';
 import type { AppData, BatchSummary, DashboardSummary } from '../../types';
 import {
+  computeMonthPeriodSummary,
   formatCurrency,
   getShortMethodBn,
   getStudentBatchNames,
@@ -18,7 +20,9 @@ import {
   isBatchActive,
   type CollectionPeriod,
 } from '../../utils/coachingLogic';
-
+import { formatMonthLabel, getLocalMonthKey } from '../../utils/dateSystem';
+import { getCopy } from '../../utils/i18n';
+import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import type { DashboardDetailMode } from '../common/DashboardDetailModal';
 
 interface DashboardViewProps {
@@ -48,7 +52,26 @@ export function DashboardView({
   onOpenReceipt,
   onOpenDetail,
 }: DashboardViewProps) {
-  const activeMonthKey = data.settings.activeMonthKey;
+  const lang = data.settings.language || 'bn';
+  const copy = getCopy(lang);
+  const currentMonthKey = getLocalMonthKey();
+  const [viewedMonthKey, setViewedMonthKey] = useState(currentMonthKey);
+
+  const isViewingCurrentMonth = viewedMonthKey === currentMonthKey;
+  const viewedPeriodStats = computeMonthPeriodSummary(data, viewedMonthKey);
+  const viewedMonthLabel = formatMonthLabel(viewedMonthKey, lang);
+  const activeMonthKey = data.settings.activeMonthKey || currentMonthKey;
+
+  const displayedMonthlyIncome = isViewingCurrentMonth
+    ? summary.monthlyIncome
+    : viewedPeriodStats.totalIncome;
+  const displayedTuitionIncome = isViewingCurrentMonth
+    ? summary.monthlyTuitionIncome
+    : viewedPeriodStats.tuitionIncome;
+  const displayedOtherIncome = isViewingCurrentMonth
+    ? summary.monthlyOtherIncome + summary.monthlyExtraIncome
+    : viewedPeriodStats.otherFeeIncome + viewedPeriodStats.extraIncome;
+
   const dueStudents = data.students
     .filter((s) => s.active && getStudentDue(s, data.otherFeeItems, activeMonthKey) > 0)
     .sort(
@@ -58,56 +81,82 @@ export function DashboardView({
     )
     .slice(0, 5);
 
-  const recentPayments = data.payments.slice(0, 4);
+  const recentPayments = (
+    isViewingCurrentMonth
+      ? data.payments
+      : data.payments.filter((p) => p.dateISO.slice(0, 7) === viewedMonthKey)
+  ).slice(0, 4);
+
   const activeBatchSummaries = batchSummaries.filter((item) => isBatchActive(item.batch));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      {/* Dynamic Calendar Month & Year Navigator (uses device local timezone) */}
+      <CalendarPeriodNavigator
+        monthKey={viewedMonthKey}
+        onChangeMonthKey={setViewedMonthKey}
+        lang={lang}
+        compact
+      />
+
       {/* 2x2 KPI Grid — exact Design 01 Emerald Clean hierarchy */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button
           type="button"
           onClick={() => onOpenDetail('collection', 'month')}
-          aria-label="এই মাসের আদায়ের বিস্তারিত দেখুন"
+          aria-label={copy.monthlyCollection}
           className="p-4 rounded-2xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-left transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F6B50]/40 focus:ring-offset-1"
         >
           <div className="flex items-center justify-between gap-1">
             <p className="text-xs opacity-85 truncate">
-              মাসিক আদায়
-              <span className="hidden sm:inline"> ({data.settings.activeMonthLabel})</span>
+              {copy.monthlyCollection}
+              <span className="hidden sm:inline"> ({viewedMonthLabel})</span>
             </p>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-80 shrink-0" />
           </div>
           <p className="text-2xl font-bold font-mono tabular-nums mt-1">
-            {formatCurrency(summary.monthlyIncome)}
+            {formatCurrency(displayedMonthlyIncome)}
           </p>
-          <div className="w-full h-1.5 rounded-full bg-white/20 mt-2.5 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-white/25 mt-2.5 overflow-hidden">
             <div
-              className="h-full rounded-full bg-white transition-all"
-              style={{ width: `${summary.collectionRate}%` }}
+              className="h-full rounded-full bg-[#FF8A00] transition-all"
+              style={{
+                width: `${
+                  isViewingCurrentMonth
+                    ? summary.collectionRate
+                    : summary.monthlyExpectedTuition > 0
+                    ? Math.min(
+                        100,
+                        Math.round(
+                          (viewedPeriodStats.tuitionIncome / summary.monthlyExpectedTuition) * 100
+                        )
+                      )
+                    : 0
+                }%`,
+              }}
             />
           </div>
           <p className="text-[11px] opacity-85 mt-1.5 truncate">
-            বেতন {formatCurrency(summary.monthlyTuitionIncome)} · অন্যান্য{' '}
-            {formatCurrency(summary.monthlyOtherIncome)}
+            {copy.tuition} {formatCurrency(displayedTuitionIncome)} · {copy.other}{' '}
+            {formatCurrency(displayedOtherIncome)}
           </p>
         </button>
 
         <button
           type="button"
           onClick={() => onOpenDetail('due')}
-          aria-label="মোট বকেয়ার বিস্তারিত দেখুন"
+          aria-label={copy.totalDue}
           className="p-4 rounded-2xl bg-white border border-[#DCE6E1] text-left hover:bg-[#FAFDFB] hover:border-[#B91C1C]/30 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/25 focus:ring-offset-1"
         >
           <div className="flex items-center justify-between gap-1">
-            <p className="text-xs text-[#687E76] truncate">মোট বকেয়া</p>
+            <p className="text-xs text-[#687E76] truncate">{copy.totalDue}</p>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#687E76] shrink-0" />
           </div>
           <p className="text-2xl font-bold font-mono tabular-nums text-[#B91C1C] mt-1">
             {formatCurrency(summary.totalDue)}
           </p>
           <p className="text-[11px] text-[#445C53] mt-2 truncate">
-            বেতন {formatCurrency(summary.tuitionDueTotal)} · ফি{' '}
+            {copy.tuition} {formatCurrency(summary.tuitionDueTotal)} · {copy.fee}{' '}
             {formatCurrency(summary.otherFeeDueTotal)}
           </p>
         </button>
@@ -115,7 +164,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onOpenDetail('students')}
-          aria-label="শিক্ষার্থী ও ব্যাচ ভিত্তিক সংখ্যা দেখুন"
+          aria-label={copy.activeStudents}
           className="p-4 rounded-2xl bg-white border border-[#DCE6E1] hover:bg-[#FAFDFB] hover:border-[#0F6B50]/35 flex items-center gap-2.5 sm:gap-3 text-left transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0F6B50]/30 focus:ring-offset-1"
         >
           <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0">
@@ -123,30 +172,44 @@ export function DashboardView({
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
-              <p className="text-xs text-[#687E76] truncate">সক্রিয় শিক্ষার্থী</p>
+              <p className="text-xs text-[#687E76] truncate">{copy.activeStudents}</p>
               <ArrowUpRight className="w-3.5 h-3.5 text-[#687E76] shrink-0" />
             </div>
             <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#11221B]">
-              {summary.totalStudents} জন
+              {summary.totalStudents}
+              {copy.personUnit ? ` ${copy.personUnit}` : ''}
             </p>
             <p className="text-[11px] text-[#0F6B50] font-medium truncate">
-              মোট {summary.allStudentsCount} জন · {summary.totalBatches} ব্যাচ
+              {copy.totalLabel} {summary.allStudentsCount}
+              {copy.personUnit ? ` ${copy.personUnit}` : ''} · {summary.totalBatches}{' '}
+              {copy.batchesLabel}
             </p>
           </div>
         </button>
 
         <div className="p-4 rounded-2xl bg-white border border-[#DCE6E1] flex items-center gap-2.5 sm:gap-3">
-          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EAF2EE] text-[#445C53] flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFF2E6] text-[#EA580C] flex items-center justify-center shrink-0">
             <Wallet className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs text-[#687E76] truncate">নিট ক্যাশ / মুনাফা</p>
+            <p className="text-xs text-[#687E76] truncate">
+              {isViewingCurrentMonth ? copy.netCashProfit : copy.selectedMonthProfit}
+            </p>
             <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#11221B]">
-              {formatCurrency(summary.netBalance)}
+              {formatCurrency(
+                isViewingCurrentMonth ? summary.netBalance : viewedPeriodStats.netProfit
+              )}
             </p>
             <p className="text-[11px] text-[#687E76] truncate">
-              <span className="hidden sm:inline">আজ {formatCurrency(summary.dailyIncome)} · </span>
-              খরচ {formatCurrency(summary.totalExpense)}
+              {isViewingCurrentMonth && (
+                <span className="hidden sm:inline">
+                  {copy.today} {formatCurrency(summary.dailyIncome)} ·{' '}
+                </span>
+              )}
+              {copy.expense}{' '}
+              {formatCurrency(
+                isViewingCurrentMonth ? summary.totalExpense : viewedPeriodStats.totalExpense
+              )}
             </p>
           </div>
         </div>
@@ -159,12 +222,12 @@ export function DashboardView({
           onClick={() => onOpenDetail('collection', 'six_months')}
           className="p-3 rounded-2xl bg-white border border-[#DCE6E1] hover:border-[#0F6B50]/40 text-left transition-colors cursor-pointer"
         >
-          <p className="text-[11px] text-[#687E76] truncate">৬ মাসের আয়</p>
+          <p className="text-[11px] text-[#687E76] truncate">{copy.sixMonthIncome}</p>
           <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#0F6B50] mt-0.5 truncate">
             {formatCurrency(summary.sixMonthIncome)}
           </p>
           <p className="text-[10px] sm:text-[11px] text-[#445C53] mt-0.5 truncate">
-            সম্ভাব্য {formatCurrency(summary.sixMonthPotentialIncome)}
+            {copy.potential} {formatCurrency(summary.sixMonthPotentialIncome)}
           </p>
         </button>
 
@@ -173,12 +236,12 @@ export function DashboardView({
           onClick={() => onOpenDetail('collection', 'year')}
           className="p-3 rounded-2xl bg-white border border-[#DCE6E1] hover:border-[#0F6B50]/40 text-left transition-colors cursor-pointer"
         >
-          <p className="text-[11px] text-[#687E76] truncate">বাৎসরিক আয়</p>
+          <p className="text-[11px] text-[#687E76] truncate">{copy.yearlyIncome}</p>
           <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#11221B] mt-0.5 truncate">
             {formatCurrency(summary.yearlyIncome)}
           </p>
           <p className="text-[10px] sm:text-[11px] text-[#445C53] mt-0.5 truncate">
-            সম্ভাব্য {formatCurrency(summary.yearlyPotentialIncome)}
+            {copy.potential} {formatCurrency(summary.yearlyPotentialIncome)}
           </p>
         </button>
 
@@ -187,12 +250,13 @@ export function DashboardView({
           onClick={() => onOpenDetail('collection', 'all')}
           className="p-3 rounded-2xl bg-white border border-[#DCE6E1] hover:border-[#0F6B50]/40 text-left transition-colors cursor-pointer"
         >
-          <p className="text-[11px] text-[#687E76] truncate">সর্বমোট আদায়</p>
+          <p className="text-[11px] text-[#687E76] truncate">{copy.allTimeCollected}</p>
           <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#0B533E] mt-0.5 truncate">
             {formatCurrency(summary.totalCollected)}
           </p>
           <p className="text-[10px] sm:text-[11px] text-[#687E76] mt-0.5 truncate">
-            মোট {data.payments.length}টি লেনদেন
+            {data.payments.length}
+            {copy.transactionsUnit}
           </p>
         </button>
       </div>
@@ -205,7 +269,7 @@ export function DashboardView({
           className="min-h-[46px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
         >
           <CreditCard className="w-4 h-4 shrink-0" />
-          পেমেন্ট গ্রহণ
+          {copy.quickCollectFee}
         </button>
         <button
           type="button"
@@ -213,7 +277,7 @@ export function DashboardView({
           className="min-h-[46px] px-3 rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
         >
           <UserPlus className="w-4 h-4 shrink-0" />
-          নতুন শিক্ষার্থী
+          {copy.quickAddStudent}
         </button>
         <button
           type="button"
@@ -221,7 +285,7 @@ export function DashboardView({
           className="min-h-[46px] px-3 rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
         >
           <Plus className="w-4 h-4 shrink-0" />
-          খরচ এন্ট্রি
+          {copy.quickAddExpense}
         </button>
         <button
           type="button"
@@ -229,7 +293,7 @@ export function DashboardView({
           className="min-h-[46px] px-3 rounded-xl bg-white border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
         >
           <BookOpen className="w-4 h-4 shrink-0" />
-          হাজিরা নিন
+          {copy.quickAttendance}
         </button>
       </div>
 
@@ -238,13 +302,13 @@ export function DashboardView({
         {/* Due Students Queue */}
         <section className="lg:col-span-7 space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
-            <h3 className="text-base font-bold text-[#11221B]">বকেয়া শিক্ষার্থী</h3>
+            <h3 className="text-base font-bold text-[#11221B]">{copy.dueStudentsTitle}</h3>
             <button
               type="button"
               onClick={onViewDueList}
               className="text-xs font-semibold text-[#0F6B50] hover:underline flex items-center gap-0.5 cursor-pointer"
             >
-              সব দেখুন
+              {copy.viewAll}
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -252,16 +316,12 @@ export function DashboardView({
           <div className="bg-white rounded-2xl border border-[#DCE6E1] divide-y divide-[#EAF2EE] overflow-hidden">
             {data.students.length === 0 ? (
               <div className="p-6 text-center space-y-2">
-                <p className="text-sm font-semibold text-[#11221B]">
-                  এখনো কোনো শিক্ষার্থী যোগ করা হয়নি
-                </p>
-                <p className="text-xs text-[#687E76]">
-                  শুরু করতে প্রথমে ক্লাস ও ব্যাচ তৈরি করে শিক্ষার্থী ভর্তি করুন।
-                </p>
+                <p className="text-sm font-semibold text-[#11221B]">{copy.noStudentsYet}</p>
+                <p className="text-xs text-[#687E76]">{copy.noStudentsHint}</p>
               </div>
             ) : dueStudents.length === 0 ? (
               <p className="p-6 text-center text-sm text-[#0F6B50] font-medium">
-                অভিনন্দন! এই মাসে কোনো শিক্ষার্থীর বকেয়া নেই।
+                {copy.allPaidCongrats}
               </p>
             ) : (
               dueStudents.map((st) => {
@@ -285,9 +345,7 @@ export function DashboardView({
                         {st.initials}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#11221B] truncate">
-                          {st.name}
-                        </p>
+                        <p className="text-sm font-bold text-[#11221B] truncate">{st.name}</p>
                         <p className="text-xs text-[#687E76] truncate">
                           {st.className} · {getStudentBatchNames(data.batches, st)}
                         </p>
@@ -302,7 +360,7 @@ export function DashboardView({
                         {formatCurrency(due)}
                       </p>
                       <p className="text-[11px] text-[#687E76]">
-                        {status === 'partial' ? 'আংশিক বাকি' : 'বকেয়া'}
+                        {status === 'partial' ? copy.partialDue : copy.due}
                       </p>
                     </div>
                   </button>
@@ -315,24 +373,22 @@ export function DashboardView({
         {/* Active Batches */}
         <section className="lg:col-span-5 space-y-2.5">
           <div className="flex items-center justify-between px-0.5">
-            <h3 className="text-base font-bold text-[#11221B]">সক্রিয় ব্যাচ</h3>
+            <h3 className="text-base font-bold text-[#11221B]">{copy.activeBatchesTitle}</h3>
             <button
               type="button"
               onClick={onViewBatches}
               className="text-xs font-semibold text-[#0F6B50] hover:underline cursor-pointer"
             >
-              পরিচালনা
+              {copy.manage}
             </button>
           </div>
           <div className="space-y-2">
             {activeBatchSummaries.length === 0 ? (
               <div className="p-6 rounded-2xl bg-white border border-[#DCE6E1] text-center space-y-1.5">
                 <p className="text-sm font-semibold text-[#11221B]">
-                  {batchSummaries.length === 0 ? 'এখনো কোনো ব্যাচ নেই' : 'কোনো চালু ব্যাচ নেই'}
+                  {batchSummaries.length === 0 ? copy.noBatchesYet : copy.noOpenBatches}
                 </p>
-                <p className="text-xs text-[#687E76]">
-                  "পরিচালনা" বাটনে ক্লিক করে নতুন ক্লাস ও ব্যাচ তৈরি বা চালু করুন।
-                </p>
+                <p className="text-xs text-[#687E76]">{copy.createBatchHint}</p>
               </div>
             ) : (
               activeBatchSummaries.slice(0, 3).map((item) => (
@@ -343,11 +399,10 @@ export function DashboardView({
                   className="w-full p-3.5 rounded-2xl bg-white border border-[#DCE6E1] text-left hover:bg-[#F8FBFA] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-[#11221B] truncate">
-                      {item.batch.name}
-                    </p>
+                    <p className="text-sm font-bold text-[#11221B] truncate">{item.batch.name}</p>
                     <span className="text-xs font-bold font-mono text-[#0F6B50] shrink-0">
-                      {item.studentCount} জন
+                      {item.studentCount}
+                      {copy.personUnit ? ` ${copy.personUnit}` : ''}
                     </span>
                   </div>
                   <p className="text-xs text-[#687E76] mt-0.5 truncate">
@@ -355,7 +410,7 @@ export function DashboardView({
                   </p>
                   <div className="w-full h-1.5 bg-[#EAF2EE] rounded-full mt-2 overflow-hidden">
                     <div
-                      className="h-full bg-[#0F6B50] rounded-full transition-all"
+                      className="h-full bg-[#F97316] rounded-full transition-all"
                       style={{ width: `${item.collectionRate}%` }}
                     />
                   </div>
@@ -368,12 +423,17 @@ export function DashboardView({
 
       {/* Recent Payments — balanced full-width 2-column grid */}
       <section className="space-y-2.5">
-        <h3 className="text-base font-bold text-[#11221B] px-0.5">
-          সাম্প্রতিক পেমেন্ট
-        </h3>
+        <div className="flex items-center justify-between px-0.5">
+          <h3 className="text-base font-bold text-[#11221B]">{copy.recentPaymentsTitle}</h3>
+          {!isViewingCurrentMonth && (
+            <span className="text-xs font-semibold text-[#687E76]">
+              {viewedMonthLabel}
+            </span>
+          )}
+        </div>
         {recentPayments.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#DCE6E1] p-5 text-center text-xs text-[#687E76]">
-            এখনো কোনো পেমেন্ট এন্ট্রি নেই।
+            {isViewingCurrentMonth ? copy.noPaymentsYet : copy.noEntriesForMonth}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

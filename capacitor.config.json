@@ -1,6 +1,6 @@
 {
   "appId": "com.hishabi.app",
-  "appName": "Hishabi",
+  "appName": "BatchFee",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"
@@ -9,7 +9,7 @@
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#F4F7F5",
+      "backgroundColor": "#052360",
       "showSpinner": false,
       "splashFullScreen": false,
       "splashImmersive": false

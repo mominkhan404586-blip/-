@@ -256,11 +256,11 @@ function makeTestFixture(): AppData {
   };
 }
 
-test('createEmptyAppData initializes Hishabi with zero demo/sample records', () => {
+test('createEmptyAppData initializes BatchFee with zero demo/sample records', () => {
   const empty = createEmptyAppData();
-  assert.equal(APP_NAME_BN, 'হিসাবি');
-  assert.equal(APP_NAME_EN, 'Hishabi');
-  assert.equal(empty.settings.centerName, 'হিসাবি');
+  assert.equal(APP_NAME_BN, 'BatchFee');
+  assert.equal(APP_NAME_EN, 'BatchFee');
+  assert.equal(empty.settings.centerName, 'BatchFee');
   assert.equal(empty.classes.length, 0);
   assert.equal(empty.batches.length, 0);
   assert.equal(empty.students.length, 0);

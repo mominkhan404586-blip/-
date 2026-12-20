@@ -6,9 +6,19 @@ import type {
   OtherFeeCategory,
   RefundReason,
 } from '../types';
+import {
+  BN_FULL_MONTHS,
+  formatMonthLabel,
+  fromBnDigits,
+  getDeviceTimeZone,
+  getLocalMonthKey,
+  parseMonthLabelToKey,
+  shiftMonthKey,
+  toBnDigits,
+} from '../utils/dateSystem';
 
-export const APP_NAME_BN = 'হিসাবি';
-export const APP_NAME_EN = 'Hishabi';
+export const APP_NAME_BN = 'BatchFee';
+export const APP_NAME_EN = 'BatchFee';
 export const APP_VERSION = '1.0.0';
 
 export const STORAGE_KEY = 'hishabi_coaching_db_v2';
@@ -62,7 +72,7 @@ export const MOBILE_PROVIDERS: { id: MobileProvider; label: string }[] = [
 ];
 
 export const AVATAR_TONES = [
-  '#0F6B50',
+  '#0B3B8C',
   '#1D4ED8',
   '#B45309',
   '#0E5A6D',
@@ -71,82 +81,27 @@ export const AVATAR_TONES = [
   '#B91C1C',
 ];
 
-export const BN_FULL_MONTHS = [
-  'জানুয়ারি',
-  'ফেব্রুয়ারি',
-  'মার্চ',
-  'এপ্রিল',
-  'মে',
-  'জুন',
-  'জুলাই',
-  'আগস্ট',
-  'সেপ্টেম্বর',
-  'অক্টোবর',
-  'নভেম্বর',
-  'ডিসেম্বর',
-];
-
-const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-
-export function toBnDigits(num: number | string): string {
-  return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)] || d);
-}
-
-export function fromBnDigits(input: string): string {
-  return input.replace(/[০-৯]/g, (ch) => {
-    const idx = BN_DIGITS.indexOf(ch);
-    return idx >= 0 ? String(idx) : ch;
-  });
-}
-
-export function getDeviceTimeZone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';
-  } catch {
-    return 'Local';
-  }
-}
+export {
+  BN_FULL_MONTHS,
+  fromBnDigits,
+  getDeviceTimeZone,
+  parseMonthLabelToKey,
+  shiftMonthKey,
+  toBnDigits,
+};
 
 export function getCurrentMonthKey(date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  return `${y}-${m}`;
+  return getLocalMonthKey(date);
 }
 
 export function formatMonthLabelBn(monthKey: string): string {
-  const m = /^(\d{4})-(\d{2})$/.exec(monthKey.trim());
-  if (!m) return monthKey;
-  const year = Number(m[1]);
-  const monthIdx = Number(m[2]) - 1;
-  const monthName = BN_FULL_MONTHS[monthIdx];
-  if (!monthName) return monthKey;
-  return `${monthName} ${toBnDigits(year)}`;
-}
-
-export function parseMonthLabelToKey(label?: string): string | undefined {
-  if (!label) return undefined;
-  const trimmed = label.trim();
-  if (/^\d{4}-\d{2}$/.test(trimmed)) return trimmed;
-  const normalized = fromBnDigits(trimmed);
-  const yearMatch = /(\d{4})/.exec(normalized);
-  if (!yearMatch) return undefined;
-  const year = yearMatch[1];
-  const monthIdx = BN_FULL_MONTHS.findIndex((bnName) => normalized.includes(bnName));
-  if (monthIdx < 0) return undefined;
-  return `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
-}
-
-export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
-  const m = /^(\d{4})-(\d{2})$/.exec(monthKey.trim());
-  if (!m) return monthKey;
-  const d = new Date(Number(m[1]), Number(m[2]) - 1 + deltaMonths, 1);
-  return getCurrentMonthKey(d);
+  return formatMonthLabel(monthKey, 'bn');
 }
 
 export function buildMonthKeyOptions(
   referenceMonthKey = getCurrentMonthKey(),
-  pastMonths = 11,
-  futureMonths = 3
+  pastMonths = 12,
+  futureMonths = 12
 ): { key: string; label: string }[] {
   const options: { key: string; label: string }[] = [];
   for (let offset = -pastMonths; offset <= futureMonths; offset += 1) {
@@ -157,15 +112,14 @@ export function buildMonthKeyOptions(
 }
 
 export function getCurrentMonthLabelBn(date = new Date()): string {
-  const monthName = BN_FULL_MONTHS[date.getMonth()] || BN_FULL_MONTHS[0];
-  return `${monthName} ${toBnDigits(date.getFullYear())}`;
+  return formatMonthLabel(getLocalMonthKey(date), 'bn');
 }
 
 export function buildMonthOptions(baseDate = new Date()): string[] {
   const options: string[] = [];
-  for (let offset = -11; offset <= 3; offset += 1) {
-    const d = new Date(baseDate.getFullYear(), baseDate.getMonth() + offset, 1);
-    options.push(getCurrentMonthLabelBn(d));
+  for (let offset = -12; offset <= 12; offset += 1) {
+    const key = shiftMonthKey(getLocalMonthKey(baseDate), offset);
+    options.push(formatMonthLabelBn(key));
   }
   return options;
 }
@@ -188,6 +142,8 @@ export function createEmptyAppData(now = new Date()): AppData {
       activeMonthKey,
       activeMonthLabel: formatMonthLabelBn(activeMonthKey),
       defaultPaymentDueDay: 10,
+      language: 'bn',
+      themeMode: 'light',
       receiptNote: 'পেমেন্ট পরিশোধের জন্য ধন্যবাদ। রশিদটি সংরক্ষণ করুন।',
       smsTemplate: DEFAULT_SMS_TEMPLATE,
     },

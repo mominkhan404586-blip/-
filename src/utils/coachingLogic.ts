@@ -8,6 +8,11 @@ import {
   parseMonthLabelToKey,
   shiftMonthKey,
 } from '../data/coachingData';
+import {
+  formatDateLocalized,
+  getLocalDateISO,
+  getLocalDateTimeISO,
+} from './dateSystem';
 import type {
   AppData,
   AssignScope,
@@ -64,21 +69,11 @@ const BN_MONTHS = [
 ];
 
 export function getTodayISO(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return getLocalDateISO();
 }
 
 export function formatDateBn(iso: string): string {
-  const parts = iso.split('-');
-  if (parts.length !== 3) return iso;
-  const year = parts[0];
-  const monthIdx = Number(parts[1]) - 1;
-  const day = parts[2];
-  const monthName = BN_MONTHS[monthIdx] || parts[1];
-  return `${day} ${monthName} ${year}`;
+  return formatDateLocalized(iso, 'bn');
 }
 
 export function formatCurrency(amount: number): string {
@@ -1560,6 +1555,15 @@ export function parseAndValidateBackup(raw: string): {
         typeof rawSettings.lastAutoRolloverAt === 'string'
           ? rawSettings.lastAutoRolloverAt
           : undefined,
+      language: rawSettings.language === 'en' || rawSettings.language === 'bn'
+        ? rawSettings.language
+        : 'bn',
+      themeMode:
+        rawSettings.themeMode === 'dark' ||
+        rawSettings.themeMode === 'light' ||
+        rawSettings.themeMode === 'system'
+          ? rawSettings.themeMode
+          : 'light',
       receiptNote: String(rawSettings.receiptNote || ''),
       smsTemplate:
         typeof rawSettings.smsTemplate === 'string' && rawSettings.smsTemplate.trim()
@@ -1921,13 +1925,163 @@ export function resetMonthlyBillingCycle(
 }
 
 function getLocalDateTimeString(now = new Date()): string {
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  const hh = String(now.getHours()).padStart(2, '0');
-  const mm = String(now.getMinutes()).padStart(2, '0');
-  const ss = String(now.getSeconds()).padStart(2, '0');
-  return `${y}-${m}-${d}T${hh}:${mm}:${ss}`;
+  return getLocalDateTimeISO(now);
+}
+
+export interface PeriodFinancialSummary {
+  periodKey: string; // YYYY-MM or YYYY
+  tuitionIncome: number;
+  otherFeeIncome: number;
+  extraIncome: number;
+  totalIncome: number;
+  totalExpense: number;
+  teacherSalaryExpense: number;
+  totalRefund: number;
+  netProfit: number;
+  paymentCount: number;
+  expenseCount: number;
+  incomeCount: number;
+  refundCount: number;
+}
+
+/**
+ * Computes exact financial totals for ANY specific month (past, current, or future)
+ * using each transaction's real stored dateISO (YYYY-MM prefix), ensuring months
+ * never bleed into one another during navigation or month rollover.
+ */
+export function computeMonthPeriodSummary(
+  data: AppData,
+  monthKey: string
+): PeriodFinancialSummary {
+  let tuitionIncome = 0;
+  let otherFeeIncome = 0;
+  let paymentCount = 0;
+
+  for (const p of data.payments) {
+    if (!isActiveRec(p)) continue;
+    if (p.dateISO.slice(0, 7) !== monthKey) continue;
+    paymentCount += 1;
+    if (p.feeType === 'other') otherFeeIncome += p.amount;
+    else tuitionIncome += p.amount;
+  }
+
+  let extraIncome = 0;
+  let incomeCount = 0;
+  for (const inc of data.incomes || []) {
+    if (!isActiveRec(inc)) continue;
+    if (inc.dateISO.slice(0, 7) !== monthKey) continue;
+    incomeCount += 1;
+    extraIncome += inc.amount;
+  }
+
+  let totalExpense = 0;
+  let teacherSalaryExpense = 0;
+  let expenseCount = 0;
+  for (const exp of data.expenses) {
+    if (!isActiveRec(exp)) continue;
+    if (exp.dateISO.slice(0, 7) !== monthKey) continue;
+    expenseCount += 1;
+    totalExpense += exp.amount;
+    if (exp.teacherSalaryPaymentId || exp.category === 'শিক্ষক সম্মানী') {
+      teacherSalaryExpense += exp.amount;
+    }
+  }
+
+  let totalRefund = 0;
+  let refundCount = 0;
+  for (const rf of data.refunds || []) {
+    if (!isActiveRec(rf)) continue;
+    if (rf.dateISO.slice(0, 7) !== monthKey) continue;
+    refundCount += 1;
+    totalRefund += rf.amount;
+  }
+
+  const totalIncome = tuitionIncome + otherFeeIncome + extraIncome;
+  return {
+    periodKey: monthKey,
+    tuitionIncome,
+    otherFeeIncome,
+    extraIncome,
+    totalIncome,
+    totalExpense,
+    teacherSalaryExpense,
+    totalRefund,
+    netProfit: totalIncome - totalExpense - totalRefund,
+    paymentCount,
+    expenseCount,
+    incomeCount,
+    refundCount,
+  };
+}
+
+/**
+ * Computes exact financial totals for ANY calendar year (past, current, or future)
+ * using each transaction's real stored dateISO (YYYY prefix).
+ */
+export function computeYearPeriodSummary(
+  data: AppData,
+  year: number | string
+): PeriodFinancialSummary {
+  const yearStr = String(year).slice(0, 4);
+  let tuitionIncome = 0;
+  let otherFeeIncome = 0;
+  let paymentCount = 0;
+
+  for (const p of data.payments) {
+    if (!isActiveRec(p)) continue;
+    if (p.dateISO.slice(0, 4) !== yearStr) continue;
+    paymentCount += 1;
+    if (p.feeType === 'other') otherFeeIncome += p.amount;
+    else tuitionIncome += p.amount;
+  }
+
+  let extraIncome = 0;
+  let incomeCount = 0;
+  for (const inc of data.incomes || []) {
+    if (!isActiveRec(inc)) continue;
+    if (inc.dateISO.slice(0, 4) !== yearStr) continue;
+    incomeCount += 1;
+    extraIncome += inc.amount;
+  }
+
+  let totalExpense = 0;
+  let teacherSalaryExpense = 0;
+  let expenseCount = 0;
+  for (const exp of data.expenses) {
+    if (!isActiveRec(exp)) continue;
+    if (exp.dateISO.slice(0, 4) !== yearStr) continue;
+    expenseCount += 1;
+    totalExpense += exp.amount;
+    if (exp.teacherSalaryPaymentId || exp.category === 'শিক্ষক সম্মানী') {
+      teacherSalaryExpense += exp.amount;
+    }
+  }
+
+  let totalRefund = 0;
+  let refundCount = 0;
+  for (const rf of data.refunds || []) {
+    if (!isActiveRec(rf)) continue;
+    if (rf.dateISO.slice(0, 4) !== yearStr) continue;
+    refundCount += 1;
+    totalRefund += rf.amount;
+  }
+
+  const totalIncome = tuitionIncome + otherFeeIncome + extraIncome;
+  return {
+    periodKey: yearStr,
+    tuitionIncome,
+    otherFeeIncome,
+    extraIncome,
+    totalIncome,
+    totalExpense,
+    teacherSalaryExpense,
+    totalRefund,
+    netProfit: totalIncome - totalExpense - totalRefund,
+    paymentCount,
+    expenseCount,
+    incomeCount,
+    refundCount,
+  };
 }
 
 export interface AutoRolloverResult {

@@ -2,10 +2,14 @@ import {
   Bell,
   CalendarSync,
   Download,
+  Globe,
   ImagePlus,
+  Monitor,
+  Moon,
   RotateCcw,
   Save,
   Smartphone,
+  Sun,
   Trash2,
   Upload,
   UserCheck,
@@ -13,21 +17,29 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
-  APP_NAME_BN,
   APP_NAME_EN,
   APP_VERSION,
   DEFAULT_SMS_TEMPLATE,
-  MONTH_OPTIONS,
   getDeviceTimeZone,
 } from '../../data/coachingData';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
-import type { AppData, CenterSettings, DashboardSummary, TeacherAccount } from '../../types';
+import type {
+  AppData,
+  AppLanguage,
+  CenterSettings,
+  DashboardSummary,
+  TeacherAccount,
+  ThemeMode,
+} from '../../types';
 import {
   formatCurrency,
   getTodayISO,
   parseAndValidateBackup,
   serializeBackup,
 } from '../../utils/coachingLogic';
+import { formatMonthLabel, getLocalMonthKey, shiftMonthKey } from '../../utils/dateSystem';
+import { getCopy } from '../../utils/i18n';
+import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface MoreViewProps {
@@ -136,10 +148,14 @@ export function MoreView({
   const [newTeacherOpen, setNewTeacherOpen] = useState(false);
   const [newTeacherName, setNewTeacherName] = useState('');
   const [newTeacherPhone, setNewTeacherPhone] = useState('');
-  const [nextMonth, setNextMonth] = useState(
-    MONTH_OPTIONS.find((m) => m !== data.settings.activeMonthLabel) || MONTH_OPTIONS[0]
-  );
+  const currentMonthKey = data.settings.activeMonthKey || getLocalMonthKey();
+  const [nextMonthKey, setNextMonthKey] = useState(shiftMonthKey(currentMonthKey, 1));
   const [confirmRollover, setConfirmRollover] = useState(false);
+  const lang: AppLanguage = data.settings.language || 'bn';
+  const themeMode: ThemeMode = data.settings.themeMode || 'light';
+  const copy = getCopy(lang);
+  const nextMonth = formatMonthLabel(nextMonthKey, 'bn');
+  const nextMonthDisplay = formatMonthLabel(nextMonthKey, lang);
   const [pendingRestore, setPendingRestore] = useState<AppData | null>(null);
   const [pendingReset, setPendingReset] = useState<ResetAction | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -151,7 +167,7 @@ export function MoreView({
     e.preventDefault();
     onUpdateSettings({
       ...form,
-      centerName: form.centerName.trim() || APP_NAME_BN,
+      centerName: form.centerName.trim() || APP_NAME_EN,
       directorName: form.directorName.trim(),
       phone: form.phone.trim(),
       address: form.address.trim(),
@@ -193,7 +209,7 @@ export function MoreView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hishabi-backup-${getTodayISO()}.json`;
+    a.download = `batchfee-backup-${getTodayISO()}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -237,7 +253,7 @@ export function MoreView({
             </span>
             <div className="min-w-0">
               <p className="text-sm font-bold text-[#0B533E]">
-                {APP_NAME_BN} অ্যাপ ফোনে ইনস্টল করুন
+                {APP_NAME_EN} অ্যাপ ফোনে ইনস্টল করুন
               </p>
               <p className="text-xs text-[#445C53]">
                 {isIOS
@@ -282,6 +298,126 @@ export function MoreView({
           {notificationCount}টি
         </span>
       </button>
+
+      {/* Language (বাংলা / English) & Theme (Light / Dark / System) Settings */}
+      <section
+        className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-4"
+        data-no-i18n="true"
+      >
+        <div>
+          <h2 className="text-base font-bold text-[#11221B]">{copy.languageThemeTitle}</h2>
+          <p className="text-xs text-[#687E76] mt-0.5 leading-relaxed">
+            {copy.languageThemeDesc}
+          </p>
+        </div>
+
+        {/* Language Selector */}
+        <div className="space-y-2">
+          <p className="text-xs font-bold text-[#445C53] flex items-center gap-1.5">
+            <Globe className="w-3.5 h-3.5 text-[#0F6B50]" />
+            {copy.languageLabel}
+          </p>
+          <div className="grid grid-cols-2 gap-2.5">
+            {(
+              [
+                { id: 'bn', label: 'বাংলা', sub: 'Bengali' },
+                { id: 'en', label: 'English', sub: 'ইংরেজি' },
+              ] as const
+            ).map((opt) => {
+              const active = lang === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    const updated: CenterSettings = { ...data.settings, language: opt.id };
+                    setForm((prev) => ({ ...prev, language: opt.id }));
+                    onUpdateSettings(updated);
+                    onToast(getCopy(opt.id).languageChangedToast);
+                  }}
+                  aria-pressed={active}
+                  className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]'
+                      : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53] hover:bg-[#EAF2EE]'
+                  }`}
+                >
+                  <p className="text-sm font-bold leading-tight">{opt.label}</p>
+                  <p className="text-[11px] opacity-80 mt-0.5">{opt.sub}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Theme Mode Selector */}
+        <div className="space-y-2 pt-2 border-t border-[#EAF2EE]">
+          <p className="text-xs font-bold text-[#445C53] flex items-center gap-1.5">
+            {themeMode === 'dark' ? (
+              <Moon className="w-3.5 h-3.5 text-[#0F6B50]" />
+            ) : themeMode === 'system' ? (
+              <Monitor className="w-3.5 h-3.5 text-[#0F6B50]" />
+            ) : (
+              <Sun className="w-3.5 h-3.5 text-[#0F6B50]" />
+            )}
+            {copy.themeLabel}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                {
+                  id: 'light',
+                  label: copy.themeLight,
+                  desc: copy.themeLightDesc,
+                  Icon: Sun,
+                  toast: copy.themeChangedLight,
+                },
+                {
+                  id: 'dark',
+                  label: copy.themeDark,
+                  desc: copy.themeDarkDesc,
+                  Icon: Moon,
+                  toast: copy.themeChangedDark,
+                },
+                {
+                  id: 'system',
+                  label: copy.themeSystem,
+                  desc: copy.themeSystemDesc,
+                  Icon: Monitor,
+                  toast: copy.themeChangedSystem,
+                },
+              ] as const
+            ).map((opt) => {
+              const Icon = opt.Icon;
+              const active = themeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    const updated: CenterSettings = { ...data.settings, themeMode: opt.id };
+                    setForm((prev) => ({ ...prev, themeMode: opt.id }));
+                    onUpdateSettings(updated);
+                    onToast(opt.toast);
+                  }}
+                  aria-pressed={active}
+                  className={`p-2.5 sm:p-3 rounded-xl border text-left transition-colors cursor-pointer flex flex-col gap-1 ${
+                    active
+                      ? 'bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]'
+                      : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53] hover:bg-[#EAF2EE]'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <p className="text-[11px] sm:text-xs font-bold leading-tight">{opt.label}</p>
+                  <p className="hidden sm:block text-[10px] opacity-80 leading-snug">
+                    {opt.desc}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Isolated Teacher Accounts Switcher */}
       <section className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3">
@@ -598,25 +734,21 @@ export function MoreView({
             মাসিক ও বাৎসরিক অটো রিসেট চালু আছে
           </span>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <select
-            aria-label="পরবর্তী মাস নির্বাচন"
-            value={nextMonth}
-            onChange={(e) => setNextMonth(e.target.value)}
-            className="flex-1 min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-sm outline-none focus:border-[#0F6B50]"
-          >
-            {MONTH_OPTIONS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
+        <div className="space-y-2.5">
+          <CalendarPeriodNavigator
+            monthKey={nextMonthKey}
+            onChangeMonthKey={setNextMonthKey}
+            lang={lang}
+            showTimezone={false}
+            compact
+            label={lang === 'en' ? 'Choose target month & year' : 'টার্গেট মাস ও বছর নির্বাচন করুন'}
+          />
           <button
             type="button"
             onClick={() => setConfirmRollover(true)}
-            className="px-5 min-h-[42px] rounded-xl bg-[#E3F2EC] text-[#0B533E] text-xs sm:text-sm font-bold cursor-pointer"
+            className="w-full sm:w-auto px-5 min-h-[42px] rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs sm:text-sm font-bold cursor-pointer"
           >
-            নতুন মাস চালু করুন
+            {copy.rolloverButton} ({nextMonthDisplay})
           </button>
         </div>
       </div>
@@ -818,19 +950,19 @@ export function MoreView({
         </div>
       </div>
 
-      {/* About Section — হিসাবি (Hishabi) */}
+      {/* About Section — BatchFee */}
       <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 flex items-center gap-3.5">
         <img
-          src="/hishabi-logo.png"
-          alt={`${APP_NAME_BN} (${APP_NAME_EN})`}
-          className="w-12 h-12 rounded-xl object-contain bg-white border border-[#DCE6E1] shrink-0"
+          src="/batchfee-logo.png"
+          alt={APP_NAME_EN}
+          className="w-14 h-14 rounded-2xl object-contain shrink-0"
         />
         <div className="min-w-0">
-          <p className="text-sm font-bold text-[#11221B]">
-            {APP_NAME_BN} ({APP_NAME_EN})
+          <p className="text-base font-bold text-[#11221B]">
+            Batch<span className="text-[#F97316]">Fee</span>
           </p>
           <p className="text-xs text-[#687E76] mt-0.5">
-            সংস্করণ {APP_VERSION} · সম্পূর্ণ অফলাইন কোচিং ও শিক্ষার্থী হিসাব ব্যবস্থাপনা
+            Smart Fee Management · সংস্করণ {APP_VERSION}
           </p>
           <p className="text-[11px] text-[#0F6B50] font-medium mt-0.5">
             সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।

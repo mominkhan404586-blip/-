@@ -60,9 +60,11 @@ import {
 } from '../../utils/financeOperations';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { VoidReasonDialog } from '../common/VoidReasonDialog';
+import { getLocalYear, toBnDigits } from '../../utils/dateSystem';
 import { AuditHistoryTab } from './accounts/AuditHistoryTab';
 import { IncomeExpenseTab } from './accounts/IncomeExpenseTab';
 import { PaymentEditModal } from './accounts/PaymentEditModal';
+import { PeriodCalendarReport } from './accounts/PeriodCalendarReport';
 import { RefundsTab } from './accounts/RefundsTab';
 import { TeachersPayrollTab } from './accounts/TeachersPayrollTab';
 
@@ -1066,7 +1068,7 @@ export function AccountsView({
               <input
                 id="of-title"
                 type="text"
-                placeholder="যেমন: বার্ষিক পরীক্ষার ফি ২০২৬"
+                placeholder={`যেমন: বার্ষিক পরীক্ষার ফি ${toBnDigits(getLocalYear())}`}
                 value={ofTitle}
                 onChange={(e) => setOfTitle(e.target.value)}
                 className="w-full min-h-[42px] px-3 rounded-xl border border-[#DCE6E1] text-sm text-[#11221B] outline-none focus:border-[#0F6B50]"
@@ -1598,19 +1600,19 @@ export function AccountsView({
       {/* ========================= 5. REPORTS ========================= */}
       {subTab === 'reports' && (
         <div className="space-y-4 print-surface">
-          {/* Print Header with হিসাবি (Hishabi) Branding */}
+          {/* Print Header with BatchFee Branding */}
           <div className="hidden print:flex items-center gap-3 pb-3 border-b border-[#DCE6E1]">
             <img
-              src={data.settings.logoDataUrl || '/hishabi-logo.png'}
-              alt="হিসাবি (Hishabi)"
-              className="w-10 h-10 rounded-xl object-contain bg-white"
+              src={data.settings.logoDataUrl || '/batchfee-logo.png'}
+              alt="BatchFee"
+              className="w-10 h-10 rounded-xl object-contain shrink-0"
             />
             <div>
               <h2 className="text-lg font-bold text-[#11221B]">
-                {data.settings.centerName || 'হিসাবি'} — আর্থিক ও একাডেমিক রিপোর্ট
+                {data.settings.centerName || 'BatchFee'} — আর্থিক ও একাডেমিক রিপোর্ট
               </h2>
               <p className="text-xs text-[#687E76]">
-                হিসাবি (Hishabi) · {data.settings.activeMonthLabel}
+                BatchFee · {data.settings.activeMonthLabel}
                 {data.settings.phone ? ` · ${data.settings.phone}` : ''}
               </p>
             </div>
@@ -1657,6 +1659,9 @@ export function AccountsView({
               </button>
             </div>
           </div>
+
+          {/* Dynamic Unlimited Monthly & Yearly Calendar Report */}
+          <PeriodCalendarReport data={data} />
 
           {/* Daily / Monthly / 6-Month / Yearly Income */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">

@@ -94,6 +94,10 @@ export interface BalanceResetOffsets {
   lastNetResetAt?: string;
 }
 
+export type AppLanguage = 'bn' | 'en';
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+
 export interface CenterSettings {
   centerName: string;
   directorName: string; // শিক্ষক / পরিচালকের নাম
@@ -103,6 +107,8 @@ export interface CenterSettings {
   activeMonthKey?: string; // YYYY-MM in device local timezone for auto monthly reset
   defaultPaymentDueDay?: number; // 1–31 default monthly tuition due day
   lastAutoRolloverAt?: string; // local ISO timestamp of last auto month reset
+  language?: AppLanguage; // 'bn' | 'en' (default 'bn')
+  themeMode?: ThemeMode; // 'light' | 'dark' | 'system' (default 'light')
   receiptNote: string;
   smsTemplate: string;
   logoDataUrl?: string;

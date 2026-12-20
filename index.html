@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>হিসাবি (Hishabi)</title>
-    <meta name="description" content="হিসাবি (Hishabi) — সম্পূর্ণ অফলাইন কোচিং সেন্টার ও শিক্ষার্থী হিসাব ব্যবস্থাপনা অ্যাপ।" />
-    <meta property="og:title" content="হিসাবি (Hishabi)" />
-    <meta property="og:description" content="হিসাবি (Hishabi) — সম্পূর্ণ অফলাইন কোচিং সেন্টার ও শিক্ষার্থী হিসাব ব্যবস্থাপনা অ্যাপ।" />
+    <title>BatchFee — Smart Fee Management</title>
+    <meta name="description" content="BatchFee — সম্পূর্ণ অফলাইন কোচিং সেন্টার ও শিক্ষার্থী বেতন ব্যবস্থাপনা অ্যাপ।" />
+    <meta property="og:title" content="BatchFee — Smart Fee Management" />
+    <meta property="og:description" content="BatchFee — সম্পূর্ণ অফলাইন কোচিং সেন্টার ও শিক্ষার্থী বেতন ব্যবস্থাপনা অ্যাপ।" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0F6B50" />
+    <meta name="theme-color" content="#0B3B8C" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="হিসাবি" />
+    <meta name="apple-mobile-web-app-title" content="BatchFee" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -23,8 +23,27 @@
       href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('hishabi_theme_mode_v1');
+          var isDark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          }
+          var lang = localStorage.getItem('hishabi_lang_v1');
+          if (lang === 'en' || lang === 'bn') {
+            document.documentElement.setAttribute('lang', lang);
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F4F7F5] text-[#11221B] antialiased">
+  <body class="bg-[#F4F6FA] text-[#0F1D36] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -77,7 +77,7 @@ export const AuditHistoryTab: React.FC<AuditHistoryTabProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hishabi-audit-history-${getTodayISO()}.csv`;
+    a.download = `batchfee-audit-history-${getTodayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify('অডিট হিস্ট্রি CSV ডাউনলোড হয়েছে।');
