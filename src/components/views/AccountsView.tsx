@@ -58,6 +58,7 @@ import {
   findDuplicatePaymentIds,
   isActiveRecord,
 } from '../../utils/financeOperations';
+import { generateIdempotencyKey } from '../../utils/security';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { VoidReasonDialog } from '../common/VoidReasonDialog';
 import { getLocalYear, toBnDigits } from '../../utils/dateSystem';
@@ -226,6 +227,7 @@ interface AccountsViewProps {
   onVoidRefund: (refundId: string, reason: string) => void;
   onOpenReceipt: (payment: PaymentRecord) => void;
   onSelectStudent: (studentId: string) => void;
+  onRequireTxPin?: (title: string, action: () => void) => void;
   onToast: (message: string) => void;
 }
 
@@ -284,6 +286,7 @@ export function AccountsView({
   onVoidRefund,
   onOpenReceipt,
   onSelectStudent,
+  onRequireTxPin,
   onToast,
 }: AccountsViewProps) {
   const activeStudents = useMemo(
@@ -301,6 +304,8 @@ export function AccountsView({
     parseMonthLabelToKey(data.settings.activeMonthLabel) ||
     getCurrentMonthKey();
   const [selectedMonthKey, setSelectedMonthKey] = useState(activeMonthKey);
+  const [selectedMonthKeys, setSelectedMonthKeys] = useState<string[]>([activeMonthKey]);
+  const [formIdempotencyKey, setFormIdempotencyKey] = useState(() => generateIdempotencyKey());
   const [selectedOtherFeeId, setSelectedOtherFeeId] = useState('');
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('cash');
@@ -387,6 +392,7 @@ export function AccountsView({
     setFeeType(preselectedPayment.feeType);
     if (preselectedPayment.forMonthKey) {
       setSelectedMonthKey(preselectedPayment.forMonthKey);
+      setSelectedMonthKeys([preselectedPayment.forMonthKey]);
     }
     if (preselectedPayment.feeType === 'other' && preselectedPayment.otherFeeId) {
       setSelectedOtherFeeId(preselectedPayment.otherFeeId);
@@ -443,16 +449,32 @@ export function AccountsView({
     else setOfTargetId(activeStudents[0]?.id || data.students[0]?.id || '');
   };
 
-  const handleSubmitPayment = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleToggleMonthKey = (mKey: string) => {
+    setSelectedMonthKeys((prev) => {
+      const exists = prev.includes(mKey);
+      const next = exists ? prev.filter((k) => k !== mKey) : [...prev, mKey].sort();
+      if (next.length === 0) return [mKey];
+      setSelectedMonthKey(next[0]);
+      return next;
+    });
+  };
+
+  const executePaymentSubmit = (pinVerified: boolean) => {
     setPayError(null);
+    const orderedKeys =
+      feeType === 'tuition' && selectedMonthKeys.length > 0
+        ? [...selectedMonthKeys].sort()
+        : [selectedMonthKey];
     try {
       const receipt = onRecordPayment({
         studentId: selectedStudent?.id || '',
         amount,
         feeType,
-        monthLabel: formatMonthLabelBn(selectedMonthKey),
-        forMonthKey: selectedMonthKey,
+        monthLabel: orderedKeys.map((k) => formatMonthLabelBn(k)).join(', '),
+        forMonthKey: orderedKeys[0],
+        forMonthKeys: feeType === 'tuition' ? orderedKeys : undefined,
+        idempotencyKey: formIdempotencyKey,
+        pinVerified,
         otherFeeId: feeType === 'other' ? selectedOtherFeeId : undefined,
         method,
         mobileProvider: method === 'mobile_banking' ? mobileProvider : undefined,
@@ -463,9 +485,34 @@ export function AccountsView({
       setAmount('');
       setTransactionId('');
       setNote('');
+      setSelectedMonthKeys([activeMonthKey]);
+      setSelectedMonthKey(activeMonthKey);
+      setFormIdempotencyKey(generateIdempotencyKey());
       onOpenReceipt(receipt);
     } catch (err) {
       setPayError(err instanceof Error ? err.message : 'পেমেন্ট সংরক্ষণে সমস্যা হয়েছে।');
+    }
+  };
+
+  const handleSubmitPayment = (e: React.FormEvent) => {
+    e.preventDefault();
+    setPayError(null);
+    if (!selectedStudent) {
+      setPayError('শিক্ষার্থী নির্বাচন করুন।');
+      return;
+    }
+    const parsedAmt = Number(amount.replace(/[৳,\s]/g, ''));
+    if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
+      setPayError('সঠিক টাকার পরিমাণ লিখুন।');
+      return;
+    }
+    if (onRequireTxPin) {
+      onRequireTxPin(
+        `পেমেন্ট গ্রহণ: ${selectedStudent.name} (${formatCurrency(parsedAmt)})`,
+        () => executePaymentSubmit(true)
+      );
+    } else {
+      executePaymentSubmit(false);
     }
   };
 
@@ -510,6 +557,7 @@ export function AccountsView({
         p.studentNameSnapshot.toLowerCase().includes(q) ||
         p.categoryLabel.toLowerCase().includes(q) ||
         p.receiptNo.toLowerCase().includes(q) ||
+        (p.systemTransactionId || '').toLowerCase().includes(q) ||
         (p.mobileProvider || '').toLowerCase().includes(q) ||
         (p.transactionId || '').toLowerCase().includes(q) ||
         (p.note || '').toLowerCase().includes(q)
@@ -703,45 +751,99 @@ export function AccountsView({
               </div>
             </div>
 
-            {/* Target Month Selector (Available for BOTH Tuition & Coaching/Other Fees) */}
-            <div className="space-y-1">
-              <label htmlFor="pay-month" className="text-xs font-semibold text-[#445C53]">
-                কোন মাসের {feeType === 'tuition' ? 'বেতন' : 'ফি'} জমা নিচ্ছেন
-              </label>
-              <div className="relative">
-                <select
-                  id="pay-month"
-                  value={selectedMonthKey}
-                  onChange={(e) => setSelectedMonthKey(e.target.value)}
-                  className="w-full min-h-[44px] pl-3 pr-9 rounded-xl border border-[#DCE6E1] bg-white text-sm text-[#11221B] appearance-none outline-none focus:border-[#0F6B50]"
-                >
+            {/* Target Month Selector (Multi-month checkboxes for Tuition, single select for Other Fees) */}
+            {feeType === 'tuition' ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#445C53]">
+                    কোন মাসের বেতন (একাধিক মাস নির্বাচন করা যাবে)
+                  </span>
+                  <span className="text-[11px] font-bold text-[#0F6B50]">
+                    {selectedMonthKeys.length}টি মাস
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 max-h-[130px] overflow-y-auto p-2 rounded-xl border border-[#DCE6E1] bg-[#F4F7F5]">
                   {monthKeyOptions.map((m) => {
+                    const checked = selectedMonthKeys.includes(m.key);
                     const mRow = selectedMonthTracking?.months.find(
                       (x) => x.monthKey === m.key
                     );
                     const tag =
-                      feeType === 'tuition' && mRow
-                        ? mRow.status === 'paid'
-                          ? ' (পরিশোধিত)'
-                          : mRow.status === 'partial'
-                            ? ` (আংশিক · বাকি ${formatCurrency(mRow.due)})`
-                            : ' (বকেয়া)'
-                        : m.key === activeMonthKey
+                      mRow?.status === 'paid'
+                        ? '✓'
+                        : mRow?.status === 'partial'
+                          ? `• বাকি ${mRow.due}`
+                          : m.key > activeMonthKey
+                            ? 'অগ্রিম'
+                            : m.key === activeMonthKey
+                              ? 'চলতি'
+                              : 'বাকি';
+                    return (
+                      <button
+                        key={m.key}
+                        type="button"
+                        onClick={() => handleToggleMonthKey(m.key)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                          checked
+                            ? 'bg-[#0F6B50] border-[#0F6B50] text-white'
+                            : 'bg-white border-[#DCE6E1] text-[#445C53] hover:border-[#0F6B50]'
+                        }`}
+                      >
+                        {m.label} ({tag})
+                      </button>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const parsedNum = Number(amount.replace(/[৳,\s]/g, ''));
+                  if (!selectedStudent || !selectedLedger || !Number.isFinite(parsedNum) || parsedNum <= 0) {
+                    return null;
+                  }
+                  const expectedTotal =
+                    selectedMonthKeys.length > 1
+                      ? selectedMonthKeys.length * selectedLedger.effectiveMonthlyFee
+                      : selectedLedger.totalTuitionDue;
+                  const surplus = parsedNum - expectedTotal;
+                  if (surplus > 0) {
+                    return (
+                      <p className="px-3 py-1.5 rounded-lg bg-[#E3F2EC] text-[#0B533E] text-[11px] font-bold">
+                        অতিরিক্ত {formatCurrency(surplus)} শিক্ষার্থীর ক্রেডিট ব্যালেন্সে জমা হবে।
+                      </p>
+                    );
+                  }
+                  return null;
+                })()}
+              </div>
+            ) : (
+              <div className="space-y-1">
+                <label htmlFor="pay-month" className="text-xs font-semibold text-[#445C53]">
+                  কোন মাসের ফি জমা নিচ্ছেন
+                </label>
+                <div className="relative">
+                  <select
+                    id="pay-month"
+                    value={selectedMonthKey}
+                    onChange={(e) => {
+                      setSelectedMonthKey(e.target.value);
+                      setSelectedMonthKeys([e.target.value]);
+                    }}
+                    className="w-full min-h-[44px] pl-3 pr-9 rounded-xl border border-[#DCE6E1] bg-white text-sm text-[#11221B] appearance-none outline-none focus:border-[#0F6B50]"
+                  >
+                    {monthKeyOptions.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.label}
+                        {m.key === activeMonthKey
                           ? ' (চলতি মাস)'
                           : m.key > activeMonthKey
                             ? ' (অগ্রিম)'
-                            : '';
-                    return (
-                      <option key={m.key} value={m.key}>
-                        {m.label}
-                        {tag}
+                            : ''}
                       </option>
-                    );
-                  })}
-                </select>
-                <ChevronDown className="w-4 h-4 text-[#687E76] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    ))}
+                  </select>
+                  <ChevronDown className="w-4 h-4 text-[#687E76] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                </div>
               </div>
-            </div>
+            )}
 
             {feeType === 'other' && (
               <div className="space-y-1">
@@ -983,8 +1085,14 @@ export function AccountsView({
                           {p.transactionId ? ` · ${p.transactionId}` : ''}
                         </p>
                         <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
-                          {p.receiptNo} · {p.dateLabel}
+                          {p.receiptNo}
+                          {p.systemTransactionId ? ` · ${p.systemTransactionId}` : ''} · {p.dateLabel}
                         </p>
+                        {p.creditAdded && p.creditAdded > 0 && !isVoided && (
+                          <p className="text-[10px] font-bold text-[#0F6B50] mt-0.5">
+                            +{formatCurrency(p.creditAdded)} ক্রেডিট ব্যালেন্সে জমা
+                          </p>
+                        )}
                         {isVoided && p.voidReason && (
                           <p className="text-[11px] text-[#B91C1C] mt-0.5">
                             কারণ: {p.voidReason}
@@ -1492,7 +1600,8 @@ export function AccountsView({
                           {p.note ? ` · ${p.note}` : ''}
                         </p>
                         <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
-                          {p.receiptNo} · {p.dateLabel}
+                          {p.receiptNo}
+                          {p.systemTransactionId ? ` · ${p.systemTransactionId}` : ''} · {p.dateLabel}
                         </p>
                         {isVoided && p.voidReason && (
                           <p className="text-[11px] text-[#B91C1C] mt-0.5">
@@ -1584,6 +1693,7 @@ export function AccountsView({
           onAddRefund={onAddRefund}
           onUpdateRefund={onUpdateRefund}
           onVoidRefund={onVoidRefund}
+          onRequireTxPin={onRequireTxPin}
         />
       )}
 
@@ -1660,8 +1770,8 @@ export function AccountsView({
             </div>
           </div>
 
-          {/* Dynamic Unlimited Monthly & Yearly Calendar Report */}
-          <PeriodCalendarReport data={data} />
+          {/* Dynamic Unlimited Daily / Weekly / Monthly / Yearly Calendar Report */}
+          <PeriodCalendarReport data={data} onToast={onToast} />
 
           {/* Daily / Monthly / 6-Month / Yearly Income */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -1929,14 +2039,16 @@ export function AccountsView({
         </div>
       )}
 
-      {/* Payment Edit & Void Modals */}
+      {/* Payment Edit & Void Modals (Transaction PIN gated) */}
       <PaymentEditModal
         open={Boolean(editingPayment)}
         payment={editingPayment}
         onClose={() => setEditingPayment(null)}
         onSave={(paymentId, updates, reason) => {
-          onEditPayment(paymentId, updates, reason);
           setEditingPayment(null);
+          const run = () => onEditPayment(paymentId, updates, reason);
+          if (onRequireTxPin) onRequireTxPin('পেমেন্ট সংশোধন নিশ্চিত করুন', run);
+          else run();
         }}
       />
 
@@ -1950,8 +2062,12 @@ export function AccountsView({
         }
         onCancel={() => setVoidingPayment(null)}
         onConfirm={(reason) => {
-          if (voidingPayment) onVoidPayment(voidingPayment.id, reason);
+          const target = voidingPayment;
           setVoidingPayment(null);
+          if (!target) return;
+          const run = () => onVoidPayment(target.id, reason);
+          if (onRequireTxPin) onRequireTxPin(`পেমেন্ট বাতিল (${target.receiptNo})`, run);
+          else run();
         }}
       />
 

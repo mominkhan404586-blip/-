@@ -17,6 +17,8 @@ import { MoreView } from './components/views/MoreView';
 import { StudentFormModal, type StudentFormValues } from './components/views/StudentFormModal';
 import { StudentProfileView } from './components/views/StudentProfileView';
 import { StudentsView } from './components/views/StudentsView';
+import { AppLockScreen } from './components/security/AppLockScreen';
+import { TransactionPinModal } from './components/security/TransactionPinModal';
 import {
   APP_NAME_EN,
   LEGACY_STORAGE_KEYS,
@@ -40,6 +42,8 @@ import type {
   PaymentRecord,
   PaymentStatus,
   RefundReason,
+  ReminderType,
+  SecuritySettings,
   Student,
 } from './types';
 import {
@@ -69,10 +73,25 @@ import {
   saveBatchAttendance,
   toggleBatchActive,
   toggleStudentActive,
-  transferStudentBatch,
   updateStudent,
+  getStudentEnrollments,
+  sumEnrollmentFees,
   type CollectionPeriod,
 } from './utils/coachingLogic';
+import {
+  addCustomReminder,
+  adjustStudentCreditBalance,
+  applyCreditToStudentMonth,
+  deleteCustomReminder,
+  getDueCustomReminders,
+  promoteStudentsAcademicYear,
+  toggleCustomReminder,
+  toggleStudentAutoCredit,
+  transferStudentBatchWithHistory,
+  updateBatchWithScheduleHistory,
+  type PromotionEntry,
+} from './utils/advancedLogic';
+import { getEnabledAppLockMethods } from './utils/security';
 import {
   addExpenseRecord,
   addIncomeRecord,
@@ -101,9 +120,17 @@ import {
   loadTeacherRegistry,
   renameTeacherAccount,
   saveTeacherRegistry,
+  updateTeacherProfile,
   type TeacherRegistry,
 } from './utils/teacherAccounts';
 import { startDOMTranslationObserver } from './utils/i18n';
+
+const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
+  appLockEnabled: false,
+  appLockMethods: [],
+  autoLockMinutes: 5,
+  transactionPinEnabled: false,
+};
 
 /**
  * Loads persisted user data without ever seeding demo or sample records.
@@ -187,6 +214,21 @@ export default function App() {
   const [dashboardDetailPeriod, setDashboardDetailPeriod] =
     useState<CollectionPeriod>('month');
   const [toast, setToast] = useState<string | null>(null);
+
+  // Security: App Lock on cold launch + inactivity + Transaction PIN gate
+  const [appLocked, setAppLocked] = useState<boolean>(() => {
+    const initial = loadInitialDataForTeacher(loadTeacherRegistry().activeTeacherId);
+    const sec = initial.settings.security;
+    return Boolean(sec?.appLockEnabled && getEnabledAppLockMethods(sec).length > 0);
+  });
+  const [txPinModal, setTxPinModal] = useState<{
+    open: boolean;
+    mode: 'verify' | 'setup' | 'change';
+    actionTitle?: string;
+    onVerified?: () => void;
+  }>({ open: false, mode: 'verify' });
+  const hiddenAtMsRef = useRef<number | null>(null);
+  const lastActivityMsRef = useRef<number>(Date.now());
 
   // Brief branded BatchFee splash screen on cold launch (also explicitly dismiss native SplashScreen)
   useEffect(() => {
@@ -298,6 +340,47 @@ export default function App() {
     };
   }, []);
 
+  // App Lock inactivity timeout & background lock
+  const currentSecurity = data.settings.security || DEFAULT_SECURITY_SETTINGS;
+  useEffect(() => {
+    const canLock =
+      currentSecurity.appLockEnabled &&
+      getEnabledAppLockMethods(currentSecurity).length > 0;
+    if (!canLock) return undefined;
+
+    const thresholdMs = Math.max(0, currentSecurity.autoLockMinutes) * 60_000;
+    const markActive = () => {
+      lastActivityMsRef.current = Date.now();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAtMsRef.current = Date.now();
+        if (thresholdMs === 0) setAppLocked(true);
+      } else if (document.visibilityState === 'visible') {
+        const hiddenAt = hiddenAtMsRef.current;
+        if (hiddenAt !== null && Date.now() - hiddenAt >= thresholdMs) {
+          setAppLocked(true);
+        }
+        hiddenAtMsRef.current = null;
+      }
+    };
+    const checker = window.setInterval(() => {
+      if (thresholdMs > 0 && Date.now() - lastActivityMsRef.current >= thresholdMs) {
+        setAppLocked(true);
+      }
+    }, 30_000);
+
+    window.addEventListener('pointerdown', markActive, { passive: true });
+    window.addEventListener('keydown', markActive, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(checker);
+      window.removeEventListener('pointerdown', markActive);
+      window.removeEventListener('keydown', markActive);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [currentSecurity]);
+
   // Android hardware / gesture Back Button support via official @capacitor/app plugin.
   // Stores the latest handler in a ref so the native listener is registered once cleanly.
   const backButtonHandlerRef = useRef<() => boolean>(() => false);
@@ -404,6 +487,16 @@ export default function App() {
   const classSummaries = useMemo(() => computeClassSummaries(data), [data]);
   const batchSummaries = useMemo(() => computeBatchSummaries(data), [data]);
   const notifications = useMemo(() => buildNotifications(data), [data]);
+  const dueCustomReminders = useMemo(() => getDueCustomReminders(data), [data]);
+
+  const requireTxPin = (actionTitle: string, onVerified: () => void) => {
+    setTxPinModal({
+      open: true,
+      mode: 'verify',
+      actionTitle,
+      onVerified,
+    });
+  };
 
   const selectedStudent = selectedStudentId
     ? data.students.find((s) => s.id === selectedStudentId) || null
@@ -440,18 +533,22 @@ export default function App() {
 
   const handleRecordPayment = (input: PaymentInput): PaymentRecord => {
     const { nextData, receipt } = recordPayment(data, input);
-    const auditedData: AppData = {
+    const auditedLogs = appendAuditLog(nextData, {
+      entityType: 'payment',
+      entityId: receipt.id,
+      action: 'create',
+      summary: `পেমেন্ট গ্রহণ: ${receipt.studentNameSnapshot} · ${receipt.receiptNo} (${formatCurrency(receipt.amount)})`,
+      afterSnapshot: `${receipt.studentNameSnapshot} · ${receipt.categoryLabel} · ${formatCurrency(receipt.amount)} · ${receipt.dateLabel}`,
+      performedBy: activeTeacherName,
+    });
+    setData((prev) => ({
       ...nextData,
-      auditLogs: appendAuditLog(nextData, {
-        entityType: 'payment',
-        entityId: receipt.id,
-        action: 'create',
-        summary: `পেমেন্ট গ্রহণ: ${receipt.studentNameSnapshot} · ${receipt.receiptNo} (${formatCurrency(receipt.amount)})`,
-        afterSnapshot: `${receipt.studentNameSnapshot} · ${receipt.categoryLabel} · ${formatCurrency(receipt.amount)} · ${receipt.dateLabel}`,
-        performedBy: activeTeacherName,
-      }),
-    };
-    setData(auditedData);
+      settings: {
+        ...nextData.settings,
+        security: prev.settings.security ?? nextData.settings.security,
+      },
+      auditLogs: auditedLogs,
+    }));
     showToast(`পেমেন্ট সফল: ${receipt.receiptNo}`);
     return receipt;
   };
@@ -484,8 +581,8 @@ export default function App() {
     showToast('পেমেন্ট বাতিল (Void) করে বকেয়া হালনাগাদ করা হয়েছে');
   };
 
-  const handleReversePayment = (paymentId: string) => {
-    handleVoidPayment(paymentId, 'শিক্ষার্থীর প্রোফাইল থেকে বাতিল');
+  const handleReversePayment = (paymentId: string, reason?: string) => {
+    handleVoidPayment(paymentId, reason?.trim() || 'শিক্ষার্থীর প্রোফাইল থেকে বাতিল');
   };
 
   const handleSaveClass = (cls: Omit<CoachingClass, 'id'>, editId?: string) => {
@@ -516,18 +613,115 @@ export default function App() {
     showToast('ক্লাস মুছে ফেলা হয়েছে');
   };
 
-  const handleSaveBatch = (batch: Omit<Batch, 'id'>, editId?: string) => {
-    if (editId) {
-      setData((prev) => ({
+  const handleSaveBatch = (
+    batch: Omit<Batch, 'id'>,
+    editId?: string,
+    extra?: {
+      newClassName?: string;
+      initialStudentIds?: string[];
+      scheduleEffectiveDateISO?: string;
+      scheduleNote?: string;
+    }
+  ) => {
+    let noticeMsg: string | undefined;
+    setData((prev) => {
+      let nextClasses = prev.classes;
+      let resolvedClassId = batch.classId;
+      let resolvedClassName = batch.className;
+
+      if (extra?.newClassName?.trim()) {
+        const cleanCls = extra.newClassName.trim();
+        const existingCls = prev.classes.find(
+          (c) => c.name.trim().toLowerCase() === cleanCls.toLowerCase()
+        );
+        if (existingCls) {
+          resolvedClassId = existingCls.id;
+          resolvedClassName = existingCls.name;
+        } else {
+          const createdCls: CoachingClass = {
+            id: `cls-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            name: cleanCls,
+          };
+          nextClasses = [...prev.classes, createdCls];
+          resolvedClassId = createdCls.id;
+          resolvedClassName = createdCls.name;
+        }
+      }
+
+      const normalizedBatch: Omit<Batch, 'id'> = {
+        ...batch,
+        classId: resolvedClassId,
+        className: resolvedClassName,
+      };
+
+      if (editId) {
+        const res = updateBatchWithScheduleHistory(
+          { ...prev, classes: nextClasses },
+          editId,
+          normalizedBatch,
+          extra?.scheduleEffectiveDateISO,
+          extra?.scheduleNote
+        );
+        noticeMsg = res.noticeText;
+        return res.nextData;
+      }
+
+      const newBatch: Batch = {
+        ...normalizedBatch,
+        id: `b-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      };
+      let nextStudents = prev.students;
+      if (extra?.initialStudentIds && extra.initialStudentIds.length > 0) {
+        const idSet = new Set(extra.initialStudentIds);
+        nextStudents = prev.students.map((s) => {
+          if (!idSet.has(s.id)) return s;
+          const existingEnr = getStudentEnrollments(s);
+          if (existingEnr.some((e) => e.batchId === newBatch.id)) return s;
+          const updatedEnr = [
+            ...existingEnr,
+            {
+              batchId: newBatch.id,
+              monthlyFee: newBatch.monthlyFee,
+              joinedDate: newBatch.startDateISO || s.joinedDate,
+            },
+          ];
+          return {
+            ...s,
+            batchEnrollments: updatedEnr,
+            monthlyFee: sumEnrollmentFees(updatedEnr),
+          };
+        });
+      }
+      return {
         ...prev,
-        batches: prev.batches.map((b) => (b.id === editId ? { ...b, ...batch } : b)),
-      }));
-      showToast('ব্যাচের তথ্য হালনাগাদ হয়েছে');
+        classes: nextClasses,
+        batches: [newBatch, ...prev.batches],
+        students: nextStudents,
+      };
+    });
+
+    if (editId) {
+      showToast(
+        noticeMsg
+          ? 'সময়সূচি পরিবর্তন সংরক্ষিত হয়েছে — শিক্ষার্থীদের জানান'
+          : 'ব্যাচের তথ্য হালনাগাদ হয়েছে'
+      );
     } else {
-      const next: Batch = { ...batch, id: `b-${Date.now()}` };
-      setData((prev) => ({ ...prev, batches: [next, ...prev.batches] }));
       showToast(`নতুন ব্যাচ "${batch.name}" তৈরি হয়েছে`);
     }
+  };
+
+  const handlePromoteStudents = (payload: {
+    fromYear: number;
+    toYear: number;
+    targetClassId?: string;
+    targetClassName?: string;
+    targetBatchId?: string;
+    updateFeeToTargetBatch?: boolean;
+    entries: PromotionEntry[];
+  }) => {
+    setData((prev) => promoteStudentsAcademicYear(prev, payload));
+    showToast(`${payload.entries.length} জন শিক্ষার্থীর শ্রেণি উন্নয়ন সম্পন্ন হয়েছে`);
   };
 
   const handleToggleBatchActive = (batchId: string) => {
@@ -549,7 +743,15 @@ export default function App() {
 
   const handleSaveStudent = (values: StudentFormValues) => {
     if (studentModalMode === 'edit' && selectedStudent) {
-      setData((prev) => updateStudent(prev, selectedStudent.id, values));
+      setData((prev) =>
+        updateStudent(
+          prev,
+          selectedStudent.id,
+          values,
+          values.feeChangeReason,
+          values.effectiveFromMonthKey
+        )
+      );
       showToast('শিক্ষার্থীর তথ্য হালনাগাদ হয়েছে');
     } else {
       setData((prev) => addStudent(prev, values));
@@ -570,18 +772,117 @@ export default function App() {
     studentId: string,
     targetBatchId: string,
     updateFeeToBatchDefault: boolean,
-    sourceBatchId?: string
+    sourceBatchId?: string,
+    effectiveDateISO?: string,
+    reason?: string
   ) => {
     setData((prev) =>
-      transferStudentBatch(
-        prev,
+      transferStudentBatchWithHistory(prev, {
         studentId,
         targetBatchId,
         updateFeeToBatchDefault,
-        sourceBatchId
-      )
+        sourceBatchId,
+        effectiveDateISO,
+        reason,
+      })
     );
-    showToast('ব্যাচ পরিবর্তন সম্পন্ন হয়েছে');
+    showToast('ব্যাচ স্থানান্তর সম্পন্ন ও ইতিহাস সংরক্ষিত হয়েছে');
+  };
+
+  const handleToggleAutoCredit = (studentId: string) => {
+    setData((prev) => toggleStudentAutoCredit(prev, studentId));
+    showToast('ক্রেডিট স্বয়ংক্রিয় সমন্বয় সেটিংস হালনাগাদ হয়েছে');
+  };
+
+  const handleApplyCredit = (studentId: string) => {
+    let applied = 0;
+    setData((prev) => {
+      const res = applyCreditToStudentMonth(prev, studentId);
+      applied = res.appliedAmount;
+      return res.nextData;
+    });
+    window.setTimeout(() => {
+      showToast(
+        applied > 0
+          ? `${formatCurrency(applied)} ক্রেডিট মাসের বেতনে সমন্বয় হয়েছে`
+          : 'সমন্বয়ের জন্য পর্যাপ্ত ক্রেডিট বা বকেয়া নেই'
+      );
+    }, 0);
+  };
+
+  const handleAdjustCredit = (studentId: string, deltaAmount: number, note: string) => {
+    setData((prev) => adjustStudentCreditBalance(prev, studentId, deltaAmount, note));
+    showToast('ক্রেডিট ব্যালেন্স হালনাগাদ হয়েছে');
+  };
+
+  const handleSaveTeacherProfile = (profile: {
+    name: string;
+    academyName: string;
+    phone: string;
+    bio: string;
+    subjects: string[];
+    classFrom: string;
+    classTo: string;
+    classesTaught: string[];
+  }) => {
+    setData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        directorName: profile.name || prev.settings.directorName,
+        centerName: profile.academyName || prev.settings.centerName,
+        phone: profile.phone,
+        bio: profile.bio,
+        subjects: profile.subjects,
+        classFrom: profile.classFrom,
+        classTo: profile.classTo,
+        classesTaught: profile.classesTaught,
+      },
+    }));
+    setTeacherRegistry((prev) =>
+      updateTeacherProfile(prev, prev.activeTeacherId, {
+        name: profile.name,
+        academyName: profile.academyName,
+        phone: profile.phone,
+        bio: profile.bio,
+        subjects: profile.subjects,
+        classFrom: profile.classFrom,
+        classTo: profile.classTo,
+        classesTaught: profile.classesTaught,
+      })
+    );
+  };
+
+  const handleUpdateSecurity = (next: SecuritySettings) => {
+    setData((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        security: next,
+      },
+    }));
+  };
+
+  const handleAddCustomReminder = (payload: {
+    type: ReminderType;
+    title: string;
+    message: string;
+    targetScope: 'all' | 'batch' | 'student';
+    targetId?: string;
+    scheduledDateISO: string;
+    scheduledTime: string;
+  }) => {
+    setData((prev) => addCustomReminder(prev, payload));
+    showToast('কাস্টম রিমাইন্ডার সংরক্ষিত হয়েছে');
+  };
+
+  const handleToggleCustomReminder = (reminderId: string) => {
+    setData((prev) => toggleCustomReminder(prev, reminderId));
+  };
+
+  const handleDeleteCustomReminder = (reminderId: string) => {
+    setData((prev) => deleteCustomReminder(prev, reminderId));
+    showToast('রিমাইন্ডার মুছে ফেলা হয়েছে');
   };
 
   const handleDeleteStudent = (studentId: string) => {
@@ -1011,7 +1312,7 @@ export default function App() {
         settings={data.settings}
         activeTab={activeTab}
         onTabChange={handleTabChange}
-        notificationCount={notifications.length}
+        notificationCount={notifications.length + dueCustomReminders.length}
         onOpenNotifications={() => setNotifOpen(true)}
       >
         {activeTab === 'home' && (
@@ -1019,11 +1320,20 @@ export default function App() {
             data={data}
             summary={summary}
             batchSummaries={batchSummaries}
-            onCollectFee={() => {
-              setAccountsSubTab('collect');
-              setActiveTab('accounts');
+            onCollectFee={(studentId?: string) => {
+              if (studentId) {
+                handlePayNow(studentId, 'tuition');
+              } else {
+                setAccountsSubTab('collect');
+                setActiveTab('accounts');
+              }
             }}
             onAddStudent={() => setStudentModalMode('add')}
+            onEditStudent={(studentId: string) => {
+              setSelectedStudentId(studentId);
+              setActiveTab('students');
+              setStudentModalMode('edit');
+            }}
             onAddExpense={() => {
               setAccountsSubTab('expenses');
               setActiveTab('accounts');
@@ -1060,6 +1370,10 @@ export default function App() {
               onOpenSMSComposer={(stu) => setSmsStudent(stu)}
               onOpenReceipt={setActiveReceipt}
               onReversePayment={handleReversePayment}
+              onToggleAutoCredit={handleToggleAutoCredit}
+              onApplyCredit={handleApplyCredit}
+              onAdjustCredit={handleAdjustCredit}
+              onRequireTxPin={requireTxPin}
             />
           ) : (
             <StudentsView
@@ -1088,6 +1402,7 @@ export default function App() {
             onSaveBatch={handleSaveBatch}
             onToggleBatchActive={handleToggleBatchActive}
             onDeleteBatch={handleDeleteBatch}
+            onPromoteStudents={handlePromoteStudents}
             onSaveAttendance={handleSaveAttendance}
             onSelectStudent={handleOpenStudent}
           />
@@ -1126,6 +1441,7 @@ export default function App() {
             onVoidRefund={handleVoidRefund}
             onOpenReceipt={setActiveReceipt}
             onSelectStudent={handleOpenStudent}
+            onRequireTxPin={requireTxPin}
             onToast={showToast}
           />
         )}
@@ -1161,6 +1477,18 @@ export default function App() {
             activeTeacherId={teacherRegistry.activeTeacherId}
             onSwitchTeacher={handleSwitchTeacher}
             onCreateTeacher={handleCreateTeacher}
+            onSaveTeacherProfile={handleSaveTeacherProfile}
+            onUpdateSecurity={handleUpdateSecurity}
+            onOpenTxPinModal={(mode) =>
+              setTxPinModal({
+                open: true,
+                mode,
+                actionTitle:
+                  mode === 'setup'
+                    ? 'লেনদেন সুরক্ষার জন্য নতুন PIN সেট করুন'
+                    : 'আপনার Transaction PIN পরিবর্তন করুন',
+              })
+            }
             onToast={showToast}
           />
         )}
@@ -1214,6 +1542,9 @@ export default function App() {
             }}
             onPayNow={handlePayNow}
             onSelectStudent={handleOpenStudent}
+            onAddCustomReminder={handleAddCustomReminder}
+            onToggleCustomReminder={handleToggleCustomReminder}
+            onDeleteCustomReminder={handleDeleteCustomReminder}
             onClose={() => setNotifOpen(false)}
           />
         )}
@@ -1254,6 +1585,36 @@ export default function App() {
           </div>
         )}
       </AppShell>
+
+      {/* Transaction PIN Setup / Verify / Change Modal */}
+      <TransactionPinModal
+        open={txPinModal.open}
+        mode={txPinModal.mode}
+        actionTitle={txPinModal.actionTitle}
+        security={currentSecurity}
+        onUpdateSecurity={handleUpdateSecurity}
+        onVerified={() => {
+          const cb = txPinModal.onVerified;
+          setTxPinModal({ open: false, mode: 'verify' });
+          if (cb) cb();
+          else showToast('Transaction PIN সংরক্ষিত হয়েছে');
+        }}
+        onCancel={() => setTxPinModal({ open: false, mode: 'verify' })}
+      />
+
+      {/* App Lock Screen (shown on cold launch / inactivity when enabled) */}
+      {appLocked &&
+        currentSecurity.appLockEnabled &&
+        getEnabledAppLockMethods(currentSecurity).length > 0 && (
+          <AppLockScreen
+            centerName={data.settings.centerName || APP_NAME_EN}
+            security={currentSecurity}
+            onUnlock={() => {
+              lastActivityMsRef.current = Date.now();
+              setAppLocked(false);
+            }}
+          />
+        )}
     </>
   );
 }

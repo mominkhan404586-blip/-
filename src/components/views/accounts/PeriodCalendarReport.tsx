@@ -1,11 +1,18 @@
-import { CalendarDays, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
+import { CalendarDays, FileSpreadsheet, Printer, TrendingDown, TrendingUp, Wallet } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { AppData } from '../../../types';
 import {
   computeMonthPeriodSummary,
   computeYearPeriodSummary,
   formatCurrency,
+  formatDateBn,
+  getTodayISO,
 } from '../../../utils/coachingLogic';
+import {
+  computeDailyPeriodSummary,
+  computeWeeklyPeriodSummary,
+  exportMonthlyReportCSV,
+} from '../../../utils/advancedLogic';
 import {
   buildDynamicMonthGrid,
   formatMonthLabel,
@@ -18,19 +25,43 @@ import { CalendarPeriodNavigator } from '../../common/CalendarPeriodNavigator';
 
 interface PeriodCalendarReportProps {
   data: AppData;
+  onToast?: (msg: string) => void;
 }
 
-export function PeriodCalendarReport({ data }: PeriodCalendarReportProps) {
+function downloadCsvFile(content: string, filename: string) {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function PeriodCalendarReport({ data, onToast }: PeriodCalendarReportProps) {
   const lang = data.settings.language || 'bn';
   const copy = getCopy(lang);
   const currentMonthKey = getLocalMonthKey();
   const [selectedMonthKey, setSelectedMonthKey] = useState(currentMonthKey);
-  const [viewMode, setViewMode] = useState<'monthly' | 'yearly'>('monthly');
+  const [selectedDateISO, setSelectedDateISO] = useState(getTodayISO());
+  const [viewMode, setViewMode] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('monthly');
 
   const parsed = parseMonthKey(selectedMonthKey) || {
     year: new Date().getFullYear(),
     month: new Date().getMonth() + 1,
   };
+
+  const dailySummary = useMemo(
+    () => computeDailyPeriodSummary(data, selectedDateISO),
+    [data, selectedDateISO]
+  );
+
+  const weeklySummary = useMemo(
+    () => computeWeeklyPeriodSummary(data, selectedDateISO),
+    [data, selectedDateISO]
+  );
 
   const monthSummary = useMemo(
     () => computeMonthPeriodSummary(data, selectedMonthKey),
@@ -59,11 +90,23 @@ export function PeriodCalendarReport({ data }: PeriodCalendarReportProps) {
     return { items, maxVal };
   }, [data, parsed.year, lang]);
 
-  const activeStats = viewMode === 'monthly' ? monthSummary : yearSummary;
+  const activeStats =
+    viewMode === 'daily'
+      ? dailySummary
+      : viewMode === 'weekly'
+        ? weeklySummary
+        : viewMode === 'monthly'
+          ? monthSummary
+          : yearSummary;
+
   const heading =
-    viewMode === 'monthly'
-      ? copy.monthSummaryTitle(formatMonthLabel(selectedMonthKey, lang))
-      : copy.yearSummaryTitle(formatYearLabel(parsed.year, lang));
+    viewMode === 'daily'
+      ? `দৈনিক হিসাব: ${formatDateBn(selectedDateISO)}`
+      : viewMode === 'weekly'
+        ? `সাপ্তাহিক হিসাব: ${formatDateBn(weeklySummary.startDateISO)} – ${formatDateBn(weeklySummary.endDateISO)}`
+        : viewMode === 'monthly'
+          ? copy.monthSummaryTitle(formatMonthLabel(selectedMonthKey, lang))
+          : copy.yearSummaryTitle(formatYearLabel(parsed.year, lang));
 
   const hasEntries =
     activeStats.paymentCount +
@@ -85,39 +128,85 @@ export function PeriodCalendarReport({ data }: PeriodCalendarReportProps) {
           </div>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-0.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 no-print">
+          <div className="inline-flex rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] p-0.5 shrink-0">
+            {(
+              [
+                { id: 'daily', label: lang === 'en' ? 'Daily' : 'দৈনিক' },
+                { id: 'weekly', label: lang === 'en' ? 'Weekly' : 'সাপ্তাহিক' },
+                { id: 'monthly', label: copy.monthlyTab },
+                { id: 'yearly', label: copy.yearlyTab },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setViewMode(t.id)}
+                className={`rounded-lg px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold transition cursor-pointer ${
+                  viewMode === t.id
+                    ? 'bg-[#0F6B50] text-white shadow-sm'
+                    : 'text-[#687E76] hover:text-[#11221B]'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
-            onClick={() => setViewMode('monthly')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              viewMode === 'monthly'
-                ? 'bg-[#0F6B50] text-white shadow-sm'
-                : 'text-[#687E76] hover:text-[#11221B]'
-            }`}
+            onClick={() => {
+              downloadCsvFile(
+                exportMonthlyReportCSV(data, selectedMonthKey),
+                `batchfee-report-${selectedMonthKey}.csv`
+              );
+              onToast?.(`মাসিক Excel CSV ডাউনলোড হয়েছে (${selectedMonthKey})`);
+            }}
+            className="min-h-[34px] px-2.5 rounded-xl bg-[#E3F2EC] text-[#0B533E] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
           >
-            {copy.monthlyTab}
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            মাসিক CSV
           </button>
           <button
             type="button"
-            onClick={() => setViewMode('yearly')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              viewMode === 'yearly'
-                ? 'bg-[#0F6B50] text-white shadow-sm'
-                : 'text-[#687E76] hover:text-[#11221B]'
-            }`}
+            onClick={() => window.print()}
+            className="min-h-[34px] px-2.5 rounded-xl bg-[#0F6B50] text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
           >
-            {copy.yearlyTab}
+            <Printer className="w-3.5 h-3.5" />
+            PDF
           </button>
         </div>
       </div>
 
-      {/* Dynamic Calendar Navigator */}
-      <CalendarPeriodNavigator
-        monthKey={selectedMonthKey}
-        onChangeMonthKey={setSelectedMonthKey}
-        lang={lang}
-        compact
-      />
+      {/* Date Picker for Daily/Weekly OR Dynamic Calendar Navigator for Monthly/Yearly */}
+      {viewMode === 'daily' || viewMode === 'weekly' ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] px-3 py-2 no-print">
+          <label htmlFor="report-date-iso" className="text-xs font-semibold text-[#445C53]">
+            {viewMode === 'daily' ? 'তারিখ নির্বাচন করুন:' : 'সপ্তাহের শেষ তারিখ:'}
+          </label>
+          <input
+            id="report-date-iso"
+            type="date"
+            value={selectedDateISO}
+            onChange={(e) => setSelectedDateISO(e.target.value || getTodayISO())}
+            className="px-2.5 py-1.5 rounded-lg border border-[#DCE6E1] bg-white text-xs font-mono font-bold text-[#11221B] outline-none focus:border-[#0F6B50]"
+          />
+          <button
+            type="button"
+            onClick={() => setSelectedDateISO(getTodayISO())}
+            className="px-2.5 py-1.5 rounded-lg bg-[#E3F2EC] text-[#0B533E] text-[11px] font-bold cursor-pointer"
+          >
+            আজ
+          </button>
+        </div>
+      ) : (
+        <CalendarPeriodNavigator
+          monthKey={selectedMonthKey}
+          onChangeMonthKey={setSelectedMonthKey}
+          lang={lang}
+          compact
+        />
+      )}
 
       <div className="space-y-3">
         <p className="text-xs font-bold text-[#445C53]">{heading}</p>

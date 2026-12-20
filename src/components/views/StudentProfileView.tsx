@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRightLeft,
+  Ban,
   Calendar,
   CreditCard,
   Edit3,
@@ -11,6 +12,7 @@ import {
   Printer,
   Receipt,
   Trash2,
+  Wallet,
   X,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -26,9 +28,12 @@ import {
   getStudentAttendanceStats,
   getStudentBatchNames,
   getStudentEnrollments,
+  getTodayISO,
   isBatchActive,
 } from '../../utils/coachingLogic';
+import { isActiveRecord } from '../../utils/financeOperations';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { VoidReasonDialog } from '../common/VoidReasonDialog';
 
 interface StudentProfileViewProps {
   data: AppData;
@@ -40,7 +45,9 @@ interface StudentProfileViewProps {
     studentId: string,
     targetBatchId: string,
     updateFeeToBatchDefault: boolean,
-    sourceBatchId?: string
+    sourceBatchId?: string,
+    effectiveDateISO?: string,
+    reason?: string
   ) => void;
   onDeleteStudent: (studentId: string) => void;
   onPayNow: (
@@ -51,7 +58,11 @@ interface StudentProfileViewProps {
   ) => void;
   onOpenSMSComposer: (student: Student) => void;
   onOpenReceipt: (payment: PaymentRecord) => void;
-  onReversePayment: (paymentId: string) => void;
+  onReversePayment: (paymentId: string, reason?: string) => void;
+  onToggleAutoCredit?: (studentId: string) => void;
+  onApplyCredit?: (studentId: string) => void;
+  onAdjustCredit?: (studentId: string, deltaAmount: number, note: string) => void;
+  onRequireTxPin?: (title: string, action: () => void) => void;
 }
 
 export function StudentProfileView({
@@ -66,11 +77,21 @@ export function StudentProfileView({
   onOpenSMSComposer,
   onOpenReceipt,
   onReversePayment,
+  onToggleAutoCredit,
+  onApplyCredit,
+  onAdjustCredit,
+  onRequireTxPin,
 }: StudentProfileViewProps) {
   const [historyTab, setHistoryTab] = useState<'all' | 'tuition' | 'other'>('all');
   const [confirmDeleteStudent, setConfirmDeleteStudent] = useState(false);
-  const [confirmReversePaymentId, setConfirmReversePaymentId] = useState<string | null>(null);
+  const [voidTargetPayment, setVoidTargetPayment] = useState<PaymentRecord | null>(null);
   const [transferOpen, setTransferOpen] = useState(false);
+  const [transferDateISO, setTransferDateISO] = useState(getTodayISO());
+  const [transferReason, setTransferReason] = useState('');
+  const [creditAdjOpen, setCreditAdjOpen] = useState(false);
+  const [creditAdjAmount, setCreditAdjAmount] = useState('');
+  const [creditAdjSign, setCreditAdjSign] = useState<1 | -1>(1);
+  const [creditAdjNote, setCreditAdjNote] = useState('');
   const enrollments = getStudentEnrollments(student);
   const enrolledBatchIds = new Set(enrollments.map((e) => e.batchId));
   const availableTransferBatches = data.batches.filter(
@@ -165,11 +186,28 @@ export function StudentProfileView({
                   {student.name}
                 </h1>
                 <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${statusColor}`}>
-                  {student.active ? getStatusLabelBn(ledger.status) : 'নিষ্ক্রিয়'}
+                  {student.academicStatus === 'left'
+                    ? 'প্রতিষ্ঠান ত্যাগী'
+                    : student.active
+                      ? getStatusLabelBn(ledger.status)
+                      : 'নিষ্ক্রিয়'}
                 </span>
+                {ledger.discountAmount > 0 && (
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[#E0E7FF] text-[#3730A3]">
+                    ছাড়:{' '}
+                    {student.feeDiscount?.type === 'percent'
+                      ? `${student.feeDiscount.value}%`
+                      : formatCurrency(ledger.discountAmount)}
+                  </span>
+                )}
               </div>
+              {student.nameEn && (
+                <p className="text-xs font-medium text-[#687E76]">{student.nameEn}</p>
+              )}
               <p className="text-sm text-[#445C53] mt-0.5">
-                {student.className} · {getStudentBatchNames(data.batches, student)}
+                {student.className}
+                {student.academicYear ? ` (${student.academicYear})` : ''} ·{' '}
+                {getStudentBatchNames(data.batches, student)}
               </p>
               <p className="text-xs text-[#687E76] mt-0.5">
                 ভর্তি: {formatDateBn(student.joinedDate)}
@@ -291,7 +329,16 @@ export function StudentProfileView({
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#11221B]">মাসিক বেতন লেজার</h2>
               <span className="text-[11px] font-bold font-mono text-[#0F6B50]">
-                {formatCurrency(ledger.monthlyFee)}/মাস
+                {ledger.discountAmount > 0 ? (
+                  <>
+                    <span className="line-through text-[#687E76] mr-1">
+                      {formatCurrency(ledger.monthlyFee)}
+                    </span>
+                    {formatCurrency(ledger.effectiveMonthlyFee)}/মাস
+                  </>
+                ) : (
+                  `${formatCurrency(ledger.monthlyFee)}/মাস`
+                )}
               </span>
             </div>
             <div className="grid grid-cols-3 gap-2 text-xs">
@@ -410,6 +457,159 @@ export function StudentProfileView({
           </section>
         </div>
 
+        {/* Credit Balance & Historical Due Strip */}
+        <section className="p-4 rounded-2xl bg-white border border-[#DCE6E1] space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0">
+                <Wallet className="w-4 h-4" />
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-[#11221B]">
+                  ক্রেডিট ব্যালেন্স (অগ্রিম জমা)
+                </h2>
+                <p className="text-[11px] text-[#687E76]">
+                  অতিরিক্ত পেমেন্ট পরবর্তী মাসের বেতনে সমন্বয় হয়
+                </p>
+              </div>
+            </div>
+            <span className="text-lg font-extrabold font-mono text-[#0F6B50]">
+              {formatCurrency(ledger.creditBalance)}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-[#EAF2EE] no-print">
+            {onToggleAutoCredit && (
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#445C53] cursor-pointer mr-auto">
+                <input
+                  type="checkbox"
+                  checked={student.autoCreditAdjust !== false}
+                  onChange={() => onToggleAutoCredit(student.id)}
+                  className="h-4 w-4 accent-[#0F6B50]"
+                />
+                স্বয়ংক্রিয় সমন্বয়
+              </label>
+            )}
+            {onApplyCredit && ledger.creditBalance > 0 && ledger.totalTuitionDue > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (onRequireTxPin) {
+                    onRequireTxPin('ক্রেডিট ব্যালেন্স সমন্বয়', () => onApplyCredit(student.id));
+                  } else {
+                    onApplyCredit(student.id);
+                  }
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#0F6B50] text-white text-xs font-bold cursor-pointer"
+              >
+                মাসে সমন্বয় করুন
+              </button>
+            )}
+            {onAdjustCredit && (
+              <button
+                type="button"
+                onClick={() => setCreditAdjOpen((v) => !v)}
+                className="px-3 py-1.5 rounded-xl bg-[#EAF2EE] text-[#0B533E] text-xs font-bold cursor-pointer"
+              >
+                সমন্বয় / এডিট
+              </button>
+            )}
+          </div>
+
+          {creditAdjOpen && onAdjustCredit && (
+            <div className="p-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] space-y-2 no-print">
+              <div className="grid grid-cols-3 gap-2">
+                <select
+                  aria-label="যোগ বা বিয়োগ"
+                  value={creditAdjSign}
+                  onChange={(e) => setCreditAdjSign(Number(e.target.value) as 1 | -1)}
+                  className="px-2 py-2 rounded-lg border border-[#DCE6E1] bg-white text-xs font-bold"
+                >
+                  <option value={1}>+ যোগ</option>
+                  <option value={-1}>− কর্তন</option>
+                </select>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  value={creditAdjAmount}
+                  onChange={(e) => setCreditAdjAmount(e.target.value)}
+                  placeholder="টাকা (৳)"
+                  className="col-span-2 px-3 py-2 rounded-lg border border-[#DCE6E1] bg-white text-xs font-mono font-bold"
+                />
+              </div>
+              <input
+                type="text"
+                value={creditAdjNote}
+                onChange={(e) => setCreditAdjNote(e.target.value)}
+                placeholder="সমন্বয়ের কারণ / নোট"
+                className="w-full px-3 py-2 rounded-lg border border-[#DCE6E1] bg-white text-xs"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCreditAdjOpen(false)}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#DCE6E1] text-xs font-semibold"
+                >
+                  বাতিল
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const num = Number(creditAdjAmount);
+                    if (!Number.isFinite(num) || num <= 0) return;
+                    const run = () => {
+                      onAdjustCredit(student.id, creditAdjSign * num, creditAdjNote);
+                      setCreditAdjAmount('');
+                      setCreditAdjNote('');
+                      setCreditAdjOpen(false);
+                    };
+                    if (onRequireTxPin) {
+                      onRequireTxPin('ক্রেডিট ব্যালেন্স পরিবর্তন', run);
+                    } else {
+                      run();
+                    }
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-[#0F6B50] text-white text-xs font-bold"
+                >
+                  সংরক্ষণ
+                </button>
+              </div>
+            </div>
+          )}
+
+          {ledger.historicalDue > 0 && (
+            <div className="px-3 py-2 rounded-xl bg-[#FEECEC] border border-[#B91C1C]/20 flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#B91C1C]">
+                পূর্ববর্তী শিক্ষাবর্ষের বকেয়া (আলাদা সংরক্ষিত)
+              </span>
+              <span className="font-bold font-mono text-[#B91C1C]">
+                {formatCurrency(ledger.historicalDue)}
+              </span>
+            </div>
+          )}
+
+          {student.creditHistory && student.creditHistory.length > 0 && (
+            <div className="space-y-1 max-h-[140px] overflow-y-auto pt-1 border-t border-[#EAF2EE]">
+              {student.creditHistory.slice(0, 6).map((ch) => (
+                <div key={ch.id} className="flex items-center justify-between text-[11px]">
+                  <span className="text-[#445C53] truncate pr-2">
+                    {formatDateBn(ch.dateISO)} · {ch.note || ch.type}
+                  </span>
+                  <span
+                    className={`font-mono font-bold shrink-0 ${
+                      ch.type === 'credit_added' ? 'text-[#0F6B50]' : 'text-[#B45309]'
+                    }`}
+                  >
+                    {ch.type === 'credit_added' ? '+' : '−'}
+                    {formatCurrency(ch.amount)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Month-by-Month Tuition Tracking (Paid Months / Due Months / Total) */}
         <section className="p-4 rounded-2xl bg-white border border-[#DCE6E1] space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -475,6 +675,11 @@ export function StudentProfileView({
                     </div>
                     <p className="text-[11px] font-mono text-[#687E76] mt-0.5">
                       জমা {formatCurrency(m.paid)} / {formatCurrency(m.expected)}
+                      {m.creditApplied > 0 && (
+                        <span className="ml-1.5 text-[#0F6B50] font-bold">
+                          (ক্রেডিট {formatCurrency(m.creditApplied)})
+                        </span>
+                      )}
                     </p>
                   </div>
 
@@ -544,52 +749,87 @@ export function StudentProfileView({
             </div>
           ) : (
             <div className="bg-white rounded-2xl border border-[#DCE6E1] divide-y divide-[#EAF2EE] overflow-hidden">
-              {visiblePayments.map((pay) => (
-                <div
-                  key={pay.id}
-                  className="px-4 py-3 flex items-center justify-between gap-2"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpenReceipt(pay)}
-                    className="flex items-center gap-3 min-w-0 text-left flex-1 cursor-pointer hover:opacity-85"
+              {visiblePayments.map((pay) => {
+                const isVoided = !isActiveRecord(pay);
+                return (
+                  <div
+                    key={pay.id}
+                    className={`px-4 py-3 flex items-center justify-between gap-2 ${
+                      isVoided ? 'bg-[#F4F7F5]/75 opacity-75' : ''
+                    }`}
                   >
-                    <span
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        pay.feeType === 'tuition'
-                          ? 'bg-[#E3F2EC] text-[#0B533E]'
-                          : 'bg-[#FEF3E2] text-[#B45309]'
-                      }`}
-                    >
-                      <Receipt className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#11221B] truncate">
-                        {pay.categoryLabel} · {getMethodDisplayBn(pay.method, pay.mobileProvider)}
-                      </p>
-                      <p className="text-xs text-[#687E76] flex flex-wrap items-center gap-x-1.5 font-mono">
-                        <Calendar className="w-3 h-3 shrink-0" />
-                        <span>{pay.dateLabel}</span>
-                        <span>· {pay.monthLabel}</span>
-                        {pay.transactionId && <span>· Trx: {pay.transactionId}</span>}
-                      </p>
-                    </div>
-                  </button>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-sm font-bold font-mono tabular-nums text-[#0F6B50]">
-                      +{formatCurrency(pay.amount)}
-                    </span>
                     <button
                       type="button"
-                      onClick={() => setConfirmReversePaymentId(pay.id)}
-                      aria-label={`পেমেন্ট ${pay.receiptNo} বাতিল করুন`}
-                      className="w-8 h-8 rounded-lg text-[#687E76] hover:bg-[#FEECEC] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer no-print"
+                      onClick={() => onOpenReceipt(pay)}
+                      className="flex items-center gap-3 min-w-0 text-left flex-1 cursor-pointer hover:opacity-85"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <span
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                          isVoided
+                            ? 'bg-[#E5E7EB] text-[#4B5563]'
+                            : pay.feeType === 'tuition'
+                              ? 'bg-[#E3F2EC] text-[#0B533E]'
+                              : 'bg-[#FEF3E2] text-[#B45309]'
+                        }`}
+                      >
+                        <Receipt className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="text-sm font-bold text-[#11221B] truncate">
+                            {pay.categoryLabel} · {getMethodDisplayBn(pay.method, pay.mobileProvider)}
+                          </p>
+                          {isVoided && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#E5E7EB] text-[#4B5563] text-[10px] font-bold">
+                              বাতিল (Void)
+                            </span>
+                          )}
+                          {pay.creditAdded && pay.creditAdded > 0 && !isVoided && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#E3F2EC] text-[#0B533E] text-[10px] font-bold">
+                              +{formatCurrency(pay.creditAdded)} ক্রেডিট
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-[#687E76] flex flex-wrap items-center gap-x-1.5 font-mono">
+                          <Calendar className="w-3 h-3 shrink-0" />
+                          <span>{pay.dateLabel}</span>
+                          <span>· {pay.monthLabel}</span>
+                          {pay.systemTransactionId && (
+                            <span className="font-bold text-[#0B533E]">· {pay.systemTransactionId}</span>
+                          )}
+                          {pay.transactionId && <span>· Trx: {pay.transactionId}</span>}
+                        </p>
+                        {pay.note && (
+                          <p className="text-[11px] text-[#445C53] truncate">নোট: {pay.note}</p>
+                        )}
+                        {isVoided && pay.voidReason && (
+                          <p className="text-[11px] text-[#B91C1C]">কারণ: {pay.voidReason}</p>
+                        )}
+                      </div>
                     </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`text-sm font-bold font-mono tabular-nums ${
+                          isVoided ? 'line-through text-[#687E76]' : 'text-[#0F6B50]'
+                        }`}
+                      >
+                        +{formatCurrency(pay.amount)}
+                      </span>
+                      {!isVoided && (
+                        <button
+                          type="button"
+                          onClick={() => setVoidTargetPayment(pay)}
+                          aria-label={`পেমেন্ট ${pay.receiptNo} বাতিল (Void) করুন`}
+                          title="বাতিল (Void — ইতিহাস মুছবে না)"
+                          className="w-8 h-8 rounded-lg text-[#687E76] hover:bg-[#FEECEC] hover:text-[#B91C1C] flex items-center justify-center cursor-pointer no-print"
+                        >
+                          <Ban className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
@@ -617,6 +857,77 @@ export function StudentProfileView({
                   </div>
                   <span className="font-mono text-[#687E76] shrink-0">
                     {formatDateBn(fh.dateISO)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Batch Transfer History */}
+        {student.transferHistory && student.transferHistory.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#11221B] flex items-center gap-1.5 px-0.5">
+              <ArrowRightLeft className="w-4 h-4 text-[#0F6B50]" />
+              ব্যাচ স্থানান্তরের ইতিহাস
+            </h2>
+            <div className="bg-white rounded-2xl border border-[#DCE6E1] divide-y divide-[#EAF2EE] overflow-hidden">
+              {student.transferHistory.map((tr) => (
+                <div
+                  key={tr.id}
+                  className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-[#11221B]">
+                      {tr.fromBatchName} → {tr.toBatchName}
+                    </p>
+                    <p className="text-[#687E76]">
+                      ফি: {formatCurrency(tr.oldFee)} → {formatCurrency(tr.newFee)}
+                      {tr.reason ? ` · ${tr.reason}` : ''}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[#687E76] shrink-0">
+                    {formatDateBn(tr.effectiveDateISO)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Academic Year History */}
+        {student.academicHistory && student.academicHistory.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="text-sm font-bold text-[#11221B] flex items-center gap-1.5 px-0.5">
+              <History className="w-4 h-4 text-[#0F6B50]" />
+              শিক্ষাবর্ষের ইতিহাস (Academic History)
+            </h2>
+            <div className="bg-white rounded-2xl border border-[#DCE6E1] divide-y divide-[#EAF2EE] overflow-hidden">
+              {student.academicHistory.map((ah) => (
+                <div
+                  key={ah.id}
+                  className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-[#11221B]">
+                      {ah.academicYear} · {ah.className} (
+                      {ah.outcome === 'promoted'
+                        ? 'উত্তীর্ণ'
+                        : ah.outcome === 'retained'
+                          ? 'পুনরায়'
+                          : 'ত্যাগী'}
+                      )
+                    </p>
+                    <p className="text-[#687E76]">
+                      উপস্থিতি {ah.attendancePct ?? 0}%
+                      {(ah.unpaidDueCarried || 0) > 0
+                        ? ` · বকেয়া সংরক্ষিত: ${formatCurrency(ah.unpaidDueCarried || 0)}`
+                        : ''}
+                      {ah.resultNote ? ` · ${ah.resultNote}` : ''}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[#687E76] shrink-0">
+                    {formatDateBn(ah.dateISO)}
                   </span>
                 </div>
               ))}
@@ -697,6 +1008,33 @@ export function StudentProfileView({
                   </select>
                 )}
               </div>
+              <div className="grid grid-cols-1 gap-2">
+                <div className="space-y-1">
+                  <label htmlFor="transfer-date" className="text-xs font-semibold text-[#445C53]">
+                    কার্যকর তারিখ
+                  </label>
+                  <input
+                    id="transfer-date"
+                    type="date"
+                    value={transferDateISO}
+                    onChange={(e) => setTransferDateISO(e.target.value)}
+                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] text-xs font-mono outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="transfer-reason" className="text-xs font-semibold text-[#445C53]">
+                    কারণ (ঐচ্ছিক)
+                  </label>
+                  <input
+                    id="transfer-reason"
+                    type="text"
+                    value={transferReason}
+                    onChange={(e) => setTransferReason(e.target.value)}
+                    placeholder="যেমন: সময় পরিবর্তন"
+                    className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] text-xs outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
+              </div>
               {targetBatch && (
                 <label className="flex items-start gap-2 text-xs text-[#445C53] cursor-pointer">
                   <input
@@ -723,7 +1061,15 @@ export function StudentProfileView({
                   disabled={!targetBatchId}
                   onClick={() => {
                     if (!targetBatchId) return;
-                    onTransferBatch(student.id, targetBatchId, updateFee, sourceBatchId);
+                    onTransferBatch(
+                      student.id,
+                      targetBatchId,
+                      updateFee,
+                      sourceBatchId,
+                      transferDateISO,
+                      transferReason
+                    );
+                    setTransferReason('');
                     setTransferOpen(false);
                   }}
                   className="min-h-[42px] rounded-xl bg-[#0F6B50] disabled:opacity-50 text-white text-xs font-bold cursor-pointer"
@@ -749,18 +1095,27 @@ export function StudentProfileView({
         />
       )}
 
-      {confirmReversePaymentId && (
-        <ConfirmDialog
-          title="পেমেন্টটি বাতিল করবেন?"
-          description="এই পেমেন্ট মুছে ফেললে সংশ্লিষ্ট বেতন বা অন্যান্য ফি-এর বকেয়া স্বয়ংক্রিয়ভাবে আগের অবস্থায় ফিরে যাবে।"
-          confirmLabel="বাতিল করুন"
-          onConfirm={() => {
-            onReversePayment(confirmReversePaymentId);
-            setConfirmReversePaymentId(null);
-          }}
-          onCancel={() => setConfirmReversePaymentId(null)}
-        />
-      )}
+      <VoidReasonDialog
+        open={Boolean(voidTargetPayment)}
+        title="পেমেন্ট বাতিল (Void)"
+        description={
+          voidTargetPayment
+            ? `রশিদ ${voidTargetPayment.receiptNo} (${formatCurrency(voidTargetPayment.amount)}) স্থায়ীভাবে মুছবে না; বাতিল চিহ্নিত হয়ে অডিট ইতিহাসে সংরক্ষিত থাকবে এবং বকেয়া পুনরায় হিসাব হবে।`
+            : ''
+        }
+        onCancel={() => setVoidTargetPayment(null)}
+        onConfirm={(reason) => {
+          const target = voidTargetPayment;
+          setVoidTargetPayment(null);
+          if (!target) return;
+          const run = () => onReversePayment(target.id, reason);
+          if (onRequireTxPin) {
+            onRequireTxPin(`পেমেন্ট বাতিল (${target.receiptNo})`, run);
+          } else {
+            run();
+          }
+        }}
+      />
     </div>
   );
 }

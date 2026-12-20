@@ -124,6 +124,51 @@ export function buildMonthOptions(baseDate = new Date()): string[] {
   return options;
 }
 
+export const FEE_REFERENCE_AMOUNTS = [
+  300, 500, 700, 800, 1000, 1200, 1500, 1800, 2000, 2500, 3000, 3500, 4000, 4500, 5000,
+];
+
+export const DAYS_PER_WEEK_OPTIONS = [3, 4, 5, 6];
+
+export const WEEK_DAYS_BN = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
+
+export const CLASS_LEVEL_PRESETS = [
+  'Class 1',
+  'Class 2',
+  'Class 3',
+  'Class 4',
+  'Class 5',
+  'Class 6',
+  'Class 7',
+  'Class 8',
+  'Class 9',
+  'Class 10',
+  'SSC',
+  'Class 11',
+  'Class 12',
+  'HSC',
+  'Admission',
+];
+
+export const SUBJECT_PRESETS = [
+  'বাংলা',
+  'ইংরেজি',
+  'গণিত',
+  'উচ্চতর গণিত',
+  'বিজ্ঞান',
+  'পদার্থবিজ্ঞান',
+  'রসায়ন',
+  'জীববিজ্ঞান',
+  'ICT',
+  'হিসাববিজ্ঞান',
+  'ফিন্যান্স ও ব্যাংকিং',
+  'ব্যবসায় উদ্যোগ',
+  'অর্থনীতি',
+  'পৌরনীতি',
+  'ইতিহাস ও বিশ্বসভ্যতা',
+  'ভূগোল',
+];
+
 export const MONTH_OPTIONS = buildMonthOptions();
 
 /**
@@ -139,6 +184,9 @@ export function createEmptyAppData(now = new Date()): AppData {
       directorName: '',
       phone: '',
       address: '',
+      subjects: [],
+      classesTaught: [],
+      currentAcademicYear: now.getFullYear(),
       activeMonthKey,
       activeMonthLabel: formatMonthLabelBn(activeMonthKey),
       defaultPaymentDueDay: 10,
@@ -159,5 +207,6 @@ export function createEmptyAppData(now = new Date()): AppData {
     refunds: [],
     auditLogs: [],
     attendance: [],
+    customReminders: [],
   };
 }

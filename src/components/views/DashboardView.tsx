@@ -2,13 +2,16 @@ import {
   ArrowUpRight,
   BookOpen,
   CreditCard,
+  Edit3,
   Plus,
   Receipt,
+  Search,
   UserPlus,
   Users,
   Wallet,
+  X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { AppData, BatchSummary, DashboardSummary } from '../../types';
 import {
   computeMonthPeriodSummary,
@@ -20,6 +23,7 @@ import {
   isBatchActive,
   type CollectionPeriod,
 } from '../../utils/coachingLogic';
+import { computeSmartStudentSearch } from '../../utils/advancedLogic';
 import { formatMonthLabel, getLocalMonthKey } from '../../utils/dateSystem';
 import { getCopy } from '../../utils/i18n';
 import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
@@ -29,8 +33,9 @@ interface DashboardViewProps {
   data: AppData;
   summary: DashboardSummary;
   batchSummaries: BatchSummary[];
-  onCollectFee: () => void;
+  onCollectFee: (studentId?: string) => void;
   onAddStudent: () => void;
+  onEditStudent?: (studentId: string) => void;
   onAddExpense: () => void;
   onViewDueList: () => void;
   onViewBatches: () => void;
@@ -45,6 +50,7 @@ export function DashboardView({
   batchSummaries,
   onCollectFee,
   onAddStudent,
+  onEditStudent,
   onAddExpense,
   onViewDueList,
   onViewBatches,
@@ -56,6 +62,12 @@ export function DashboardView({
   const copy = getCopy(lang);
   const currentMonthKey = getLocalMonthKey();
   const [viewedMonthKey, setViewedMonthKey] = useState(currentMonthKey);
+  const [studentQuery, setStudentQuery] = useState('');
+
+  const searchResults = useMemo(
+    () => (studentQuery.trim() ? computeSmartStudentSearch(data, studentQuery, true, 8) : []),
+    [data, studentQuery]
+  );
 
   const isViewingCurrentMonth = viewedMonthKey === currentMonthKey;
   const viewedPeriodStats = computeMonthPeriodSummary(data, viewedMonthKey);
@@ -91,6 +103,153 @@ export function DashboardView({
 
   return (
     <div className="space-y-4">
+      {/* Top Smart Student Search Bar */}
+      <div className="relative">
+        <div className="flex items-center gap-2 rounded-2xl border border-[#DCE6E1] bg-white px-3.5 py-2.5 shadow-2xs focus-within:border-[#0F6B50]">
+          <Search className="w-4 h-4 text-[#687E76] shrink-0" />
+          <input
+            type="search"
+            value={studentQuery}
+            onChange={(e) => setStudentQuery(e.target.value)}
+            placeholder="শিক্ষার্থী খুঁজুন... (নাম, মোবাইল, ব্যাচ, ক্লাস)"
+            aria-label="শিক্ষার্থী খুঁজুন"
+            className="w-full bg-transparent text-sm text-[#11221B] placeholder:text-[#687E76] outline-none"
+          />
+          {studentQuery && (
+            <button
+              type="button"
+              onClick={() => setStudentQuery('')}
+              aria-label="সার্চ মুছুন"
+              className="p-1 rounded-lg text-[#687E76] hover:bg-[#EAF2EE]"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {studentQuery.trim() && (
+          <div className="mt-2 rounded-2xl border border-[#DCE6E1] bg-white shadow-lg overflow-hidden divide-y divide-[#EAF2EE]">
+            {searchResults.length === 0 ? (
+              <p className="p-4 text-center text-xs text-[#687E76]">
+                "{studentQuery}" নামে কোনো শিক্ষার্থী পাওয়া যায়নি।
+              </p>
+            ) : (
+              searchResults.map((res) => {
+                const latestPay = data.payments.find(
+                  (p) => p.studentId === res.student.id && p.status !== 'voided'
+                );
+                return (
+                  <div key={res.student.id} className="p-3.5 space-y-2.5 hover:bg-[#F8FBFA]">
+                    <div className="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStudentQuery('');
+                          onSelectStudent(res.student.id);
+                        }}
+                        className="text-left min-w-0 flex-1 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
+                            style={{
+                              backgroundColor: `${res.student.avatarTone}1A`,
+                              color: res.student.avatarTone,
+                            }}
+                          >
+                            {res.student.initials}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#11221B] truncate">
+                              {res.student.name}
+                              {res.student.nameEn ? (
+                                <span className="ml-1.5 text-[11px] font-medium text-[#687E76]">
+                                  ({res.student.nameEn})
+                                </span>
+                              ) : null}
+                            </p>
+                            <p className="text-[11px] text-[#687E76] truncate">
+                              {res.disambiguationTag}
+                            </p>
+                          </div>
+                        </div>
+                      </button>
+                      <div className="text-right shrink-0">
+                        <p className="text-xs font-bold font-mono text-[#0F6B50]">
+                          জমা: {formatCurrency(res.totalPaid)}
+                        </p>
+                        <p className="text-[11px] font-bold font-mono text-[#B91C1C]">
+                          বকেয়া: {formatCurrency(res.totalDue)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#445C53]">
+                      <span>
+                        পরিশোধিত মাস: <strong>{res.paidMonthsCount}</strong> · উপস্থিতি:{' '}
+                        <strong>{res.attendancePct}%</strong>
+                        {res.creditBalance > 0 && (
+                          <span className="ml-2 font-bold text-[#0F6B50]">
+                            ক্রেডিট: {formatCurrency(res.creditBalance)}
+                          </span>
+                        )}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStudentQuery('');
+                            onSelectStudent(res.student.id);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#EAF2EE] text-[#0B533E] font-bold cursor-pointer"
+                        >
+                          প্রোফাইল
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStudentQuery('');
+                            onCollectFee(res.student.id);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-[#0F6B50] text-white font-bold cursor-pointer"
+                        >
+                          ফি আদায়
+                        </button>
+                        {latestPay && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStudentQuery('');
+                              onOpenReceipt(latestPay.id);
+                            }}
+                            className="px-2.5 py-1 rounded-lg bg-[#FFF2E6] text-[#9A3412] font-bold cursor-pointer"
+                          >
+                            রশিদ
+                          </button>
+                        )}
+                        {onEditStudent && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStudentQuery('');
+                              onEditStudent(res.student.id);
+                            }}
+                            className="px-2 py-1 rounded-lg border border-[#DCE6E1] text-[#445C53] inline-flex items-center gap-1 font-semibold cursor-pointer"
+                          >
+                            <Edit3 className="w-3 h-3" />
+                            এডিট
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Dynamic Calendar Month & Year Navigator (uses device local timezone) */}
       <CalendarPeriodNavigator
         monthKey={viewedMonthKey}
@@ -265,7 +424,7 @@ export function DashboardView({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <button
           type="button"
-          onClick={onCollectFee}
+          onClick={() => onCollectFee()}
           className="min-h-[46px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
         >
           <CreditCard className="w-4 h-4 shrink-0" />

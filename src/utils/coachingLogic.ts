@@ -13,16 +13,23 @@ import {
   getLocalDateISO,
   getLocalDateTimeISO,
 } from './dateSystem';
+import { generateUniqueTransactionId } from './security';
 import type {
+  AcademicYearRecord,
   AppData,
   AssignScope,
   AuditLogEntry,
   BalanceResetOffsets,
   Batch,
+  BatchScheduleChange,
   BatchSummary,
+  BatchTransferRecord,
   ClassSummary,
   CoachingClass,
+  CreditLedgerEntry,
+  CustomReminder,
   DashboardSummary,
+  FeeDiscount,
   ExpenseCategory,
   IncomeCategory,
   IncomeRecord,
@@ -39,6 +46,7 @@ import type {
   RecordStatus,
   RefundReason,
   RefundRecord,
+  SecuritySettings,
   Student,
   StudentBatchEnrollment,
   StudentLedgerSummary,
@@ -51,6 +59,42 @@ import type {
 
 function isActiveRec(record?: { status?: RecordStatus } | null): boolean {
   return Boolean(record && record.status !== 'voided');
+}
+
+function calcDiscountForFee(
+  baseFee: number,
+  discount?: FeeDiscount | null,
+  monthKey?: string
+): number {
+  const safeBase = Math.max(0, Math.round(Number(baseFee) || 0));
+  if (!discount || !Number.isFinite(discount.value) || discount.value <= 0) return 0;
+  if (
+    monthKey &&
+    discount.effectiveFromMonthKey &&
+    /^\d{4}-\d{2}$/.test(discount.effectiveFromMonthKey) &&
+    monthKey < discount.effectiveFromMonthKey
+  ) {
+    return 0;
+  }
+  if (discount.type === 'percent') {
+    const pct = Math.min(100, Math.max(0, discount.value));
+    return Math.min(safeBase, Math.round((safeBase * pct) / 100));
+  }
+  return Math.min(safeBase, Math.round(discount.value));
+}
+
+function calcBaseFeeForMonth(student: Student, monthKey?: string): number {
+  const currentBase = Math.max(0, Math.round(Number(student.monthlyFee) || 0));
+  if (!monthKey || !/^\d{4}-\d{2}$/.test(monthKey)) return currentBase;
+  const effectiveChanges = (student.feeHistory || [])
+    .filter((h) => h.effectiveFromMonthKey && /^\d{4}-\d{2}$/.test(h.effectiveFromMonthKey))
+    .sort((a, b) => (a.effectiveFromMonthKey || '').localeCompare(b.effectiveFromMonthKey || ''));
+  for (const ch of effectiveChanges) {
+    if ((ch.effectiveFromMonthKey || '') > monthKey) {
+      return Math.max(0, Math.round(Number(ch.oldFee) || 0));
+    }
+  }
+  return currentBase;
 }
 
 const BN_MONTHS = [
@@ -185,7 +229,10 @@ export function getStudentCurrentMonthTuitionDue(
   ) {
     return 0;
   }
-  return Math.max(0, student.monthlyFee - student.paidThisMonth);
+  const baseFee = calcBaseFeeForMonth(student, activeMonthKey);
+  const discount = calcDiscountForFee(baseFee, student.feeDiscount, activeMonthKey);
+  const effectiveFee = Math.max(0, baseFee - discount);
+  return Math.max(0, effectiveFee - student.paidThisMonth);
 }
 
 export function getStudentTuitionDue(
@@ -266,7 +313,11 @@ export function computeStudentLedgerSummary(
     data.settings.activeMonthKey ||
     parseMonthLabelToKey(data.settings.activeMonthLabel) ||
     getCurrentMonthKey();
+  const discountAmount = calcDiscountForFee(student.monthlyFee, student.feeDiscount, activeMonthKey);
+  const effectiveMonthlyFee = Math.max(0, student.monthlyFee - discountAmount);
   const previousTuitionDue = Math.max(0, student.previousDue);
+  const historicalDue = Math.max(0, student.historicalDue || 0);
+  const creditBalance = Math.max(0, Math.round(student.creditBalance || 0));
   const currentMonthTuitionPaid = Math.max(0, student.paidThisMonth);
   const currentMonthTuitionDue = getStudentCurrentMonthTuitionDue(student, activeMonthKey);
   const totalTuitionDue = previousTuitionDue + currentMonthTuitionDue;
@@ -294,11 +345,15 @@ export function computeStudentLedgerSummary(
 
   return {
     monthlyFee: student.monthlyFee,
+    effectiveMonthlyFee,
+    discountAmount,
     previousTuitionDue,
+    historicalDue,
     currentMonthTuitionPaid,
     currentMonthTuitionDue,
     totalTuitionDue,
     totalTuitionPaid,
+    creditBalance,
     otherFeesAssignedTotal,
     otherFeesPaid,
     otherFeesDue,
@@ -708,52 +763,178 @@ export function recordPayment(
     throw new Error(validation.error || 'অবৈধ পেমেন্ট তথ্য');
   }
 
+  // Prevent duplicate double-submit via idempotencyKey
+  if (input.idempotencyKey) {
+    const existing = data.payments.find(
+      (p) => p.idempotencyKey === input.idempotencyKey && isActiveRec(p)
+    );
+    if (existing) {
+      return { nextData: data, receipt: existing };
+    }
+  }
+
   const activeMonthKey =
     data.settings.activeMonthKey ||
     parseMonthLabelToKey(data.settings.activeMonthLabel) ||
     input.dateISO.slice(0, 7) ||
     getCurrentMonthKey();
 
+  const rawMultiKeys =
+    Array.isArray(input.forMonthKeys) && input.forMonthKeys.length > 0
+      ? Array.from(
+          new Set(input.forMonthKeys.filter((k) => typeof k === 'string' && /^\d{4}-\d{2}$/.test(k)))
+        ).sort()
+      : [];
+
   const resolvedMonthKey =
+    rawMultiKeys[0] ||
     input.forMonthKey ||
     parseMonthLabelToKey(input.monthLabel) ||
     activeMonthKey;
+
+  const resolvedMonthKeys = rawMultiKeys.length > 0 ? rawMultiKeys : [resolvedMonthKey];
   const resolvedMonthLabel =
-    input.forMonthKey || parseMonthLabelToKey(input.monthLabel)
-      ? formatMonthLabelBn(resolvedMonthKey)
-      : input.monthLabel;
+    resolvedMonthKeys.length > 1
+      ? resolvedMonthKeys.map((k) => formatMonthLabelBn(k)).join(', ')
+      : input.forMonthKey || parseMonthLabelToKey(input.monthLabel)
+        ? formatMonthLabelBn(resolvedMonthKey)
+        : input.monthLabel;
 
   const amount = validation.parsedAmount;
   let appliedToPreviousDue = 0;
   let appliedToCurrentMonth = 0;
+  let creditAdded = 0;
   let categoryLabel = 'মাসিক বেতন';
+  let monthAllocations: { monthKey: string; amount: number }[] | undefined;
 
   let nextStudents = data.students;
   let nextOtherFeeItems = data.otherFeeItems;
+  const seq = String(data.payments.length + 1).padStart(2, '0');
+  const yymm = input.dateISO.slice(2, 7).replace('-', '') || '2612';
+  const paymentId = `pay-${Date.now()}-${seq}`;
+  const systemTransactionId = generateUniqueTransactionId(input.dateISO);
 
   if (input.feeType === 'tuition') {
     let nextPrevDue = student.previousDue;
     let nextPaidThisMonth = student.paidThisMonth;
+    let nextCreditBalance = Math.max(0, Math.round(student.creditBalance || 0));
+    const nextCreditHistory: CreditLedgerEntry[] = [...(student.creditHistory || [])];
 
-    if (resolvedMonthKey < activeMonthKey) {
+    if (resolvedMonthKeys.length > 1) {
+      // Multi-month allocation in chronological order
+      let remaining = amount;
+      const allocs: { monthKey: string; amount: number }[] = [];
+      for (let idx = 0; idx < resolvedMonthKeys.length && remaining > 0; idx += 1) {
+        const mKey = resolvedMonthKeys[idx];
+        const baseFee = calcBaseFeeForMonth(student, mKey);
+        const effFee = Math.max(0, baseFee - calcDiscountForFee(baseFee, student.feeDiscount, mKey));
+        let monthNeed = effFee;
+        if (mKey === activeMonthKey) {
+          monthNeed = Math.max(0, effFee - nextPaidThisMonth);
+        } else if (mKey < activeMonthKey && nextPrevDue > 0) {
+          monthNeed = Math.min(nextPrevDue, effFee > 0 ? effFee : nextPrevDue);
+        }
+        const take =
+          monthNeed > 0 ? Math.min(remaining, monthNeed) : idx === resolvedMonthKeys.length - 1 ? 0 : 0;
+        if (take > 0) {
+          allocs.push({ monthKey: mKey, amount: take });
+          remaining -= take;
+          if (mKey < activeMonthKey) {
+            const prevUsed = Math.min(nextPrevDue, take);
+            nextPrevDue -= prevUsed;
+            appliedToPreviousDue += prevUsed;
+          } else if (mKey === activeMonthKey) {
+            nextPaidThisMonth += take;
+            appliedToCurrentMonth += take;
+          }
+        }
+      }
+      if (remaining > 0) {
+        // Excess overpayment goes to student Credit Balance (never lost or silently dropped!)
+        creditAdded = remaining;
+        nextCreditBalance += creditAdded;
+        nextCreditHistory.unshift({
+          id: `crd-${Date.now()}-${seq}`,
+          type: 'credit_added',
+          amount: creditAdded,
+          sourcePaymentId: paymentId,
+          dateISO: input.dateISO,
+          note: `${resolvedMonthLabel} অতিরিক্ত জমা (Credit Balance)`,
+        });
+      }
+      monthAllocations = allocs;
+    } else if (resolvedMonthKey < activeMonthKey) {
       // Past-month payment settles previous due without altering current month's paid amount
       appliedToPreviousDue = Math.min(nextPrevDue, amount);
       nextPrevDue -= appliedToPreviousDue;
-      appliedToCurrentMonth = 0;
+      const excess = amount - appliedToPreviousDue;
+      if (excess > 0) {
+        const baseFee = calcBaseFeeForMonth(student, resolvedMonthKey);
+        const effFee = Math.max(0, baseFee - calcDiscountForFee(baseFee, student.feeDiscount, resolvedMonthKey));
+        if (effFee > 0 && excess > effFee) {
+          creditAdded = excess - effFee;
+          nextCreditBalance += creditAdded;
+          nextCreditHistory.unshift({
+            id: `crd-${Date.now()}-${seq}`,
+            type: 'credit_added',
+            amount: creditAdded,
+            sourcePaymentId: paymentId,
+            dateISO: input.dateISO,
+            note: `${resolvedMonthLabel} অতিরিক্ত জমা (Credit Balance)`,
+          });
+        }
+      }
+      monthAllocations = [{ monthKey: resolvedMonthKey, amount: amount - creditAdded }];
     } else if (resolvedMonthKey > activeMonthKey) {
-      // Advance payment for a future month is preserved in payment history & month tracking
-      appliedToPreviousDue = 0;
-      appliedToCurrentMonth = 0;
+      // Advance payment for a future month
+      const baseFee = calcBaseFeeForMonth(student, resolvedMonthKey);
+      const effFee = Math.max(0, baseFee - calcDiscountForFee(baseFee, student.feeDiscount, resolvedMonthKey));
+      if (effFee > 0 && amount > effFee) {
+        creditAdded = amount - effFee;
+        nextCreditBalance += creditAdded;
+        nextCreditHistory.unshift({
+          id: `crd-${Date.now()}-${seq}`,
+          type: 'credit_added',
+          amount: creditAdded,
+          sourcePaymentId: paymentId,
+          dateISO: input.dateISO,
+          note: `${resolvedMonthLabel} অতিরিক্ত জমা (Credit Balance)`,
+        });
+        monthAllocations = [{ monthKey: resolvedMonthKey, amount: effFee }];
+      } else {
+        monthAllocations = [{ monthKey: resolvedMonthKey, amount }];
+      }
     } else {
-      // Current month: settle previousDue first, then credit current month paidThisMonth
+      // Current month: settle previousDue first, then current month fee; excess -> creditBalance!
+      const baseFee = calcBaseFeeForMonth(student, activeMonthKey);
+      const effFee = Math.max(0, baseFee - calcDiscountForFee(baseFee, student.feeDiscount, activeMonthKey));
       let remaining = amount;
       if (nextPrevDue > 0) {
         appliedToPreviousDue = Math.min(nextPrevDue, remaining);
         nextPrevDue -= appliedToPreviousDue;
         remaining -= appliedToPreviousDue;
       }
-      appliedToCurrentMonth = remaining;
-      nextPaidThisMonth += remaining;
+      const currentMonthNeed = Math.max(0, effFee - nextPaidThisMonth);
+      if (effFee > 0 && remaining > currentMonthNeed) {
+        appliedToCurrentMonth = currentMonthNeed;
+        nextPaidThisMonth += currentMonthNeed;
+        creditAdded = remaining - currentMonthNeed;
+        nextCreditBalance += creditAdded;
+        nextCreditHistory.unshift({
+          id: `crd-${Date.now()}-${seq}`,
+          type: 'credit_added',
+          amount: creditAdded,
+          sourcePaymentId: paymentId,
+          dateISO: input.dateISO,
+          note: `${resolvedMonthLabel} অতিরিক্ত জমা (Credit Balance)`,
+        });
+      } else {
+        appliedToCurrentMonth = remaining;
+        nextPaidThisMonth += remaining;
+      }
+      if (appliedToCurrentMonth > 0) {
+        monthAllocations = [{ monthKey: resolvedMonthKey, amount: appliedToCurrentMonth }];
+      }
     }
 
     nextStudents = data.students.map((s) =>
@@ -762,6 +943,8 @@ export function recordPayment(
             ...s,
             previousDue: nextPrevDue,
             paidThisMonth: nextPaidThisMonth,
+            creditBalance: nextCreditBalance,
+            creditHistory: nextCreditHistory,
           }
         : s
     );
@@ -788,10 +971,10 @@ export function recordPayment(
     });
   }
 
-  const seq = String(data.payments.length + 1).padStart(2, '0');
-  const yymm = input.dateISO.slice(2, 7).replace('-', '') || '2612';
   const receipt: PaymentRecord = {
-    id: `pay-${Date.now()}-${seq}`,
+    id: paymentId,
+    systemTransactionId,
+    idempotencyKey: input.idempotencyKey || undefined,
     studentId: student.id,
     studentNameSnapshot: student.name,
     batchNameSnapshot: getStudentBatchNames(data.batches, student),
@@ -800,6 +983,10 @@ export function recordPayment(
     dateLabel: formatDateBn(input.dateISO),
     monthLabel: resolvedMonthLabel,
     forMonthKey: resolvedMonthKey,
+    forMonthKeys: resolvedMonthKeys.length > 1 ? resolvedMonthKeys : undefined,
+    monthAllocations,
+    creditAdded: creditAdded > 0 ? creditAdded : undefined,
+    pinVerified: input.pinVerified ? true : undefined,
     feeType: input.feeType,
     categoryLabel,
     otherFeeId: input.feeType === 'other' ? input.otherFeeId : undefined,
@@ -812,6 +999,7 @@ export function recordPayment(
     note: input.note?.trim() || undefined,
     appliedToPreviousDue,
     appliedToCurrentMonth,
+    syncStatus: 'local_only',
   };
 
   return {
@@ -868,11 +1056,15 @@ export function addStudent(
   data: AppData,
   payload: {
     name: string;
+    nameEn?: string;
     classId: string;
     className: string;
+    academicYear?: number;
     batchId: string;
     batchEnrollments?: StudentBatchEnrollment[];
     monthlyFee: number;
+    feeDiscount?: FeeDiscount;
+    autoCreditAdjust?: boolean;
     previousDue: number;
     paymentDueDay?: number;
     fatherName?: string;
@@ -903,17 +1095,31 @@ export function addStudent(
       ? Math.min(31, Math.max(1, Math.round(payload.paymentDueDay)))
       : undefined;
 
+  const uniq = `${Date.now()}-${Math.floor(Math.random() * 10000)}`;
   const newStudent: Student = {
-    id: `st-${Date.now()}`,
+    id: `st-${uniq}`,
     name: payload.name.trim(),
+    nameEn: payload.nameEn?.trim() || undefined,
     initials: getInitials(payload.name),
     classId: payload.classId || primaryBatch?.classId || '',
     className: (payload.className || primaryBatch?.className || 'সাধারণ শ্রেণি').trim(),
+    academicYear:
+      payload.academicYear ||
+      primaryBatch?.academicYear ||
+      data.settings.currentAcademicYear ||
+      new Date().getFullYear(),
     batchId: primaryBatchId,
     batchEnrollments: enrollments,
     monthlyFee: fee,
+    feeDiscount: payload.feeDiscount,
     paidThisMonth: 0,
     previousDue: Math.max(0, Math.round(payload.previousDue)),
+    historicalDue: 0,
+    creditBalance: 0,
+    autoCreditAdjust: payload.autoCreditAdjust !== false,
+    creditHistory: [],
+    transferHistory: [],
+    academicHistory: [],
     paymentDueDay: clampedDueDay,
     fatherName: resolvedFatherName,
     studentPhone: payload.studentPhone?.trim() || undefined,
@@ -928,6 +1134,7 @@ export function addStudent(
       {
         id: `fh-${Date.now()}`,
         dateISO: joined,
+        effectiveFromMonthKey: joined.slice(0, 7),
         oldFee: 0,
         newFee: fee,
         reason:
@@ -950,11 +1157,15 @@ export function updateStudent(
     Pick<
       Student,
       | 'name'
+      | 'nameEn'
       | 'classId'
       | 'className'
+      | 'academicYear'
       | 'batchId'
       | 'batchEnrollments'
       | 'monthlyFee'
+      | 'feeDiscount'
+      | 'autoCreditAdjust'
       | 'previousDue'
       | 'paymentDueDay'
       | 'fatherName'
@@ -966,7 +1177,8 @@ export function updateStudent(
       | 'joinedDate'
     >
   >,
-  feeChangeReason?: string
+  feeChangeReason?: string,
+  effectiveFromMonthKey?: string
 ): AppData {
   return {
     ...data,
@@ -1010,11 +1222,16 @@ export function updateStudent(
             ? Math.max(0, Math.round(updates.monthlyFee))
             : s.monthlyFee;
       const feeChanged = nextFee !== s.monthlyFee;
+      const effMonth =
+        effectiveFromMonthKey && /^\d{4}-\d{2}$/.test(effectiveFromMonthKey)
+          ? effectiveFromMonthKey
+          : data.settings.activeMonthKey || getTodayISO().slice(0, 7);
       const nextHistory = feeChanged
         ? [
             {
               id: `fh-${Date.now()}`,
               dateISO: getTodayISO(),
+              effectiveFromMonthKey: effMonth,
               oldFee: s.monthlyFee,
               newFee: nextFee,
               reason: feeChangeReason || 'প্রোফাইল থেকে বেতন পরিবর্তন',
@@ -1033,6 +1250,7 @@ export function updateStudent(
       return {
         ...s,
         ...updates,
+        nameEn: updates.nameEn !== undefined ? updates.nameEn.trim() || undefined : s.nameEn,
         classId: updates.classId || primaryBatch?.classId || s.classId,
         className: updates.className || primaryBatch?.className || s.className,
         batchId: nextBatchId,
@@ -1464,28 +1682,34 @@ export function exportStudentsCSV(data: AppData): string {
 export function exportLedgerCSV(data: AppData): string {
   const headers = [
     'রশিদ নং',
+    'সিস্টেম TXN ID',
     'তারিখ',
     'শিক্ষার্থীর নাম',
     'লেজার ধরন',
     'খাত / ফি বিবরণ',
     'মাস',
     'পরিমাণ (৳)',
+    'অতিরিক্ত ক্রেডিট (৳)',
     'মাধ্যম',
     'প্রোভাইডার',
-    'Transaction ID',
+    'বাহ্যিক TrxID',
+    'অবস্থা',
     'নোট / রেফারেন্স',
   ];
   const rows = data.payments.map((p) => [
     p.receiptNo,
+    p.systemTransactionId || '',
     p.dateISO,
     p.studentNameSnapshot,
     p.feeType === 'tuition' ? 'মাসিক বেতন' : 'অন্যান্য ফি',
     p.categoryLabel,
     p.monthLabel,
     p.amount,
+    p.creditAdded || 0,
     p.method === 'cash' ? 'Cash' : 'Mobile Banking',
     p.mobileProvider || '',
     p.transactionId || '',
+    p.status === 'voided' ? 'বাতিল (Void)' : 'সক্রিয়',
     p.note || '',
   ]);
   return '\uFEFF' + [headers, ...rows].map((r) => r.map(escapeCSVCell).join(',')).join('\n');
@@ -1573,9 +1797,31 @@ export function parseAndValidateBackup(raw: string): {
         typeof rawSettings.logoDataUrl === 'string' ? rawSettings.logoDataUrl : undefined,
       lastBackupAt:
         typeof rawSettings.lastBackupAt === 'string' ? rawSettings.lastBackupAt : undefined,
+      bio: typeof rawSettings.bio === 'string' ? rawSettings.bio : undefined,
+      subjects: Array.isArray(rawSettings.subjects)
+        ? (rawSettings.subjects as unknown[]).map(String).filter(Boolean)
+        : [],
+      classFrom: typeof rawSettings.classFrom === 'string' ? rawSettings.classFrom : undefined,
+      classTo: typeof rawSettings.classTo === 'string' ? rawSettings.classTo : undefined,
+      classesTaught: Array.isArray(rawSettings.classesTaught)
+        ? (rawSettings.classesTaught as unknown[]).map(String).filter(Boolean)
+        : [],
+      currentAcademicYear:
+        typeof rawSettings.currentAcademicYear === 'number' &&
+        Number.isFinite(rawSettings.currentAcademicYear)
+          ? rawSettings.currentAcademicYear
+          : new Date().getFullYear(),
       balanceResets:
         rawSettings.balanceResets && typeof rawSettings.balanceResets === 'object'
           ? (rawSettings.balanceResets as BalanceResetOffsets)
+          : undefined,
+      security:
+        rawSettings.security && typeof rawSettings.security === 'object'
+          ? (rawSettings.security as SecuritySettings)
+          : undefined,
+      lastSyncAttemptAt:
+        typeof rawSettings.lastSyncAttemptAt === 'string'
+          ? rawSettings.lastSyncAttemptAt
           : undefined,
     };
 
@@ -1609,9 +1855,26 @@ export function parseAndValidateBackup(raw: string): {
         name: String(b.name || 'ব্যাচ'),
         subject: String(b.subject || 'সাধারণ'),
         schedule: String(b.schedule || ''),
+        daysPerWeek:
+          typeof b.daysPerWeek === 'number' && Number.isFinite(b.daysPerWeek)
+            ? b.daysPerWeek
+            : undefined,
+        selectedDays: Array.isArray(b.selectedDays)
+          ? (b.selectedDays as unknown[]).map(String).filter(Boolean)
+          : undefined,
+        startTime: typeof b.startTime === 'string' ? b.startTime : undefined,
+        endTime: typeof b.endTime === 'string' ? b.endTime : undefined,
         time: String(b.time || ''),
         room: String(b.room || ''),
         monthlyFee: Number(b.monthlyFee) || 0,
+        startDateISO: typeof b.startDateISO === 'string' ? b.startDateISO : undefined,
+        academicYear:
+          typeof b.academicYear === 'number' && Number.isFinite(b.academicYear)
+            ? b.academicYear
+            : undefined,
+        scheduleHistory: Array.isArray(b.scheduleHistory)
+          ? (b.scheduleHistory as BatchScheduleChange[])
+          : undefined,
         active: typeof b.active === 'boolean' ? b.active : true,
       };
     });
@@ -1652,14 +1915,37 @@ export function parseAndValidateBackup(raw: string): {
         return {
           id: String(s.id),
           name: String(s.name || ''),
+          nameEn: typeof s.nameEn === 'string' && s.nameEn.trim() ? s.nameEn.trim() : undefined,
           initials: String(s.initials || getInitials(String(s.name || ''))),
           classId: typeof s.classId === 'string' ? s.classId : cls.classId,
           className: String(s.className || cls.className),
+          academicYear:
+            typeof s.academicYear === 'number' && Number.isFinite(s.academicYear)
+              ? s.academicYear
+              : undefined,
+          academicStatus: s.academicStatus === 'left' ? 'left' : 'active',
           batchId: primaryBatchId,
           batchEnrollments: enrollments,
           monthlyFee,
+          feeDiscount:
+            s.feeDiscount && typeof s.feeDiscount === 'object'
+              ? (s.feeDiscount as FeeDiscount)
+              : undefined,
           paidThisMonth: Number(s.paidThisMonth) || 0,
           previousDue: Number(s.previousDue) || 0,
+          historicalDue: Number(s.historicalDue) || 0,
+          creditBalance: Math.max(0, Number(s.creditBalance) || 0),
+          autoCreditAdjust:
+            typeof s.autoCreditAdjust === 'boolean' ? s.autoCreditAdjust : true,
+          creditHistory: Array.isArray(s.creditHistory)
+            ? (s.creditHistory as CreditLedgerEntry[])
+            : [],
+          transferHistory: Array.isArray(s.transferHistory)
+            ? (s.transferHistory as BatchTransferRecord[])
+            : [],
+          academicHistory: Array.isArray(s.academicHistory)
+            ? (s.academicHistory as AcademicYearRecord[])
+            : [],
           paymentDueDay:
             typeof s.paymentDueDay === 'number' && Number.isFinite(s.paymentDueDay)
               ? Math.min(31, Math.max(1, Math.round(s.paymentDueDay)))
@@ -1708,6 +1994,10 @@ export function parseAndValidateBackup(raw: string): {
           p.feeType === 'tuition' || (!p.feeType && catStr === 'মাসিক বেতন');
         return {
           id: String(p.id),
+          systemTransactionId:
+            typeof p.systemTransactionId === 'string' ? p.systemTransactionId : undefined,
+          idempotencyKey:
+            typeof p.idempotencyKey === 'string' ? p.idempotencyKey : undefined,
           studentId: String(p.studentId || ''),
           studentNameSnapshot: String(p.studentNameSnapshot || ''),
           batchNameSnapshot:
@@ -1721,6 +2011,15 @@ export function parseAndValidateBackup(raw: string): {
               ? p.forMonthKey
               : parseMonthLabelToKey(String(p.monthLabel || '')) ||
                 String(p.dateISO || getTodayISO()).slice(0, 7),
+          forMonthKeys: Array.isArray(p.forMonthKeys)
+            ? (p.forMonthKeys as unknown[]).map(String).filter((k) => /^\d{4}-\d{2}$/.test(k))
+            : undefined,
+          monthAllocations: Array.isArray(p.monthAllocations)
+            ? (p.monthAllocations as { monthKey: string; amount: number }[])
+            : undefined,
+          creditAdded: Number(p.creditAdded) || undefined,
+          creditUsed: Number(p.creditUsed) || undefined,
+          pinVerified: typeof p.pinVerified === 'boolean' ? p.pinVerified : undefined,
           feeType: isTuition ? 'tuition' : 'other',
           categoryLabel: catStr,
           otherFeeId: typeof p.otherFeeId === 'string' ? p.otherFeeId : undefined,
@@ -1736,6 +2035,8 @@ export function parseAndValidateBackup(raw: string): {
           voidReason: typeof p.voidReason === 'string' ? p.voidReason : undefined,
           voidedAtISO: typeof p.voidedAtISO === 'string' ? p.voidedAtISO : undefined,
           updatedAtISO: typeof p.updatedAtISO === 'string' ? p.updatedAtISO : undefined,
+          syncStatus:
+            p.syncStatus === 'pending' || p.syncStatus === 'synced' ? p.syncStatus : 'local_only',
         };
       }
     );
@@ -1863,6 +2164,10 @@ export function parseAndValidateBackup(raw: string): {
       ? (parsed.otherFeeItems as OtherFeeItem[])
       : [];
 
+    const customReminders: CustomReminder[] = Array.isArray(parsed.customReminders)
+      ? (parsed.customReminders as CustomReminder[])
+      : [];
+
     return {
       valid: true,
       data: {
@@ -1880,6 +2185,7 @@ export function parseAndValidateBackup(raw: string): {
         refunds,
         auditLogs,
         attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
+        customReminders,
       },
     };
   } catch {
@@ -1902,14 +2208,57 @@ export function resetMonthlyBillingCycle(
     const advanceForNext = data.payments
       .filter((p) => {
         if (!isActiveRec(p) || p.studentId !== s.id || p.feeType !== 'tuition') return false;
+        if (p.monthAllocations && p.monthAllocations.length > 0) {
+          return p.monthAllocations.some((a) => a.monthKey === resolvedKey);
+        }
         const pKey = p.forMonthKey || parseMonthLabelToKey(p.monthLabel);
         return pKey === resolvedKey;
       })
-      .reduce((sum, p) => sum + p.amount, 0);
+      .reduce((sum, p) => {
+        if (p.monthAllocations && p.monthAllocations.length > 0) {
+          const hit = p.monthAllocations.find((a) => a.monthKey === resolvedKey);
+          return sum + (hit ? hit.amount : 0);
+        }
+        return sum + Math.max(0, p.amount - (p.creditAdded || 0));
+      }, 0);
+
+    // Auto-apply available credit balance when autoCreditAdjust !== false
+    let nextPaidThisMonth = advanceForNext;
+    let nextCreditBalance = Math.max(0, Math.round(s.creditBalance || 0));
+    const nextCreditHistory: CreditLedgerEntry[] = [...(s.creditHistory || [])];
+
+    if (s.autoCreditAdjust !== false && nextCreditBalance > 0) {
+      const nextBaseFee = calcBaseFeeForMonth(s, resolvedKey);
+      const nextEffectiveFee = Math.max(
+        0,
+        nextBaseFee - calcDiscountForFee(nextBaseFee, s.feeDiscount, resolvedKey)
+      );
+      const alreadyAppliedThisMonth = nextCreditHistory.some(
+        (c) => c.type === 'credit_applied' && c.monthKey === resolvedKey
+      );
+      if (!alreadyAppliedThisMonth && nextEffectiveFee > nextPaidThisMonth) {
+        const autoUsed = Math.min(nextCreditBalance, nextEffectiveFee - nextPaidThisMonth);
+        if (autoUsed > 0) {
+          nextPaidThisMonth += autoUsed;
+          nextCreditBalance -= autoUsed;
+          nextCreditHistory.unshift({
+            id: `crd-auto-${resolvedKey}-${s.id}`,
+            type: 'credit_applied',
+            amount: autoUsed,
+            monthKey: resolvedKey,
+            dateISO: getTodayISO(),
+            note: `${formatMonthLabelBn(resolvedKey)} মাসের বেতনে স্বয়ংক্রিয় ক্রেডিট সমন্বয়`,
+          });
+        }
+      }
+    }
+
     return {
       ...s,
       previousDue: s.previousDue + unpaidCurrent,
-      paidThisMonth: advanceForNext,
+      paidThisMonth: nextPaidThisMonth,
+      creditBalance: nextCreditBalance,
+      creditHistory: nextCreditHistory,
     };
   });
 
@@ -2354,10 +2703,22 @@ export function computeStudentMonthlyTracking(
   for (const p of studentPayments) {
     if (p.feeType === 'tuition') {
       totalTuitionCollected += p.amount;
-      const mKey = resolvePaymentMonthKey(p);
-      tuitionPaidByMonth.set(mKey, (tuitionPaidByMonth.get(mKey) || 0) + p.amount);
-      if (mKey < earliestPaidKey) earliestPaidKey = mKey;
-      if (mKey > latestAdvanceKey) latestAdvanceKey = mKey;
+      if (p.monthAllocations && p.monthAllocations.length > 0) {
+        for (const alloc of p.monthAllocations) {
+          tuitionPaidByMonth.set(
+            alloc.monthKey,
+            (tuitionPaidByMonth.get(alloc.monthKey) || 0) + alloc.amount
+          );
+          if (alloc.monthKey < earliestPaidKey) earliestPaidKey = alloc.monthKey;
+          if (alloc.monthKey > latestAdvanceKey) latestAdvanceKey = alloc.monthKey;
+        }
+      } else {
+        const mKey = resolvePaymentMonthKey(p);
+        const netForMonth = Math.max(0, p.amount - (p.creditAdded || 0));
+        tuitionPaidByMonth.set(mKey, (tuitionPaidByMonth.get(mKey) || 0) + netForMonth);
+        if (mKey < earliestPaidKey) earliestPaidKey = mKey;
+        if (mKey > latestAdvanceKey) latestAdvanceKey = mKey;
+      }
     } else {
       totalOtherCollected += p.amount;
     }
@@ -2378,23 +2739,31 @@ export function computeStudentMonthlyTracking(
     const isCurrent = cursor === currentMonthKey;
     const isAdvance = cursor > currentMonthKey;
     let paid = tuitionPaidByMonth.get(cursor) || 0;
+    const creditApplied = (student.creditHistory || [])
+      .filter((c) => c.type === 'credit_applied' && c.monthKey === cursor)
+      .reduce((sum, c) => sum + Math.max(0, c.amount), 0);
 
     // Fallback for current month if legacy data recorded paidThisMonth directly
-    if (isCurrent && student.paidThisMonth > paid) {
-      paid = student.paidThisMonth;
+    if (isCurrent && student.paidThisMonth > paid + creditApplied) {
+      paid = student.paidThisMonth - creditApplied;
     }
 
+    const totalCovered = paid + creditApplied;
     const isWaived = Boolean(
       student.tuitionWaivedThroughMonthKey &&
         cursor <= student.tuitionWaivedThroughMonthKey &&
-        paid === 0
+        totalCovered === 0
     );
-    const expected = student.monthlyFee;
-    const due = isWaived ? 0 : Math.max(0, expected - paid);
+    const baseExpected = calcBaseFeeForMonth(student, cursor);
+    const expected = Math.max(
+      0,
+      baseExpected - calcDiscountForFee(baseExpected, student.feeDiscount, cursor)
+    );
+    const due = isWaived ? 0 : Math.max(0, expected - totalCovered);
     const status: PaymentStatus =
-      isWaived || expected === 0 || paid >= expected
+      isWaived || expected === 0 || totalCovered >= expected
         ? 'paid'
-        : paid > 0
+        : totalCovered > 0
           ? 'partial'
           : 'due';
 
@@ -2409,18 +2778,19 @@ export function computeStudentMonthlyTracking(
           dueMonthsCount += 1;
         }
       }
-    } else if (paid > 0) {
+    } else if (totalCovered > 0) {
       advanceMonthsCount += 1;
       if (status === 'paid') paidMonthsCount += 1;
     }
 
-    // Include elapsed non-waived months, plus future advance months only if money was actually paid
-    if ((!isAdvance && !isWaived) || paid > 0) {
+    // Include elapsed non-waived months, plus future advance months only if money/credit applied
+    if ((!isAdvance && !isWaived) || totalCovered > 0) {
       months.push({
         monthKey: cursor,
         label: formatMonthLabelBn(cursor),
         expected,
         paid,
+        creditApplied,
         due,
         status,
         isCurrent,

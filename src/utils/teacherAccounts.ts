@@ -108,3 +108,42 @@ export function renameTeacherAccount(
     ),
   };
 }
+
+export function updateTeacherProfile(
+  registry: TeacherRegistry,
+  teacherId: string,
+  profile: {
+    name?: string;
+    phone?: string;
+    academyName?: string;
+    bio?: string;
+    subjects?: string[];
+    classFrom?: string;
+    classTo?: string;
+    classesTaught?: string[];
+  }
+): TeacherRegistry {
+  return {
+    ...registry,
+    teachers: registry.teachers.map((t) =>
+      t.id === teacherId
+        ? {
+            ...t,
+            name: profile.name?.trim() || t.name,
+            phone: profile.phone !== undefined ? profile.phone.trim() || undefined : t.phone,
+            academyName:
+              profile.academyName !== undefined
+                ? profile.academyName.trim() || undefined
+                : t.academyName,
+            bio: profile.bio !== undefined ? profile.bio.trim() || undefined : t.bio,
+            subjects: profile.subjects !== undefined ? profile.subjects : t.subjects,
+            classFrom: profile.classFrom !== undefined ? profile.classFrom : t.classFrom,
+            classTo: profile.classTo !== undefined ? profile.classTo : t.classTo,
+            classesTaught:
+              profile.classesTaught !== undefined ? profile.classesTaught : t.classesTaught,
+          }
+        : t
+    ),
+  };
+}
+

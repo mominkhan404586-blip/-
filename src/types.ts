@@ -71,7 +71,44 @@ export type NotificationKind =
   | 'overdue'
   | 'exam_fee'
   | 'sheet_fee'
-  | 'other_fee';
+  | 'other_fee'
+  | 'payment_reminder'
+  | 'collection_reminder';
+
+export type ReminderType = 'due_reminder' | 'payment_reminder' | 'collection_reminder';
+
+export type SyncStatus = 'local_only' | 'pending' | 'synced';
+
+export type AppLockMethod = 'pin' | 'password' | 'pattern' | 'biometric';
+
+export interface SecuritySettings {
+  appLockEnabled: boolean;
+  appLockMethods: AppLockMethod[];
+  pinHash?: string; // salt:sha256hex (NEVER plaintext)
+  passwordHash?: string; // salt:sha256hex (NEVER plaintext)
+  patternHash?: string; // salt:sha256hex of joined node indices
+  biometricEnabled?: boolean;
+  biometricCredentialId?: string;
+  autoLockMinutes: number; // 0 = immediate on hide, 1, 5, 15, 30
+  transactionPinEnabled: boolean;
+  transactionPinHash?: string; // separate salt:sha256hex from App Lock
+  txFailedAttempts?: number;
+  txLockedUntilMs?: number;
+}
+
+export interface CustomReminder {
+  id: string;
+  type: ReminderType;
+  title: string;
+  message: string;
+  targetScope: 'all' | 'batch' | 'student';
+  targetId?: string;
+  scheduledDateISO: string; // YYYY-MM-DD
+  scheduledTime: string; // HH:mm
+  enabled: boolean;
+  createdAtISO: string;
+  lastSentAtISO?: string;
+}
 
 export interface BalanceResetOffsets {
   monthlyIncomeOffset?: number;
@@ -103,6 +140,12 @@ export interface CenterSettings {
   directorName: string; // শিক্ষক / পরিচালকের নাম
   phone: string;
   address: string;
+  bio?: string; // শিক্ষকের পরিচয় / যোগ্যতা
+  subjects?: string[]; // শিক্ষকের পড়ানোর বিষয়সমূহ
+  classFrom?: string; // কোন শ্রেণি থেকে
+  classTo?: string; // কোন শ্রেণি পর্যন্ত
+  classesTaught?: string[]; // নির্বাচিত শ্রেণিসমূহ
+  currentAcademicYear?: number; // e.g., 2026
   activeMonthLabel: string;
   activeMonthKey?: string; // YYYY-MM in device local timezone for auto monthly reset
   defaultPaymentDueDay?: number; // 1–31 default monthly tuition due day
@@ -114,6 +157,8 @@ export interface CenterSettings {
   logoDataUrl?: string;
   lastBackupAt?: string;
   balanceResets?: BalanceResetOffsets;
+  security?: SecuritySettings;
+  lastSyncAttemptAt?: string;
 }
 
 export interface CoachingClass {
@@ -126,6 +171,12 @@ export interface TeacherAccount {
   id: string;
   name: string;
   phone?: string;
+  academyName?: string;
+  bio?: string;
+  subjects?: string[];
+  classFrom?: string;
+  classTo?: string;
+  classesTaught?: string[];
   createdAtISO: string;
 }
 
@@ -160,6 +211,19 @@ export interface TeacherSalaryPayment {
   updatedAtISO?: string;
 }
 
+export interface BatchScheduleChange {
+  id: string;
+  changedAtISO: string;
+  effectiveDateISO: string;
+  oldSchedule: string;
+  newSchedule: string;
+  oldTime: string;
+  newTime: string;
+  oldDaysPerWeek?: number;
+  newDaysPerWeek?: number;
+  note?: string;
+}
+
 export interface Batch {
   id: string;
   classId: string;
@@ -167,9 +231,16 @@ export interface Batch {
   name: string;
   subject: string;
   schedule: string;
+  daysPerWeek?: number; // 3 | 4 | 5 | 6 (or custom)
+  selectedDays?: string[]; // e.g. ['শনি', 'সোম', 'বুধ']
+  startTime?: string; // HH:mm or formatted text
+  endTime?: string;
   time: string;
   room: string;
   monthlyFee: number;
+  startDateISO?: string;
+  academicYear?: number; // e.g. 2026
+  scheduleHistory?: BatchScheduleChange[];
   active?: boolean; // undefined/true = সক্রিয়, false = বন্ধ
 }
 
@@ -182,22 +253,77 @@ export interface StudentBatchEnrollment {
 export interface FeeChangeRecord {
   id: string;
   dateISO: string;
+  effectiveFromMonthKey?: string; // YYYY-MM (does not alter earlier months)
   oldFee: number;
   newFee: number;
   reason?: string;
 }
 
+export interface FeeDiscount {
+  type: 'fixed' | 'percent';
+  value: number;
+  effectiveFromMonthKey?: string; // YYYY-MM
+  note?: string;
+}
+
+export interface CreditLedgerEntry {
+  id: string;
+  type: 'credit_added' | 'credit_applied' | 'credit_refunded' | 'credit_adjusted';
+  amount: number; // positive magnitude
+  monthKey?: string; // YYYY-MM when applied to a month
+  sourcePaymentId?: string;
+  refundId?: string;
+  dateISO: string;
+  note?: string;
+}
+
+export interface BatchTransferRecord {
+  id: string;
+  fromBatchId: string;
+  fromBatchName: string;
+  toBatchId: string;
+  toBatchName: string;
+  effectiveDateISO: string;
+  reason?: string;
+  oldFee: number;
+  newFee: number;
+}
+
+export interface AcademicYearRecord {
+  id: string;
+  academicYear: number;
+  classId: string;
+  className: string;
+  batchIds: string[];
+  batchNames: string[];
+  attendancePct?: number;
+  unpaidDueCarried?: number;
+  outcome: 'promoted' | 'retained' | 'left';
+  resultNote?: string;
+  dateISO: string;
+}
+
 export interface Student {
   id: string;
   name: string;
+  nameEn?: string; // optional English name for bilingual instant search
   initials: string;
   classId: string;
   className: string;
+  academicYear?: number;
+  academicStatus?: 'active' | 'left'; // প্রতিষ্ঠান ত্যাগী flag
   batchId: string; // primary batch (always kept synced with batchEnrollments[0].batchId)
   batchEnrollments?: StudentBatchEnrollment[]; // supports 1 or multiple batches with separate fees
-  monthlyFee: number; // total monthly fee across all enrolled batches
+  monthlyFee: number; // total monthly fee across all enrolled batches (before discount)
+  feeDiscount?: FeeDiscount; // optional fixed or percentage discount
   paidThisMonth: number;
   previousDue: number;
+  historicalDue?: number; // unpaid balance from prior academic year(s), kept separate
+  creditBalance?: number; // advance overpayment credit available for adjustment
+  autoCreditAdjust?: boolean; // default true; teacher can turn off for manual adjustment
+  creditHistory?: CreditLedgerEntry[];
+  transferHistory?: BatchTransferRecord[];
+  academicHistory?: AcademicYearRecord[];
   paymentDueDay?: number; // 1–31 monthly due date for reminders
   fatherName?: string; // optional father's name
   studentPhone?: string;
@@ -228,20 +354,27 @@ export interface OtherFeeItem {
 
 export interface PaymentRecord {
   id: string;
+  systemTransactionId?: string; // unique internal TXN-YYYYMMDD-XXXXXX id
+  idempotencyKey?: string; // prevents duplicate double-submit
   studentId: string;
   studentNameSnapshot: string;
   batchNameSnapshot?: string;
   amount: number;
   dateISO: string;
   dateLabel: string;
-  monthLabel: string; // tuition month or billing period
-  forMonthKey?: string; // YYYY-MM billing month targeted by this payment
+  monthLabel: string; // tuition month(s) or billing period
+  forMonthKey?: string; // primary YYYY-MM billing month targeted by this payment
+  forMonthKeys?: string[]; // supports multi-month payment in one receipt
+  monthAllocations?: { monthKey: string; amount: number }[]; // exact split per month
+  creditAdded?: number; // excess amount added to student.creditBalance
+  creditUsed?: number; // credit balance consumed alongside this payment
+  pinVerified?: boolean; // true when confirmed via Transaction PIN
   feeType: FeeType; // strictly separate ledger: 'tuition' | 'other'
   categoryLabel: string; // e.g. 'মাসিক বেতন' or OtherFeeItem title
   otherFeeId?: string;
   method: PaymentMethod;
   mobileProvider?: MobileProvider; // only when method === 'mobile_banking'
-  transactionId?: string; // optional reference for mobile banking
+  transactionId?: string; // optional external reference for mobile banking
   receiptNo: string;
   note?: string; // reference/notes
   appliedToPreviousDue: number;
@@ -250,6 +383,7 @@ export interface PaymentRecord {
   voidReason?: string;
   voidedAtISO?: string;
   updatedAtISO?: string;
+  syncStatus?: SyncStatus;
 }
 
 export interface IncomeRecord {
@@ -341,6 +475,7 @@ export interface AppData {
   refunds?: RefundRecord[];
   auditLogs?: AuditLogEntry[];
   attendance: AttendanceSession[];
+  customReminders?: CustomReminder[];
 }
 
 export interface StudentOtherFeeDue {
@@ -352,11 +487,15 @@ export interface StudentOtherFeeDue {
 
 export interface StudentLedgerSummary {
   monthlyFee: number;
+  effectiveMonthlyFee: number; // after discount
+  discountAmount: number;
   previousTuitionDue: number;
+  historicalDue: number;
   currentMonthTuitionPaid: number;
   currentMonthTuitionDue: number;
   totalTuitionDue: number;
   totalTuitionPaid: number;
+  creditBalance: number;
   otherFeesAssignedTotal: number;
   otherFeesPaid: number;
   otherFeesDue: number;
@@ -382,6 +521,7 @@ export interface StudentMonthEntry {
   label: string;
   expected: number;
   paid: number;
+  creditApplied: number;
   due: number;
   status: PaymentStatus;
   isCurrent: boolean;
@@ -456,6 +596,9 @@ export interface PaymentInput {
   feeType: FeeType;
   monthLabel: string;
   forMonthKey?: string;
+  forMonthKeys?: string[]; // supports multi-month tuition selection
+  idempotencyKey?: string; // prevents duplicate double-submission
+  pinVerified?: boolean;
   otherFeeId?: string;
   method: PaymentMethod;
   mobileProvider?: MobileProvider;

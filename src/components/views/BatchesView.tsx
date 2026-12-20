@@ -1,6 +1,7 @@
 import {
   Check,
   Edit3,
+  GraduationCap,
   Layers,
   Plus,
   Power,
@@ -10,6 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import {
+  CLASS_LEVEL_PRESETS,
+  DAYS_PER_WEEK_OPTIONS,
+  FEE_REFERENCE_AMOUNTS,
+  SUBJECT_PRESETS,
+  WEEK_DAYS_BN,
+} from '../../data/coachingData';
 import type {
   AppData,
   Batch,
@@ -24,7 +32,9 @@ import {
   isBatchActive,
   isStudentInBatch,
 } from '../../utils/coachingLogic';
+import type { PromotionEntry } from '../../utils/advancedLogic';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { AcademicPromotionModal } from './batches/AcademicPromotionModal';
 
 interface BatchesViewProps {
   data: AppData;
@@ -32,9 +42,27 @@ interface BatchesViewProps {
   batchSummaries: BatchSummary[];
   onSaveClass: (cls: Omit<CoachingClass, 'id'>, editId?: string) => void;
   onDeleteClass: (classId: string) => void;
-  onSaveBatch: (batch: Omit<Batch, 'id'>, editId?: string) => void;
+  onSaveBatch: (
+    batch: Omit<Batch, 'id'>,
+    editId?: string,
+    extra?: {
+      newClassName?: string;
+      initialStudentIds?: string[];
+      scheduleEffectiveDateISO?: string;
+      scheduleNote?: string;
+    }
+  ) => void;
   onToggleBatchActive: (batchId: string) => void;
   onDeleteBatch: (batchId: string) => void;
+  onPromoteStudents?: (payload: {
+    fromYear: number;
+    toYear: number;
+    targetClassId?: string;
+    targetClassName?: string;
+    targetBatchId?: string;
+    updateFeeToTargetBatch?: boolean;
+    entries: PromotionEntry[];
+  }) => void;
   onSaveAttendance: (
     batchId: string,
     dateISO: string,
@@ -53,12 +81,14 @@ export function BatchesView({
   onSaveBatch,
   onToggleBatchActive,
   onDeleteBatch,
+  onPromoteStudents,
   onSaveAttendance,
   onSelectStudent,
 }: BatchesViewProps) {
   const [subTab, setSubTab] = useState<'batches' | 'classes'>('batches');
   const [batchStatusFilter, setBatchStatusFilter] = useState<'all' | 'active' | 'closed'>('all');
   const [membersBatchId, setMembersBatchId] = useState<string | null>(null);
+  const [promotionOpen, setPromotionOpen] = useState(false);
 
   // Class modal state
   const [classFormOpen, setClassFormOpen] = useState(false);
@@ -80,11 +110,43 @@ export function BatchesView({
   const [name, setName] = useState('');
   const [subject, setSubject] = useState('');
   const [classId, setClassId] = useState(data.classes[0]?.id || '');
+  const [classNameInput, setClassNameInput] = useState('');
+  const [daysPerWeek, setDaysPerWeek] = useState<number>(3);
+  const [selectedDays, setSelectedDays] = useState<string[]>(['শনি', 'সোম', 'বুধ']);
   const [schedule, setSchedule] = useState('');
+  const [startTime, setStartTime] = useState('07:30');
+  const [endTime, setEndTime] = useState('09:00');
   const [time, setTime] = useState('');
   const [room, setRoom] = useState('');
   const [monthlyFee, setMonthlyFee] = useState('1500');
+  const [startDateISO, setStartDateISO] = useState(getTodayISO());
+  const [academicYear, setAcademicYear] = useState(
+    data.settings.currentAcademicYear || new Date().getFullYear()
+  );
+  const [scheduleEffectiveDate, setScheduleEffectiveDate] = useState(getTodayISO());
+  const [scheduleNote, setScheduleNote] = useState('');
+  const [initialStudentIds, setInitialStudentIds] = useState<string[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
+
+  const teacherSubjects = useMemo(
+    () =>
+      Array.from(
+        new Set([...(data.settings.subjects || []), ...SUBJECT_PRESETS])
+      ),
+    [data.settings.subjects]
+  );
+
+  const classPresetChoices = useMemo(
+    () =>
+      Array.from(
+        new Set([
+          ...data.classes.map((c) => c.name),
+          ...(data.settings.classesTaught || []),
+          ...CLASS_LEVEL_PRESETS,
+        ])
+      ),
+    [data.classes, data.settings.classesTaught]
+  );
 
   const openCreateClass = () => {
     setEditingClass(null);
@@ -121,12 +183,22 @@ export function BatchesView({
   const openCreateForm = () => {
     setEditingBatch(null);
     setName('');
-    setSubject('');
+    setSubject(data.settings.subjects?.[0] || '');
     setClassId(data.classes[0]?.id || '');
+    setClassNameInput(data.classes[0]?.name || data.settings.classesTaught?.[0] || 'Class 10');
+    setDaysPerWeek(3);
+    setSelectedDays(['শনি', 'সোম', 'বুধ']);
     setSchedule('শনি · সোম · বুধ');
-    setTime('সকাল ৮:০০');
+    setStartTime('07:30');
+    setEndTime('09:00');
+    setTime('07:30 - 09:00');
     setRoom('রুম ১০১');
     setMonthlyFee('1500');
+    setStartDateISO(getTodayISO());
+    setAcademicYear(data.settings.currentAcademicYear || new Date().getFullYear());
+    setScheduleEffectiveDate(getTodayISO());
+    setScheduleNote('');
+    setInitialStudentIds([]);
     setFormError(null);
     setFormOpen(true);
   };
@@ -136,12 +208,35 @@ export function BatchesView({
     setName(b.name);
     setSubject(b.subject);
     setClassId(b.classId);
+    setClassNameInput(b.className);
+    setDaysPerWeek(b.daysPerWeek || 3);
+    setSelectedDays(
+      b.selectedDays && b.selectedDays.length > 0
+        ? b.selectedDays
+        : WEEK_DAYS_BN.filter((d) => b.schedule.includes(d))
+    );
     setSchedule(b.schedule);
+    setStartTime(b.startTime || '');
+    setEndTime(b.endTime || '');
     setTime(b.time);
     setRoom(b.room);
     setMonthlyFee(String(b.monthlyFee));
+    setStartDateISO(b.startDateISO || getTodayISO());
+    setAcademicYear(b.academicYear || data.settings.currentAcademicYear || new Date().getFullYear());
+    setScheduleEffectiveDate(getTodayISO());
+    setScheduleNote('');
+    setInitialStudentIds([]);
     setFormError(null);
     setFormOpen(true);
+  };
+
+  const toggleDayChip = (day: string) => {
+    setSelectedDays((prev) => {
+      const next = prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day];
+      const ordered = WEEK_DAYS_BN.filter((d) => next.includes(d));
+      setSchedule(ordered.join(' · '));
+      return ordered;
+    });
   };
 
   const handleBatchSubmit = (e: React.FormEvent) => {
@@ -151,28 +246,50 @@ export function BatchesView({
       return;
     }
     const fee = Number(monthlyFee);
-    if (!Number.isFinite(fee) || fee <= 0) {
-      setFormError('সঠিক মাসিক বেতন দিন।');
+    if (!Number.isFinite(fee) || fee < 0) {
+      setFormError('সঠিক মাসিক ফি দিন।');
       return;
     }
-    const selectedClass = data.classes.find((c) => c.id === classId) || data.classes[0];
-    if (!selectedClass) {
-      setFormError('আগে অন্তত একটি ক্লাস তৈরি করুন।');
-      return;
-    }
+    const trimmedClsName = classNameInput.trim();
+    const matchedClass =
+      data.classes.find((c) => c.id === classId && c.name === trimmedClsName) ||
+      data.classes.find((c) => c.name.toLowerCase() === trimmedClsName.toLowerCase());
+    const resolvedClassName = matchedClass?.name || trimmedClsName || 'সাধারণ শ্রেণি';
+    const resolvedClassId = matchedClass?.id || `cls-auto-${Date.now()}`;
+    const resolvedTime =
+      startTime && endTime
+        ? `${startTime} - ${endTime}`
+        : time.trim() || 'বিকাল ৪:০০';
+    const resolvedSchedule =
+      selectedDays.length > 0
+        ? selectedDays.join(' · ')
+        : schedule.trim() || `সপ্তাহে ${daysPerWeek} দিন`;
+
     onSaveBatch(
       {
-        classId: selectedClass.id,
-        className: selectedClass.name,
+        classId: resolvedClassId,
+        className: resolvedClassName,
         name: name.trim(),
         subject: subject.trim() || 'সাধারণ বিষয়',
-        schedule: schedule.trim() || 'প্রতিদিন',
-        time: time.trim() || 'বিকাল ৪:০০',
+        schedule: resolvedSchedule,
+        daysPerWeek,
+        selectedDays,
+        startTime: startTime || undefined,
+        endTime: endTime || undefined,
+        time: resolvedTime,
         room: room.trim() || 'রুম ১',
         monthlyFee: Math.round(fee),
+        startDateISO: startDateISO || undefined,
+        academicYear,
         active: editingBatch ? isBatchActive(editingBatch) : true,
       },
-      editingBatch?.id
+      editingBatch?.id,
+      {
+        newClassName: matchedClass ? undefined : resolvedClassName,
+        initialStudentIds: !editingBatch && initialStudentIds.length > 0 ? initialStudentIds : undefined,
+        scheduleEffectiveDateISO: editingBatch ? scheduleEffectiveDate : undefined,
+        scheduleNote: editingBatch ? scheduleNote : undefined,
+      }
     );
     setFormOpen(false);
   };
@@ -267,14 +384,26 @@ export function BatchesView({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={subTab === 'classes' ? openCreateClass : openCreateForm}
-            className="min-h-[42px] px-3.5 rounded-xl bg-[#0F6B50] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:bg-[#0B533E] cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4" />
-            {subTab === 'classes' ? 'নতুন ক্লাস' : 'নতুন ব্যাচ'}
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            {onPromoteStudents && data.students.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setPromotionOpen(true)}
+                className="min-h-[42px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <GraduationCap className="w-4 h-4" />
+                শ্রেণি উন্নয়ন
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={subTab === 'classes' ? openCreateClass : openCreateForm}
+              className="min-h-[42px] px-3.5 rounded-xl bg-[#0F6B50] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 hover:bg-[#0B533E] cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4" />
+              {subTab === 'classes' ? 'নতুন ক্লাস' : 'নতুন ব্যাচ'}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -617,14 +746,15 @@ export function BatchesView({
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#11221B]/45 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
+          aria-label={editingBatch ? 'ব্যাচ সম্পাদনা' : 'নতুন ব্যাচ তৈরি'}
         >
           <form
             onSubmit={handleBatchSubmit}
-            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-2xl border border-[#DCE6E1] shadow-2xl overflow-hidden"
+            className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-white rounded-t-3xl sm:rounded-2xl border border-[#DCE6E1] shadow-2xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-[#EAF2EE] flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-[#EAF2EE] flex items-center justify-between shrink-0">
               <h2 className="text-base font-bold text-[#11221B]">
-                {editingBatch ? 'ব্যাচ সম্পাদনা' : 'নতুন ব্যাচ তৈরি'}
+                {editingBatch ? 'ব্যাচ সম্পাদনা ও সময়সূচি' : 'নতুন ব্যাচ তৈরি'}
               </h2>
               <button
                 type="button"
@@ -636,43 +766,65 @@ export function BatchesView({
               </button>
             </div>
 
-            <div className="p-5 space-y-3">
+            <div className="flex-1 overflow-y-auto p-5 space-y-3.5">
               {formError && (
                 <p role="alert" className="px-3 py-2 rounded-xl bg-[#FEECEC] text-[#B91C1C] text-xs font-semibold">
                   {formError}
                 </p>
               )}
-              <div className="space-y-1">
+
+              {/* Class selector with inline presets & custom entry — NEVER empty */}
+              <div className="space-y-1.5">
                 <label htmlFor="batch-cls" className="text-xs font-semibold text-[#445C53]">
-                  ক্লাস নির্বাচন *
+                  ক্লাস নির্বাচন বা নতুন ক্লাস লিখুন *
                 </label>
-                <select
-                  id="batch-cls"
-                  value={classId}
-                  onChange={(e) => setClassId(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]"
-                >
-                  {data.classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select
+                    id="batch-cls"
+                    value={classNameInput}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setClassNameInput(val);
+                      const found = data.classes.find((c) => c.name === val);
+                      setClassId(found?.id || '');
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm bg-white outline-none focus:border-[#0F6B50]"
+                  >
+                    {classPresetChoices.map((cName) => (
+                      <option key={cName} value={cName}>
+                        {cName}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    value={classNameInput}
+                    onChange={(e) => {
+                      setClassNameInput(e.target.value);
+                      const found = data.classes.find((c) => c.name === e.target.value);
+                      setClassId(found?.id || '');
+                    }}
+                    placeholder="অথবা কাস্টম ক্লাস লিখুন"
+                    aria-label="কাস্টম ক্লাস নাম"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
               </div>
-              <div className="space-y-1">
-                <label htmlFor="batch-name" className="text-xs font-semibold text-[#445C53]">
-                  ব্যাচের নাম *
-                </label>
-                <input
-                  id="batch-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="যেমন: সকাল ব্যাচ (A)"
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label htmlFor="batch-name" className="text-xs font-semibold text-[#445C53]">
+                    ব্যাচের নাম *
+                  </label>
+                  <input
+                    id="batch-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="যেমন: সকাল ব্যাচ (A)"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
                 <div className="space-y-1">
                   <label htmlFor="batch-subj" className="text-xs font-semibold text-[#445C53]">
                     বিষয়
@@ -682,68 +834,248 @@ export function BatchesView({
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="গণিত ও বিজ্ঞান"
+                    placeholder="গণিত / বিজ্ঞান"
                     className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
                   />
                 </div>
-                <div className="space-y-1">
+              </div>
+
+              {/* Teacher saved subjects & presets chips */}
+              <div className="flex flex-wrap gap-1.5">
+                {teacherSubjects.slice(0, 10).map((subj) => (
+                  <button
+                    key={subj}
+                    type="button"
+                    onClick={() => setSubject(subj)}
+                    className={`px-2 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer ${
+                      subject === subj
+                        ? 'bg-[#0F6B50] border-[#0F6B50] text-white'
+                        : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53]'
+                    }`}
+                  >
+                    {subj}
+                  </button>
+                ))}
+              </div>
+
+              {/* Monthly Fee + 15 Quick Reference Chips */}
+              <div className="space-y-2 pt-1 border-t border-[#EAF2EE]">
+                <div className="flex items-center justify-between gap-2">
                   <label htmlFor="batch-fee" className="text-xs font-semibold text-[#445C53]">
-                    মাসিক ফি (৳) *
+                    মাসিক ফি (৳) — কাস্টম বা নিচ থেকে নির্বাচন করুন
                   </label>
-                  <input
-                    id="batch-fee"
-                    type="number"
-                    inputMode="numeric"
-                    value={monthlyFee}
-                    onChange={(e) => setMonthlyFee(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-semibold outline-none focus:border-[#0F6B50]"
-                  />
+                </div>
+                <input
+                  id="batch-fee"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={monthlyFee}
+                  onChange={(e) => setMonthlyFee(e.target.value)}
+                  placeholder="কাস্টম পরিমাণ লিখুন"
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm font-mono font-bold outline-none focus:border-[#0F6B50]"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {FEE_REFERENCE_AMOUNTS.map((amt) => (
+                    <button
+                      key={amt}
+                      type="button"
+                      onClick={() => setMonthlyFee(String(amt))}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold border cursor-pointer ${
+                        Number(monthlyFee) === amt
+                          ? 'bg-[#0F6B50] border-[#0F6B50] text-white'
+                          : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53] hover:bg-[#EAF2EE]'
+                      }`}
+                    >
+                      ৳{amt}
+                    </button>
+                  ))}
                 </div>
               </div>
+
+              {/* Days per week + Day Selector */}
+              <div className="space-y-2 pt-1 border-t border-[#EAF2EE]">
+                <p className="text-xs font-semibold text-[#445C53]">সপ্তাহে কত দিন ক্লাস</p>
+                <div className="grid grid-cols-4 gap-2">
+                  {DAYS_PER_WEEK_OPTIONS.map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      onClick={() => setDaysPerWeek(d)}
+                      className={`py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                        daysPerWeek === d
+                          ? 'bg-[#0F6B50] border-[#0F6B50] text-white'
+                          : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53]'
+                      }`}
+                    >
+                      {d} দিন
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-[#687E76]">বার নির্বাচন করুন:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {WEEK_DAYS_BN.map((day) => {
+                    const active = selectedDays.includes(day);
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => toggleDayChip(day)}
+                        className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                          active
+                            ? 'bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]'
+                            : 'bg-white border-[#DCE6E1] text-[#687E76]'
+                        }`}
+                      >
+                        {day}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Start / End Time, Room, Start Date, Academic Year */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="batch-sched" className="text-xs font-semibold text-[#445C53]">
-                    বার
+                  <label htmlFor="batch-start-time" className="text-xs font-semibold text-[#445C53]">
+                    শুরুর সময়
                   </label>
                   <input
-                    id="batch-sched"
-                    type="text"
-                    value={schedule}
-                    onChange={(e) => setSchedule(e.target.value)}
-                    placeholder="শনি · সোম · বুধ"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+                    id="batch-start-time"
+                    type="time"
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE6E1] text-sm font-mono outline-none focus:border-[#0F6B50]"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label htmlFor="batch-time" className="text-xs font-semibold text-[#445C53]">
-                    সময়
+                  <label htmlFor="batch-end-time" className="text-xs font-semibold text-[#445C53]">
+                    শেষের সময়
                   </label>
                   <input
-                    id="batch-time"
-                    type="text"
-                    value={time}
-                    onChange={(e) => setTime(e.target.value)}
-                    placeholder="সকাল ৭:৩০"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+                    id="batch-end-time"
+                    type="time"
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE6E1] text-sm font-mono outline-none focus:border-[#0F6B50]"
                   />
                 </div>
               </div>
-              <div className="space-y-1">
-                <label htmlFor="batch-room" className="text-xs font-semibold text-[#445C53]">
-                  রুম
-                </label>
-                <input
-                  id="batch-room"
-                  type="text"
-                  value={room}
-                  onChange={(e) => setRoom(e.target.value)}
-                  placeholder="রুম ১০১"
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
-                />
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="space-y-1">
+                  <label htmlFor="batch-room" className="text-xs font-semibold text-[#445C53]">
+                    রুম
+                  </label>
+                  <input
+                    id="batch-room"
+                    type="text"
+                    value={room}
+                    onChange={(e) => setRoom(e.target.value)}
+                    placeholder="রুম ১০১"
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE6E1] text-xs outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="batch-start-date" className="text-xs font-semibold text-[#445C53]">
+                    শুরুর তারিখ
+                  </label>
+                  <input
+                    id="batch-start-date"
+                    type="date"
+                    value={startDateISO}
+                    onChange={(e) => setStartDateISO(e.target.value)}
+                    className="w-full px-2 py-2 rounded-xl border border-[#DCE6E1] text-[11px] font-mono outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="batch-year" className="text-xs font-semibold text-[#445C53]">
+                    শিক্ষাবর্ষ
+                  </label>
+                  <input
+                    id="batch-year"
+                    type="number"
+                    value={academicYear}
+                    onChange={(e) => setAcademicYear(Number(e.target.value) || new Date().getFullYear())}
+                    className="w-full px-3 py-2 rounded-xl border border-[#DCE6E1] text-xs font-mono font-bold outline-none focus:border-[#0F6B50]"
+                  />
+                </div>
               </div>
+
+              {/* Optional schedule change note when editing */}
+              {editingBatch && (
+                <div className="p-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] space-y-2">
+                  <p className="text-[11px] font-bold text-[#11221B]">
+                    সময়সূচি পরিবর্তনের কার্যকর তারিখ ও নোট (ঐচ্ছিক)
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="date"
+                      value={scheduleEffectiveDate}
+                      onChange={(e) => setScheduleEffectiveDate(e.target.value)}
+                      aria-label="কার্যকর তারিখ"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#DCE6E1] bg-white text-[11px] font-mono"
+                    />
+                    <input
+                      type="text"
+                      value={scheduleNote}
+                      onChange={(e) => setScheduleNote(e.target.value)}
+                      placeholder="পরিবর্তনের কারণ/মন্তব্য"
+                      aria-label="সময়সূচি পরিবর্তনের মন্তব্য"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#DCE6E1] bg-white text-xs"
+                    />
+                  </div>
+                  {(editingBatch.scheduleHistory || []).length > 0 && (
+                    <div className="pt-1 space-y-1 text-[10px] text-[#687E76]">
+                      <p className="font-bold text-[#445C53]">পূর্বের সময়সূচি পরিবর্তন:</p>
+                      {(editingBatch.scheduleHistory || []).slice(0, 3).map((h) => (
+                        <p key={h.id}>
+                          {h.effectiveDateISO}: {h.oldSchedule} ({h.oldTime}) → {h.newSchedule} ({h.newTime})
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Optional initial student selection when creating */}
+              {!editingBatch && data.students.filter((s) => s.active).length > 0 && (
+                <div className="space-y-1.5 pt-2 border-t border-[#EAF2EE]">
+                  <p className="text-xs font-semibold text-[#445C53]">
+                    প্রাথমিক শিক্ষার্থী যুক্ত করুন (ঐচ্ছিক · {initialStudentIds.length} জন)
+                  </p>
+                  <div className="max-h-32 overflow-y-auto rounded-xl border border-[#DCE6E1] divide-y divide-[#EAF2EE]">
+                    {data.students
+                      .filter((s) => s.active)
+                      .map((st) => {
+                        const checked = initialStudentIds.includes(st.id);
+                        return (
+                          <label
+                            key={st.id}
+                            className="px-3 py-2 flex items-center justify-between gap-2 text-xs cursor-pointer hover:bg-[#F8FBFA]"
+                          >
+                            <span className="truncate font-semibold text-[#11221B]">
+                              {st.name} <span className="text-[#687E76]">({st.className})</span>
+                            </span>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() =>
+                                setInitialStudentIds((prev) =>
+                                  checked ? prev.filter((id) => id !== st.id) : [...prev, st.id]
+                                )
+                              }
+                              className="h-4 w-4 accent-[#0F6B50]"
+                            />
+                          </label>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="p-4 border-t border-[#EAF2EE] grid grid-cols-2 gap-2.5">
+            <div className="p-4 border-t border-[#EAF2EE] grid grid-cols-2 gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
@@ -760,6 +1092,15 @@ export function BatchesView({
             </div>
           </form>
         </div>
+      )}
+
+      {onPromoteStudents && (
+        <AcademicPromotionModal
+          open={promotionOpen}
+          data={data}
+          onClose={() => setPromotionOpen(false)}
+          onPromote={onPromoteStudents}
+        />
       )}
 
       {/* Attendance Modal Sheet */}

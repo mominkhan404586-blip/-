@@ -31,6 +31,7 @@ import type {
   AppLanguage,
   CenterSettings,
   DashboardSummary,
+  SecuritySettings,
   TeacherAccount,
   ThemeMode,
 } from '../../types';
@@ -44,6 +45,7 @@ import { formatMonthLabel, getLocalMonthKey, shiftMonthKey } from '../../utils/d
 import { getCopy } from '../../utils/i18n';
 import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { TeacherProfileSecuritySection } from './more/TeacherProfileSecuritySection';
 
 interface MoreViewProps {
   data: AppData;
@@ -66,6 +68,18 @@ interface MoreViewProps {
   activeTeacherId: string;
   onSwitchTeacher: (teacherId: string) => void;
   onCreateTeacher: (name: string, phone?: string) => void;
+  onSaveTeacherProfile?: (profile: {
+    name: string;
+    academyName: string;
+    phone: string;
+    bio: string;
+    subjects: string[];
+    classFrom: string;
+    classTo: string;
+    classesTaught: string[];
+  }) => void;
+  onUpdateSecurity?: (next: SecuritySettings) => void;
+  onOpenTxPinModal?: (mode: 'setup' | 'change') => void;
   onToast: (message: string) => void;
 }
 
@@ -143,6 +157,9 @@ export function MoreView({
   activeTeacherId,
   onSwitchTeacher,
   onCreateTeacher,
+  onSaveTeacherProfile,
+  onUpdateSecurity,
+  onOpenTxPinModal,
   onToast,
 }: MoreViewProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
@@ -405,6 +422,37 @@ export function MoreView({
           {notificationCount}টি
         </span>
       </button>
+
+      {/* Teacher Profile, Qualifications & App Security */}
+      <TeacherProfileSecuritySection
+        settings={data.settings}
+        activeTeacher={teachers.find((t) => t.id === activeTeacherId)}
+        onSaveTeacherProfile={(profile) => {
+          if (onSaveTeacherProfile) {
+            onSaveTeacherProfile(profile);
+          } else {
+            onUpdateSettings({
+              ...data.settings,
+              directorName: profile.name || data.settings.directorName,
+              centerName: profile.academyName || data.settings.centerName,
+              phone: profile.phone || data.settings.phone,
+              bio: profile.bio,
+              subjects: profile.subjects,
+              classFrom: profile.classFrom,
+              classTo: profile.classTo,
+              classesTaught: profile.classesTaught,
+            });
+          }
+        }}
+        onUpdateSecurity={(next) => {
+          if (onUpdateSecurity) onUpdateSecurity(next);
+          else onUpdateSettings({ ...data.settings, security: next });
+        }}
+        onOpenTxPinModal={(mode) => {
+          if (onOpenTxPinModal) onOpenTxPinModal(mode);
+        }}
+        onToast={onToast}
+      />
 
       {/* Language (বাংলা / English) & Theme (Light / Dark / System) Settings */}
       <section

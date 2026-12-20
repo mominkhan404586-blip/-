@@ -934,9 +934,36 @@ export function addRefundRecord(
     status: 'active',
   };
 
+  // If refunding excess deposit ('অতিরিক্ত জমা'), deduct from student.creditBalance
+  const nextStudents =
+    payload.reason === 'অতিরিক্ত জমা' && student
+      ? data.students.map((s) => {
+          if (s.id !== student.id) return s;
+          const avail = Math.max(0, Math.round(s.creditBalance || 0));
+          const deduct = Math.min(avail, amount);
+          if (deduct <= 0) return s;
+          return {
+            ...s,
+            creditBalance: Math.max(0, avail - deduct),
+            creditHistory: [
+              {
+                id: makeUid('crd'),
+                type: 'credit_refunded' as const,
+                amount: deduct,
+                refundId: refund.id,
+                dateISO,
+                note: `অতিরিক্ত জমা রিফান্ড (${formatCurrency(deduct)})`,
+              },
+              ...(s.creditHistory || []),
+            ],
+          };
+        })
+      : data.students;
+
   return {
     nextData: {
       ...data,
+      students: nextStudents,
       refunds: [refund, ...(data.refunds || [])],
       auditLogs: appendAuditLog(data, {
         entityType: 'refund',
@@ -1019,8 +1046,23 @@ export function voidRefundRecord(
     voidedAtISO: getLocalTimestampISO(),
   };
 
+  // Restore creditBalance if this refund originally deducted from creditHistory
+  const nextStudents = data.students.map((s) => {
+    if (s.id !== existing.studentId) return s;
+    const refundedEntry = (s.creditHistory || []).find(
+      (c) => c.type === 'credit_refunded' && c.refundId === refundId
+    );
+    if (!refundedEntry) return s;
+    return {
+      ...s,
+      creditBalance: Math.max(0, Math.round((s.creditBalance || 0) + refundedEntry.amount)),
+      creditHistory: (s.creditHistory || []).filter((c) => c.refundId !== refundId),
+    };
+  });
+
   return {
     ...data,
+    students: nextStudents,
     refunds: (data.refunds || []).map((r) => (r.id === refundId ? voided : r)),
     auditLogs: appendAuditLog(data, {
       entityType: 'refund',
@@ -1217,10 +1259,16 @@ export function voidPayment(
   if (target.feeType === 'tuition') {
     nextStudents = data.students.map((s) => {
       if (s.id !== target.studentId) return s;
+      const creditReverse = Math.max(0, Math.round(target.creditAdded || 0));
       return {
         ...s,
         previousDue: Math.max(0, s.previousDue + target.appliedToPreviousDue),
         paidThisMonth: Math.max(0, s.paidThisMonth - target.appliedToCurrentMonth),
+        creditBalance: Math.max(0, Math.round((s.creditBalance || 0) - creditReverse)),
+        creditHistory:
+          creditReverse > 0
+            ? (s.creditHistory || []).filter((c) => c.sourcePaymentId !== target.id)
+            : s.creditHistory,
       };
     });
   } else if (target.otherFeeId) {

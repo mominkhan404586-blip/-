@@ -49,6 +49,7 @@ interface RefundsTabProps {
     editReason?: string
   ) => void;
   onVoidRefund: (refundId: string, reason: string) => void;
+  onRequireTxPin?: (title: string, action: () => void) => void;
 }
 
 export const RefundsTab: React.FC<RefundsTabProps> = ({
@@ -57,6 +58,7 @@ export const RefundsTab: React.FC<RefundsTabProps> = ({
   onAddRefund,
   onUpdateRefund,
   onVoidRefund,
+  onRequireTxPin,
 }) => {
   const [formOpen, setFormOpen] = useState(false);
   const [editingRefund, setEditingRefund] = useState<RefundRecord | null>(null);
@@ -83,6 +85,12 @@ export const RefundsTab: React.FC<RefundsTabProps> = ({
       .filter((p) => p.studentId === studentId && isActiveRecord(p))
       .sort((a, b) => b.dateISO.localeCompare(a.dateISO));
   }, [data.payments, studentId]);
+
+  const selectedRefundStudent = useMemo(
+    () => data.students.find((s) => s.id === studentId),
+    [data.students, studentId]
+  );
+  const selectedCreditBalance = Math.max(0, Math.round(selectedRefundStudent?.creditBalance || 0));
 
   const openAdd = () => {
     setEditingRefund(null);
@@ -123,37 +131,46 @@ export const RefundsTab: React.FC<RefundsTabProps> = ({
     }
 
     if (editingRefund) {
-      onUpdateRefund(
-        editingRefund.id,
-        {
-          amount: Math.round(parsedAmount),
-          dateISO: dateISO || getTodayISO(),
-          reason,
-          method,
-          mobileProvider: method === 'mobile_banking' ? mobileProvider : undefined,
-          note: note.trim() || undefined,
-        },
-        editReason.trim()
-      );
+      const run = () => {
+        onUpdateRefund(
+          editingRefund.id,
+          {
+            amount: Math.round(parsedAmount),
+            dateISO: dateISO || getTodayISO(),
+            reason,
+            method,
+            mobileProvider: method === 'mobile_banking' ? mobileProvider : undefined,
+            note: note.trim() || undefined,
+          },
+          editReason.trim()
+        );
+        setFormOpen(false);
+      };
+      if (onRequireTxPin) onRequireTxPin('রিফান্ড সংশোধন নিশ্চিত করুন', run);
+      else run();
     } else {
       if (!studentId) {
         setError('শিক্ষার্থী নির্বাচন করুন।');
         return;
       }
       const st = data.students.find((s) => s.id === studentId);
-      onAddRefund({
-        studentId,
-        studentNameSnapshot: st?.name,
-        amount: Math.round(parsedAmount),
-        dateISO: dateISO || getTodayISO(),
-        reason,
-        relatedPaymentId: relatedPaymentId || undefined,
-        method,
-        mobileProvider: method === 'mobile_banking' ? mobileProvider : undefined,
-        note: note.trim() || undefined,
-      });
+      const run = () => {
+        onAddRefund({
+          studentId,
+          studentNameSnapshot: st?.name,
+          amount: Math.round(parsedAmount),
+          dateISO: dateISO || getTodayISO(),
+          reason,
+          relatedPaymentId: relatedPaymentId || undefined,
+          method,
+          mobileProvider: method === 'mobile_banking' ? mobileProvider : undefined,
+          note: note.trim() || undefined,
+        });
+        setFormOpen(false);
+      };
+      if (onRequireTxPin) onRequireTxPin('রিফান্ড নিশ্চিত করুন', run);
+      else run();
     }
-    setFormOpen(false);
   };
 
   return (
@@ -334,6 +351,24 @@ export const RefundsTab: React.FC<RefundsTabProps> = ({
                     </select>
                   </div>
 
+                  {selectedRefundStudent && selectedCreditBalance > 0 && (
+                    <div className="rounded-xl bg-[#E3F2EC] border border-[#0F6B50]/20 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-[#0B533E]">
+                        উপলব্ধ ক্রেডিট ব্যালেন্স: {formatCurrency(selectedCreditBalance)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReason('অতিরিক্ত জমা');
+                          setAmount(String(selectedCreditBalance));
+                        }}
+                        className="px-2 py-1 rounded-lg bg-[#0F6B50] text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        ব্যবহার করুন
+                      </button>
+                    </div>
+                  )}
+
                   {studentPayments.length > 0 && (
                     <div>
                       <label className="mb-1 block text-[12px] font-semibold text-[#11221B]">
@@ -487,8 +522,12 @@ export const RefundsTab: React.FC<RefundsTabProps> = ({
         description={`${voidTarget?.studentNameSnapshot || ''}-এর রিফান্ড (${formatCurrency(voidTarget?.amount || 0)}) বাতিল করলে ব্যালেন্সে টাকাটি পুনরায় সমন্বয় হবে।`}
         onCancel={() => setVoidTarget(null)}
         onConfirm={(r) => {
-          if (voidTarget) onVoidRefund(voidTarget.id, r);
+          const target = voidTarget;
           setVoidTarget(null);
+          if (!target) return;
+          const run = () => onVoidRefund(target.id, r);
+          if (onRequireTxPin) onRequireTxPin('রিফান্ড বাতিল (Void)', run);
+          else run();
         }}
       />
     </div>

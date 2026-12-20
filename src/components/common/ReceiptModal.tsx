@@ -1,7 +1,8 @@
-import { Copy, Printer, X } from 'lucide-react';
+import { Copy, Download, Printer, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import type { CenterSettings, PaymentRecord, Student, StudentLedgerSummary } from '../../types';
 import { formatCurrency, getMethodDisplayBn } from '../../utils/coachingLogic';
+import { formatMonthLabelBn } from '../../data/coachingData';
 
 interface ReceiptModalProps {
   receipt: PaymentRecord;
@@ -26,15 +27,18 @@ export function ReceiptModal({
   const shareText = [
     settings.centerName,
     `পেমেন্ট রশিদ: ${receipt.receiptNo}`,
+    receipt.systemTransactionId ? `System TXN ID: ${receipt.systemTransactionId}` : '',
     `শিক্ষার্থী: ${receipt.studentNameSnapshot}`,
     `ক্লাস/ব্যাচ: ${student ? `${student.className} · ` : ''}${batchName}`,
     `খাত: ${receipt.feeType === 'tuition' ? 'মাসিক বেতন' : 'অন্যান্য ফি'} — ${receipt.categoryLabel} (${receipt.monthLabel})`,
     `পরিশোধ: ${formatCurrency(receipt.amount)} (${methodDisplay})`,
-    receipt.transactionId ? `Transaction ID: ${receipt.transactionId}` : '',
+    receipt.creditAdded ? `অতিরিক্ত ক্রেডিট জমা: ${formatCurrency(receipt.creditAdded)}` : '',
+    receipt.creditUsed ? `ক্রেডিট সমন্বয়: ${formatCurrency(receipt.creditUsed)}` : '',
+    receipt.transactionId ? `External Trx ID: ${receipt.transactionId}` : '',
     receipt.note ? `রেফারেন্স/নোট: ${receipt.note}` : '',
     `তারিখ: ${receipt.dateLabel}`,
     ledger
-      ? `বেতন বকেয়া: ${formatCurrency(ledger.totalTuitionDue)} | অন্যান্য ফি বকেয়া: ${formatCurrency(ledger.otherFeesDue)}`
+      ? `বেতন বকেয়া: ${formatCurrency(ledger.totalTuitionDue)} | অন্যান্য ফি বকেয়া: ${formatCurrency(ledger.otherFeesDue)}${ledger.creditBalance > 0 ? ` | ক্রেডিট: ${formatCurrency(ledger.creditBalance)}` : ''}`
       : '',
     settings.receiptNote,
   ]
@@ -51,6 +55,18 @@ export function ReceiptModal({
     }
   };
 
+  const handleDownloadTxt = () => {
+    const blob = new Blob([shareText], { type: 'text/plain;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `receipt-${receipt.systemTransactionId || receipt.receiptNo}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#11221B]/45 backdrop-blur-xs"
@@ -58,7 +74,7 @@ export function ReceiptModal({
       aria-modal="true"
       aria-labelledby="receipt-modal-title"
     >
-      <div className="w-full max-w-md bg-white rounded-2xl border border-[#DCE6E1] shadow-xl overflow-hidden print-surface">
+      <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white rounded-2xl border border-[#DCE6E1] shadow-xl print-surface">
         <div className="bg-[#0F6B50] px-5 py-4 text-white flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
@@ -89,14 +105,27 @@ export function ReceiptModal({
         <div className="p-5 space-y-4">
           <div className="text-center pb-3 border-b border-dashed border-[#DCE6E1]">
             <p className="text-xs text-[#687E76] font-mono">{receipt.receiptNo}</p>
+            {receipt.systemTransactionId && (
+              <p className="text-[11px] font-bold font-mono text-[#0B533E] mt-0.5">
+                TXN: {receipt.systemTransactionId}
+              </p>
+            )}
             <p className="text-3xl font-bold text-[#0F6B50] font-mono tabular-nums mt-1">
               {formatCurrency(receipt.amount)}
             </p>
-            <p className="text-xs font-semibold text-[#445C53] mt-0.5">
-              {receipt.feeType === 'tuition'
-                ? 'মাসিক বেতন'
-                : `অন্যান্য ফি · ${receipt.categoryLabel}`}
-            </p>
+            <div className="flex items-center justify-center gap-2 mt-1">
+              <p className="text-xs font-semibold text-[#445C53]">
+                {receipt.feeType === 'tuition'
+                  ? 'মাসিক বেতন'
+                  : `অন্যান্য ফি · ${receipt.categoryLabel}`}
+              </p>
+              {receipt.pinVerified && (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#E3F2EC] text-[#0B533E] text-[10px] font-bold">
+                  <ShieldCheck className="w-3 h-3" />
+                  PIN
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2 text-sm">
@@ -119,15 +148,42 @@ export function ReceiptModal({
                 {receipt.monthLabel}
               </span>
             </div>
+            {receipt.monthAllocations && receipt.monthAllocations.length > 1 && (
+              <div className="rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] p-2.5 text-xs space-y-1">
+                <p className="font-bold text-[#445C53]">মাসভিত্তিক বণ্টন:</p>
+                {receipt.monthAllocations.map((alloc) => (
+                  <div key={alloc.monthKey} className="flex justify-between font-mono">
+                    <span className="text-[#687E76]">{formatMonthLabelBn(alloc.monthKey)}</span>
+                    <span className="font-bold text-[#11221B]">{formatCurrency(alloc.amount)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="flex justify-between gap-3">
               <span className="text-[#687E76]">পেমেন্ট মাধ্যম</span>
               <span className="font-medium text-[#11221B] text-right">
                 {methodDisplay}
               </span>
             </div>
+            {receipt.creditAdded && receipt.creditAdded > 0 && (
+              <div className="flex justify-between gap-3 text-xs bg-[#E3F2EC] rounded-lg px-2.5 py-1.5">
+                <span className="font-semibold text-[#0B533E]">অতিরিক্ত ক্রেডিট জমা</span>
+                <span className="font-bold font-mono text-[#0B533E]">
+                  +{formatCurrency(receipt.creditAdded)}
+                </span>
+              </div>
+            )}
+            {receipt.creditUsed && receipt.creditUsed > 0 && (
+              <div className="flex justify-between gap-3 text-xs bg-[#FEF3E2] rounded-lg px-2.5 py-1.5">
+                <span className="font-semibold text-[#92400E]">ক্রেডিট সমন্বয়</span>
+                <span className="font-bold font-mono text-[#92400E]">
+                  {formatCurrency(receipt.creditUsed)}
+                </span>
+              </div>
+            )}
             {receipt.transactionId && (
               <div className="flex justify-between gap-3">
-                <span className="text-[#687E76]">Transaction ID</span>
+                <span className="text-[#687E76]">External Trx ID</span>
                 <span className="font-semibold font-mono text-[#11221B] text-right">
                   {receipt.transactionId}
                 </span>
@@ -169,6 +225,14 @@ export function ReceiptModal({
                     {formatCurrency(ledger.otherFeesDue)}
                   </span>
                 </div>
+                {ledger.creditBalance > 0 && (
+                  <div className="flex justify-between gap-3 text-xs">
+                    <span className="text-[#687E76]">অবশিষ্ট ক্রেডিট ব্যালেন্স</span>
+                    <span className="font-bold font-mono tabular-nums text-[#0F6B50]">
+                      {formatCurrency(ledger.creditBalance)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between gap-3 pt-1">
                   <span className="text-[#445C53] font-semibold">মোট বকেয়া</span>
                   <span
@@ -187,22 +251,30 @@ export function ReceiptModal({
             {settings.receiptNote}
           </p>
 
-          <div className="grid grid-cols-2 gap-2.5 no-print">
+          <div className="grid grid-cols-3 gap-2 no-print">
             <button
               type="button"
               onClick={handleCopy}
-              className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl text-sm font-semibold bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D4EAE1] transition-colors cursor-pointer"
+              className="min-h-[42px] flex items-center justify-center gap-1 rounded-xl text-xs font-semibold bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D4EAE1] transition-colors cursor-pointer"
             >
-              <Copy className="w-4 h-4" />
-              {copied ? 'কপি হয়েছে' : 'কপি করুন'}
+              <Copy className="w-3.5 h-3.5" />
+              {copied ? 'কপি' : 'কপি'}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadTxt}
+              className="min-h-[42px] flex items-center justify-center gap-1 rounded-xl text-xs font-semibold bg-[#F4F7F5] border border-[#DCE6E1] text-[#11221B] hover:bg-[#EAF2EE] transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              ডাউনলোড
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl text-sm font-bold bg-[#0F6B50] text-white hover:bg-[#0B533E] transition-colors cursor-pointer"
+              className="min-h-[42px] flex items-center justify-center gap-1 rounded-xl text-xs font-bold bg-[#0F6B50] text-white hover:bg-[#0B533E] transition-colors cursor-pointer"
             >
-              <Printer className="w-4 h-4" />
-              প্রিন্ট / PDF
+              <Printer className="w-3.5 h-3.5" />
+              PDF
             </button>
           </div>
         </div>
