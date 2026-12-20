@@ -1286,17 +1286,17 @@ export function buildGuardianReminderMessage(
   const guardianLabel = student.guardianName || student.fatherName || 'অভিভাবক';
 
   return template
-    .replaceAll('{guardianName}', guardianLabel)
-    .replaceAll('{studentName}', student.name)
-    .replaceAll('{className}', student.className)
-    .replaceAll('{batchName}', batchName)
-    .replaceAll('{centerName}', data.settings.centerName)
-    .replaceAll('{month}', data.settings.activeMonthLabel)
-    .replaceAll('{previousDue}', formatCurrency(ledger.previousTuitionDue))
-    .replaceAll('{currentTuitionDue}', formatCurrency(ledger.currentMonthTuitionDue))
-    .replaceAll('{otherFeeDue}', formatCurrency(ledger.otherFeesDue))
-    .replaceAll('{totalDue}', formatCurrency(ledger.totalDueAll))
-    .replaceAll('{phone}', data.settings.phone);
+    .split('{guardianName}').join(guardianLabel)
+    .split('{studentName}').join(student.name)
+    .split('{className}').join(student.className)
+    .split('{batchName}').join(batchName)
+    .split('{centerName}').join(data.settings.centerName)
+    .split('{month}').join(data.settings.activeMonthLabel)
+    .split('{previousDue}').join(formatCurrency(ledger.previousTuitionDue))
+    .split('{currentTuitionDue}').join(formatCurrency(ledger.currentMonthTuitionDue))
+    .split('{otherFeeDue}').join(formatCurrency(ledger.otherFeesDue))
+    .split('{totalDue}').join(formatCurrency(ledger.totalDueAll))
+    .split('{phone}').join(data.settings.phone);
 }
 
 export function buildNotifications(

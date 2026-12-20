@@ -81,10 +81,17 @@ jobs:
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
-      - name: Build web assets
+      - name: Build Android-safe web assets (no service worker)
+        env:
+          CAPACITOR_BUILD: 'true'
         run: |
           npm run build
+          rm -rf dist/assets/aistudio
           test -f dist/index.html
+          if grep -q "registerSW.js" dist/index.html; then
+            echo "ERROR: registerSW.js must not be injected in Android APK"
+            exit 1
+          fi
 
       - name: Sync Capacitor Android project
         run: |

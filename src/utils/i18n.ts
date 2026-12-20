@@ -613,15 +613,39 @@ function bnDigitsToEn(s: string): string {
   return s.replace(/[০-৯]/g, (d) => BN_DIGIT_MAP[d] ?? d);
 }
 
-const BN_BOUNDARY_FULL_MONTHS = BN_FULL_MONTHS.map((bn, i) => ({
-  regex: new RegExp(`(?<![\\u0980-\\u09FF])${bn}(?![\\u0980-\\u09FF])`, 'g'),
-  en: EN_FULL_MONTHS[i],
-}));
+function isBengaliChar(ch: string | undefined): boolean {
+  if (!ch) return false;
+  const code = ch.charCodeAt(0);
+  return code >= 0x0980 && code <= 0x09ff;
+}
 
-const BN_BOUNDARY_SHORT_MONTHS = BN_SHORT_MONTHS.map((bn, i) => ({
-  regex: new RegExp(`(?<![\\u0980-\\u09FF])${bn}(?![\\u0980-\\u09FF])`, 'g'),
-  en: EN_SHORT_MONTHS[i],
-}));
+/**
+ * Replaces a Bengali token only when it is not immediately preceded or followed
+ * by another Bengali character (equivalent to lookbehind/lookahead without
+ * requiring ES2018 regex lookbehind support on older Android WebViews).
+ */
+function replaceBengaliWord(input: string, token: string, replacement: string): string {
+  if (!token || input.indexOf(token) === -1) return input;
+  let result = '';
+  let pos = 0;
+  while (pos < input.length) {
+    const idx = input.indexOf(token, pos);
+    if (idx === -1) {
+      result += input.slice(pos);
+      break;
+    }
+    const prev = idx > 0 ? input[idx - 1] : undefined;
+    const next = idx + token.length < input.length ? input[idx + token.length] : undefined;
+    result += input.slice(pos, idx);
+    if (!isBengaliChar(prev) && !isBengaliChar(next)) {
+      result += replacement;
+    } else {
+      result += token;
+    }
+    pos = idx + token.length;
+  }
+  return result;
+}
 
 /**
  * Translates a single UI text string from Bengali to English when exact or
@@ -645,11 +669,11 @@ export function translateBnTextToEn(raw: string): string {
 
   // 2. Full & short Bengali months with strict Bengali word boundaries
   //    so substrings like "মে" inside "পেমেন্ট" are NEVER corrupted.
-  for (const m of BN_BOUNDARY_FULL_MONTHS) {
-    out = out.replace(m.regex, m.en);
+  for (let i = 0; i < BN_FULL_MONTHS.length; i += 1) {
+    out = replaceBengaliWord(out, BN_FULL_MONTHS[i], EN_FULL_MONTHS[i]);
   }
-  for (const m of BN_BOUNDARY_SHORT_MONTHS) {
-    out = out.replace(m.regex, m.en);
+  for (let i = 0; i < BN_SHORT_MONTHS.length; i += 1) {
+    out = replaceBengaliWord(out, BN_SHORT_MONTHS[i], EN_SHORT_MONTHS[i]);
   }
 
   // 3. Common composite UI phrases

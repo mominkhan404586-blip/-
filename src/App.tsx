@@ -185,10 +185,22 @@ export default function App() {
     useState<CollectionPeriod>('month');
   const [toast, setToast] = useState<string | null>(null);
 
-  // Brief branded BatchFee splash screen on cold launch
+  // Brief branded BatchFee splash screen on cold launch (also explicitly dismiss native SplashScreen)
   useEffect(() => {
-    const fadeTimer = window.setTimeout(() => setSplashFading(true), 450);
-    const hideTimer = window.setTimeout(() => setShowSplash(false), 750);
+    try {
+      const win = window as unknown as {
+        Capacitor?: {
+          Plugins?: {
+            SplashScreen?: { hide?: () => Promise<void> | void };
+          };
+        };
+      };
+      win.Capacitor?.Plugins?.SplashScreen?.hide?.();
+    } catch {
+      // ignore on web
+    }
+    const fadeTimer = window.setTimeout(() => setSplashFading(true), 300);
+    const hideTimer = window.setTimeout(() => setShowSplash(false), 550);
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(hideTimer);

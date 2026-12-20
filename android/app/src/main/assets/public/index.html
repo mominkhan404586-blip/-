@@ -14,9 +14,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="BatchFee" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64x64.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon-64x64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -39,12 +39,78 @@
           if (lang === 'en' || lang === 'bn') {
             document.documentElement.setAttribute('lang', lang);
           }
+          if (!String.prototype.replaceAll) {
+            String.prototype.replaceAll = function (search, replacement) {
+              if (search instanceof RegExp) {
+                if (!search.global) throw new TypeError('replaceAll requires global RegExp');
+                return this.replace(search, replacement);
+              }
+              return this.split(search).join(replacement);
+            };
+          }
+          // Inside Capacitor Android APK, unregister any stale service worker
+          // so local bundled assets always load cleanly without cache hangs.
+          if (
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === 'function' &&
+            window.Capacitor.isNativePlatform() &&
+            navigator.serviceWorker &&
+            typeof navigator.serviceWorker.getRegistrations === 'function'
+          ) {
+            navigator.serviceWorker.getRegistrations().then(function (regs) {
+              for (var i = 0; i < regs.length; i++) {
+                regs[i].unregister();
+              }
+            }).catch(function () {});
+          }
         } catch (e) {}
       })();
+      (function () {
+        var shown = false;
+        function showFatalError(msg) {
+          if (shown) return;
+          var root = document.getElementById('root');
+          if (root && root.children && root.children.length > 0) return;
+          shown = true;
+          var box = document.createElement('div');
+          box.setAttribute('style', 'min-height:100vh;background:#052360;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;box-sizing:border-box;');
+          var card = document.createElement('div');
+          card.setAttribute('style', 'max-width:400px;width:100%;background:#0B3B8C;border-radius:16px;padding:22px;text-align:center;');
+          var title = document.createElement('h2');
+          title.textContent = 'BatchFee';
+          title.setAttribute('style', 'margin:0 0 8px;font-size:20px;');
+          var desc = document.createElement('p');
+          desc.textContent = 'অ্যাপ লোড হতে সমস্যা হয়েছে। অনুগ্রহ করে Android System WebView আপডেট করুন বা পুনরায় চেষ্টা করুন।';
+          desc.setAttribute('style', 'margin:0 0 12px;font-size:13px;opacity:0.92;');
+          var pre = document.createElement('pre');
+          pre.textContent = String(msg || 'Unknown error');
+          pre.setAttribute('style', 'margin:0 0 14px;padding:10px;background:rgba(0,0,0,0.3);border-radius:8px;font-size:11px;white-space:pre-wrap;word-break:break-word;text-align:left;');
+          var btn = document.createElement('button');
+          btn.textContent = 'Reload';
+          btn.setAttribute('style', 'width:100%;height:44px;border:none;border-radius:10px;background:#F97316;color:#fff;font-size:14px;font-weight:700;');
+          btn.onclick = function () { window.location.reload(); };
+          card.appendChild(title);
+          card.appendChild(desc);
+          card.appendChild(pre);
+          card.appendChild(btn);
+          box.appendChild(card);
+          document.body.appendChild(box);
+        }
+        window.addEventListener('error', function (ev) {
+          if (!ev || !ev.message || ev.message === 'Script error.') return;
+          showFatalError(ev.message);
+        });
+        window.addEventListener('unhandledrejection', function (ev) {
+          var reason = ev && ev.reason;
+          var msg = (reason && reason.message) || (typeof reason === 'string' ? reason : '');
+          if (!msg) return;
+          showFatalError(msg);
+        });
+      })();
     </script>
-    <script type="module" crossorigin src="/assets/index-DXi9T6sA.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-B-HKhqBM.css">
-  <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
+    <script type="module" crossorigin src="./assets/index-Bowpmxip.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DXqFofSf.css">
+  </head>
   <body class="bg-[#F4F6FA] text-[#0F1D36] antialiased">
     <div id="root"></div>
   </body>
