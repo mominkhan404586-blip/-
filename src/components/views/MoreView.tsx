@@ -1112,7 +1112,7 @@ export function MoreView({
       <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3.5 min-w-0">
           <img
-            src="/batchfee-logo.png"
+            src="./batchfee-logo.png"
             alt={APP_NAME_EN}
             className="w-12 h-12 rounded-2xl object-contain shrink-0"
           />

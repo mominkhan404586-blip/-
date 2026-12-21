@@ -60,6 +60,7 @@ interface InitialSetupWizardProps {
     centerPhone: string;
     securityPatch?: Partial<SecuritySettings>;
   }) => void;
+  onBackToEntry?: () => void;
 }
 
 const TOTAL_STEPS = 6;
@@ -70,6 +71,7 @@ export function InitialSetupWizard({
   initialDirectorName = '',
   onLiveAppearanceChange,
   onComplete,
+  onBackToEntry,
 }: InitialSetupWizardProps) {
   const deviceTz = getDeviceTimeZone();
   const [step, setStep] = useState<number>(
@@ -149,7 +151,9 @@ export function InitialSetupWizard({
     draftCenterPhone: centerPhone,
     draftTimeZone: timeZone,
     draftTimeFormat: timeFormat,
-    draftSecurityConfigured: initialState.draftSecurityConfigured || enableAppPin,
+    draftSecurityConfigured:
+      initialState.draftSecurityConfigured ||
+      (enableAppPin && /^\d{4,6}$/.test(appPin.trim())),
   });
 
   // Auto-save draft progress whenever user edits any field or moves steps
@@ -351,7 +355,7 @@ export function InitialSetupWizard({
         <div className="px-5 pt-5 pb-4 border-b border-[#EAF2EE] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
-              src="/batchfee-logo.png"
+              src="./batchfee-logo.png"
               alt="BatchFee"
               className="w-10 h-10 rounded-xl object-contain shrink-0"
             />
@@ -899,7 +903,18 @@ export function InitialSetupWizard({
                 <div className="px-3.5 py-2.5 flex justify-between gap-3">
                   <span className="text-[#687E76]">{isEn ? 'Language & Theme' : 'ভাষা ও থিম'}</span>
                   <span className="font-semibold text-[#11221B]">
-                    {language === 'bn' ? 'বাংলা' : 'English'} · {themeMode}
+                    {language === 'bn' ? 'বাংলা' : 'English'} ·{' '}
+                    {isEn
+                      ? themeMode === 'light'
+                        ? 'Light'
+                        : themeMode === 'dark'
+                          ? 'Dark'
+                          : 'System'
+                      : themeMode === 'light'
+                        ? 'লাইট'
+                        : themeMode === 'dark'
+                          ? 'ডার্ক'
+                          : 'সিস্টেম'}
                   </span>
                 </div>
                 <div className="px-3.5 py-2.5 flex justify-between gap-3">
@@ -950,10 +965,14 @@ export function InitialSetupWizard({
         <div className="px-5 py-4 border-t border-[#EAF2EE] flex items-center justify-between gap-2 bg-[#FBFDFC]">
           <button
             type="button"
-            disabled={step === 0 || saving}
+            disabled={(step === 0 && !onBackToEntry) || saving}
             onClick={() => {
               setError('');
-              setStep((s) => Math.max(0, s - 1));
+              if (step === 0 && onBackToEntry) {
+                onBackToEntry();
+              } else {
+                setStep((s) => Math.max(0, s - 1));
+              }
             }}
             className="min-h-[44px] px-4 rounded-xl border border-[#DCE6E1] bg-white text-xs sm:text-sm font-bold text-[#445C53] disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
           >

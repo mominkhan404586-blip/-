@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Fingerprint, Grid3X3, KeyRound, Lock, ShieldCheck } from 'lucide-react';
-import type { AppLockMethod, SecuritySettings } from '../../types';
+import type { AppLanguage, AppLockMethod, SecuritySettings } from '../../types';
 import {
   checkBiometricSupport,
   getEnabledAppLockMethods,
@@ -11,15 +11,18 @@ import { PatternLockGrid } from './PatternLockGrid';
 
 interface AppLockScreenProps {
   centerName: string;
+  language?: AppLanguage;
   security: SecuritySettings;
   onUnlock: () => void;
 }
 
 export const AppLockScreen: React.FC<AppLockScreenProps> = ({
   centerName,
+  language = 'bn',
   security,
   onUnlock,
 }) => {
+  const isEn = language === 'en';
   const methods = getEnabledAppLockMethods(security);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [activeMethod, setActiveMethod] = useState<AppLockMethod>(methods[0] || 'pin');
@@ -70,7 +73,11 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
         setPattern([]);
         onUnlock();
       } else {
-        setError('ভুল তথ্য দেওয়া হয়েছে। আবার চেষ্টা করুন।');
+        setError(
+          isEn
+            ? 'Incorrect credentials. Please try again.'
+            : 'ভুল তথ্য দেওয়া হয়েছে। আবার চেষ্টা করুন।'
+        );
         if (activeMethod === 'pattern') setPattern([]);
       }
     } finally {
@@ -92,7 +99,9 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
           </div>
           <h1 className="text-xl font-extrabold text-[#11221B]">{centerName}</h1>
           <p className="mt-1 text-xs font-medium text-[#687E76]">
-            অ্যাপ আনলক করে আপনার হিসাব নিরাপদে ব্যবহার করুন
+            {isEn
+              ? 'Unlock to access your offline records securely'
+              : 'অ্যাপ আনলক করে আপনার হিসাব নিরাপদে ব্যবহার করুন'}
           </p>
         </div>
 
@@ -164,15 +173,26 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
                 htmlFor="app-lock-input"
                 className="mb-1.5 block text-xs font-bold text-[#11221B]"
               >
-                {activeMethod === 'pin' ? 'আপনার PIN লিখুন' : 'আপনার Password লিখুন'}
+                {activeMethod === 'pin'
+                  ? isEn
+                    ? 'Enter your PIN'
+                    : 'আপনার PIN লিখুন'
+                  : isEn
+                    ? 'Enter your Password'
+                    : 'আপনার Password লিখুন'}
               </label>
               <input
                 id="app-lock-input"
                 type="password"
                 inputMode={activeMethod === 'pin' ? 'numeric' : 'text'}
+                maxLength={activeMethod === 'pin' ? 6 : undefined}
                 autoFocus
                 value={secret}
-                onChange={(e) => setSecret(e.target.value)}
+                onChange={(e) =>
+                  setSecret(
+                    activeMethod === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value
+                  )
+                }
                 placeholder={activeMethod === 'pin' ? '••••' : 'Password'}
                 className="w-full rounded-xl border border-[#DCE6E1] bg-white px-4 py-3 text-center text-lg font-extrabold tracking-widest text-[#11221B] focus:border-[#0F6B50] focus:outline-none"
               />
@@ -182,7 +202,13 @@ export const AppLockScreen: React.FC<AppLockScreenProps> = ({
               disabled={checking || !secret.trim()}
               className="w-full rounded-xl bg-[#0F6B50] py-3 text-sm font-bold text-white transition hover:bg-[#0B543E] disabled:opacity-50"
             >
-              {checking ? 'যাচাই হচ্ছে...' : 'আনলক করুন'}
+              {checking
+                ? isEn
+                  ? 'Verifying...'
+                  : 'যাচাই হচ্ছে...'
+                : isEn
+                  ? 'Unlock'
+                  : 'আনলক করুন'}
             </button>
           </form>
         )}

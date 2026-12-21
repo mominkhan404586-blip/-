@@ -255,6 +255,7 @@ export function DashboardView({
         monthKey={viewedMonthKey}
         onChangeMonthKey={setViewedMonthKey}
         lang={lang}
+        preferredTimeZone={data.settings.timeZone}
         compact
       />
 

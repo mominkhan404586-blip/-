@@ -18,6 +18,7 @@ import {
   getMonthRelationLabel,
   getMonthRelationText,
   parseMonthKey,
+  resolveEffectiveTimeZone,
   shiftMonthKey,
   shiftYearInMonthKey,
 } from '../../utils/dateSystem';
@@ -27,6 +28,7 @@ interface CalendarPeriodNavigatorProps {
   monthKey: string;
   onChangeMonthKey: (nextMonthKey: string) => void;
   lang?: AppLanguage;
+  preferredTimeZone?: string;
   showTimezone?: boolean;
   compact?: boolean;
   label?: string;
@@ -41,6 +43,7 @@ export function CalendarPeriodNavigator({
   monthKey,
   onChangeMonthKey,
   lang = 'bn',
+  preferredTimeZone,
   showTimezone = true,
   compact = false,
   label,
@@ -73,7 +76,9 @@ export function CalendarPeriodNavigator({
   }, [pickerOpen]);
 
   const monthGrid = buildDynamicMonthGrid(pickerYear, lang);
-  const timeZone = getDeviceTimeZone();
+  const timeZone = preferredTimeZone
+    ? resolveEffectiveTimeZone(preferredTimeZone)
+    : getDeviceTimeZone();
 
   return (
     <div ref={containerRef} className="relative" data-no-i18n="true">

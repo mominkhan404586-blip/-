@@ -21,6 +21,8 @@ import { AppLockScreen } from './components/security/AppLockScreen';
 import { TransactionPinModal } from './components/security/TransactionPinModal';
 import { InitialSetupWizard } from './components/onboarding/InitialSetupWizard';
 import { AccountAccessScreen } from './components/onboarding/AccountAccessScreen';
+import { FirstLaunchEntryScreen } from './components/onboarding/FirstLaunchEntryScreen';
+import { BackupReminderModal } from './components/common/BackupReminderModal';
 import {
   APP_NAME_EN,
   APP_VERSION,
@@ -141,8 +143,17 @@ import {
 import {
   detectAndResolveSetupState,
   loadSetupState,
+  markSetupCompleted,
   runSafeDataMigrationWithBackup,
 } from './utils/setupAndMigration';
+import {
+  downloadAppBackupJson,
+  loadBackupReminderState,
+  markBackupReminderDismissed,
+  markBackupReminderDownloaded,
+  markBackupReminderForNewAccount,
+  shouldShowBackupReminder,
+} from './utils/backupReminder';
 
 const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
   appLockEnabled: false,
@@ -206,7 +217,7 @@ function loadInitialDataForTeacher(teacherId: string): AppData {
 export default function App() {
   const [teacherRegistry, setTeacherRegistry] = useState<TeacherRegistry>(loadTeacherRegistry);
   const [data, setData] = useState<AppData>(() =>
-    loadInitialDataForTeacher(loadTeacherRegistry().activeTeacherId)
+    loadInitialDataForTeacher(teacherRegistry.activeTeacherId)
   );
   const [showSplash, setShowSplash] = useState(true);
   const [splashFading, setSplashFading] = useState(false);
@@ -242,6 +253,18 @@ export default function App() {
     resolvedState: SetupWizardState;
   }>(() => detectAndResolveSetupState(data, loadSetupState()));
   const [showAccountAccess, setShowAccountAccess] = useState(false);
+  const [firstLaunchMode, setFirstLaunchMode] = useState<'choice' | 'wizard'>(() => {
+    const saved = setupInfo.resolvedState;
+    return saved.draftUpdatedAtISO && saved.currentStep > 0 ? 'wizard' : 'choice';
+  });
+
+  // Local-storage backup safety warning (shown after account creation & every 7 days)
+  const [backupReminder, setBackupReminder] = useState<{
+    open: boolean;
+    reason: 'first_account' | 'interval_due' | 'none';
+    daysSinceLastBackup?: number;
+  }>({ open: false, reason: 'none' });
+  const backupReminderCheckedForRef = useRef<string | null>(null);
 
   // Persistent App Update Checker state
   const [installedAppInfo, setInstalledAppInfo] = useState<{
@@ -255,8 +278,7 @@ export default function App() {
 
   // Security: App Lock on cold launch + inactivity + Transaction PIN gate
   const [appLocked, setAppLocked] = useState<boolean>(() => {
-    const initial = loadInitialDataForTeacher(loadTeacherRegistry().activeTeacherId);
-    const sec = initial.settings.security;
+    const sec = data.settings.security;
     return Boolean(sec?.appLockEnabled && getEnabledAppLockMethods(sec).length > 0);
   });
   const [txPinModal, setTxPinModal] = useState<{
@@ -476,6 +498,11 @@ export default function App() {
   const backButtonHandlerRef = useRef<() => boolean>(() => false);
   useEffect(() => {
     backButtonHandlerRef.current = () => {
+      if (backupReminder.open) {
+        markBackupReminderDismissed(teacherRegistry.activeTeacherId);
+        setBackupReminder({ open: false, reason: 'none' });
+        return true;
+      }
       if (dashboardDetailMode) {
         setDashboardDetailMode(null);
         return true;
@@ -507,6 +534,8 @@ export default function App() {
       return false;
     };
   }, [
+    backupReminder.open,
+    teacherRegistry.activeTeacherId,
     dashboardDetailMode,
     notifOpen,
     smsStudent,
@@ -565,6 +594,38 @@ export default function App() {
       }
     };
   }, []);
+
+  // Show local-storage backup warning after account creation / login, and every 7 days
+  useEffect(() => {
+    if (showSplash || setupInfo.isFirstTimeInstall || showAccountAccess || appLocked) {
+      return;
+    }
+    const activeId = teacherRegistry.activeTeacherId;
+    if (backupReminderCheckedForRef.current === activeId) {
+      return;
+    }
+    backupReminderCheckedForRef.current = activeId;
+    const reminderState = loadBackupReminderState(activeId);
+    const decision = shouldShowBackupReminder(reminderState, data.settings.lastBackupAt);
+    if (decision.shouldShow) {
+      const timer = window.setTimeout(() => {
+        setBackupReminder({
+          open: true,
+          reason: decision.reason,
+          daysSinceLastBackup: decision.daysSinceLastBackup,
+        });
+      }, 250);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [
+    showSplash,
+    setupInfo.isFirstTimeInstall,
+    showAccountAccess,
+    appLocked,
+    teacherRegistry.activeTeacherId,
+    data.settings.lastBackupAt,
+  ]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -1274,7 +1335,7 @@ export default function App() {
     showToast(`${teacherName}-এর অ্যাকাউন্টে পরিবর্তন হয়েছে`);
   };
 
-  const handleCreateTeacher = (name: string, phone?: string) => {
+  const handleCreateTeacher = (name: string, phone?: string, academyName?: string) => {
     try {
       window.localStorage.setItem(
         getTeacherStorageKey(teacherRegistry.activeTeacherId),
@@ -1283,9 +1344,10 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    const { registry: nextReg, created } = addTeacherAccount(teacherRegistry, name, phone);
+    const { registry: nextReg, created } = addTeacherAccount(teacherRegistry, name, phone, academyName);
     const freshData = createEmptyAppData();
     freshData.settings.directorName = created.name;
+    if (academyName?.trim()) freshData.settings.centerName = academyName.trim();
     if (created.phone) freshData.settings.phone = created.phone;
     try {
       window.localStorage.setItem(
@@ -1296,6 +1358,8 @@ export default function App() {
       // ignore storage errors
     }
     saveTeacherRegistry(nextReg);
+    markBackupReminderForNewAccount(created.id);
+    backupReminderCheckedForRef.current = null;
     setTeacherRegistry(nextReg);
     setData(freshData);
     setSelectedStudentId(null);
@@ -1383,7 +1447,7 @@ export default function App() {
           }`}
         >
           <img
-            src="/batchfee-logo.png"
+            src="./batchfee-logo.png"
             alt="BatchFee"
             className="w-32 h-32 object-contain drop-shadow-2xl"
           />
@@ -1398,12 +1462,78 @@ export default function App() {
         </div>
       )}
 
+      {/* First-Time Entry Screen (New Account vs Restore Existing Account from Backup) */}
+      {!showSplash && setupInfo.isFirstTimeInstall && firstLaunchMode === 'choice' && (
+        <FirstLaunchEntryScreen
+          language={data.settings.language || 'bn'}
+          themeMode={data.settings.themeMode || 'light'}
+          onChangeLanguage={(lang) => {
+            setData((prev) => ({
+              ...prev,
+              settings: { ...prev.settings, language: lang },
+            }));
+          }}
+          onStartNewAccount={() => setFirstLaunchMode('wizard')}
+          onRestoreExistingAccount={(restoredData) => {
+            const storageKey = getTeacherStorageKey(teacherRegistry.activeTeacherId);
+            try {
+              window.localStorage.setItem(storageKey, JSON.stringify(restoredData));
+            } catch {
+              // ignore storage quota errors
+            }
+
+            const completedState = markSetupCompleted(setupInfo.resolvedState, true);
+            const nowISO = new Date().toISOString();
+            markBackupReminderDownloaded(teacherRegistry.activeTeacherId, nowISO);
+            backupReminderCheckedForRef.current = teacherRegistry.activeTeacherId;
+
+            setData(restoredData);
+            setTeacherRegistry((prev) =>
+              updateTeacherProfile(prev, prev.activeTeacherId, {
+                name: restoredData.settings.directorName || prev.teachers.find((t) => t.id === prev.activeTeacherId)?.name,
+                academyName: restoredData.settings.centerName,
+                phone: restoredData.settings.phone,
+                bio: restoredData.settings.bio,
+                subjects: restoredData.settings.subjects,
+                classFrom: restoredData.settings.classFrom,
+                classTo: restoredData.settings.classTo,
+                classesTaught: restoredData.settings.classesTaught,
+              })
+            );
+            setSetupInfo({
+              isFirstTimeInstall: false,
+              resolvedState: completedState,
+            });
+            setSelectedStudentId(null);
+            setActiveTab('home');
+
+            const restoredSec = restoredData.settings.security;
+            const hasRestoredLock = Boolean(
+              restoredSec?.appLockEnabled && getEnabledAppLockMethods(restoredSec).length > 0
+            );
+            if (hasRestoredLock) {
+              setAppLocked(false);
+              setShowAccountAccess(true);
+            } else {
+              setAppLocked(false);
+              setShowAccountAccess(false);
+            }
+            showToast(
+              restoredData.settings.language === 'en'
+                ? 'Welcome back! Your previous account has been restored.'
+                : 'স্বাগতম! আপনার পুরাতন অ্যাকাউন্ট ও সব ডেটা সফলভাবে সচল হয়েছে।'
+            );
+          }}
+        />
+      )}
+
       {/* First-Time Installation Setup Wizard (never repeats for existing installs or updates) */}
-      {!showSplash && setupInfo.isFirstTimeInstall && (
+      {!showSplash && setupInfo.isFirstTimeInstall && firstLaunchMode === 'wizard' && (
         <InitialSetupWizard
           initialState={setupInfo.resolvedState}
           initialCenterName={data.settings.centerName}
           initialDirectorName={data.settings.directorName}
+          onBackToEntry={() => setFirstLaunchMode('choice')}
           onLiveAppearanceChange={(patch: {
             language?: AppLanguage;
             themeMode?: ThemeMode;
@@ -1451,6 +1581,8 @@ export default function App() {
                 classesTaught: res.classesTaught,
               })
             );
+            markBackupReminderForNewAccount(teacherRegistry.activeTeacherId);
+            backupReminderCheckedForRef.current = null;
             setSetupInfo({
               isFirstTimeInstall: false,
               resolvedState: res.setupState,
@@ -1634,15 +1766,17 @@ export default function App() {
             onUpdateSettings={handleUpdateSettings}
             onRolloverMonth={handleRolloverMonth}
             onRestoreBackup={handleRestoreBackup}
-            onMarkBackupDone={() =>
+            onMarkBackupDone={() => {
+              const nowISO = new Date().toISOString();
+              markBackupReminderDownloaded(teacherRegistry.activeTeacherId, nowISO);
               setData((prev) => ({
                 ...prev,
                 settings: {
                   ...prev.settings,
-                  lastBackupAt: new Date().toISOString(),
+                  lastBackupAt: nowISO,
                 },
-              }))
-            }
+              }));
+            }}
             onClearCollections={handleClearCollections}
             onClearDues={handleClearDues}
             onClearAllFinancials={handleClearAllFinancials}
@@ -1673,6 +1807,8 @@ export default function App() {
               void runAppUpdateCheck(installedAppInfo.version, installedAppInfo.build, true);
             }}
             onLogout={() => {
+              backupReminderCheckedForRef.current = null;
+              setBackupReminder({ open: false, reason: 'none' });
               setShowAccountAccess(true);
               showToast(
                 data.settings.language === 'en'
@@ -1802,10 +1938,57 @@ export default function App() {
         getEnabledAppLockMethods(currentSecurity).length > 0 && (
           <AppLockScreen
             centerName={data.settings.centerName || APP_NAME_EN}
+            language={data.settings.language || 'bn'}
             security={currentSecurity}
             onUnlock={() => {
               lastActivityMsRef.current = Date.now();
               setAppLocked(false);
+            }}
+          />
+        )}
+
+      {/* Local-Storage Backup Safety Warning & 7-Day Reminder Modal */}
+      {!showSplash &&
+        !setupInfo.isFirstTimeInstall &&
+        !showAccountAccess &&
+        !appLocked && (
+          <BackupReminderModal
+            open={backupReminder.open}
+            language={data.settings.language || 'bn'}
+            reason={backupReminder.reason}
+            lastBackupAt={data.settings.lastBackupAt}
+            daysSinceLastBackup={backupReminder.daysSinceLastBackup}
+            onDownloadBackup={() => {
+              const nowISO = new Date().toISOString();
+              downloadAppBackupJson(data);
+              markBackupReminderDownloaded(teacherRegistry.activeTeacherId, nowISO);
+              setData((prev) => ({
+                ...prev,
+                settings: {
+                  ...prev.settings,
+                  lastBackupAt: nowISO,
+                },
+              }));
+              showToast(
+                data.settings.language === 'en'
+                  ? 'Full JSON backup downloaded safely'
+                  : 'সম্পূর্ণ JSON ব্যাকআপ ডাউনলোড হয়েছে'
+              );
+            }}
+            onSkip={() => {
+              markBackupReminderDismissed(teacherRegistry.activeTeacherId);
+              setBackupReminder({ open: false, reason: 'none' });
+            }}
+            onOpenBackupSettings={() => {
+              markBackupReminderDismissed(teacherRegistry.activeTeacherId);
+              setBackupReminder({ open: false, reason: 'none' });
+              setSelectedStudentId(null);
+              setActiveTab('more');
+              showToast(
+                data.settings.language === 'en'
+                  ? 'Scroll to Backup & Restore section'
+                  : 'নিচে "ব্যাকআপ ও রিস্টোর" অংশে যান'
+              );
             }}
           />
         )}

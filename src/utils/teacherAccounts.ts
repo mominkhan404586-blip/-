@@ -71,13 +71,15 @@ export function saveTeacherRegistry(registry: TeacherRegistry): void {
 export function addTeacherAccount(
   registry: TeacherRegistry,
   name: string,
-  phone?: string
+  phone?: string,
+  academyName?: string
 ): { registry: TeacherRegistry; created: TeacherAccount } {
   const cleanName = name.trim() || 'নতুন শিক্ষক';
   const created: TeacherAccount = {
     id: `teacher-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     name: cleanName,
     phone: phone?.trim() || undefined,
+    academyName: academyName?.trim() || undefined,
     createdAtISO: getLocalDateISO(),
   };
   const next: TeacherRegistry = {

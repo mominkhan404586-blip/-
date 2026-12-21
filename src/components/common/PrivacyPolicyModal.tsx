@@ -239,7 +239,7 @@ export function PrivacyPolicyModal({ open, language = 'bn', onClose }: PrivacyPo
               {isEn ? 'Print' : 'প্রিন্ট'}
             </button>
             <a
-              href="/privacy-policy.html"
+              href="./privacy-policy.html"
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[36px] px-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] text-[#11221B] text-xs font-bold inline-flex items-center gap-1.5"

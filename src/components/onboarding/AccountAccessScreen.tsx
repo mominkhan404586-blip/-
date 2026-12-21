@@ -138,7 +138,7 @@ export function AccountAccessScreen({
       <div className="w-full max-w-[420px] bg-white rounded-3xl border border-[#DCE6E1] shadow-sm p-6 space-y-5">
         <div className="text-center space-y-1.5">
           <img
-            src="/batchfee-logo.png"
+            src="./batchfee-logo.png"
             alt="BatchFee"
             className="w-14 h-14 mx-auto rounded-2xl object-contain"
           />
