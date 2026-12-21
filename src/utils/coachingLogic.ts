@@ -1825,6 +1825,26 @@ export function parseAndValidateBackup(raw: string): {
           : DEFAULT_SMS_TEMPLATE,
       logoDataUrl:
         typeof rawSettings.logoDataUrl === 'string' ? rawSettings.logoDataUrl : undefined,
+      logoShape:
+        rawSettings.logoShape === 'circle' ||
+        rawSettings.logoShape === 'square' ||
+        rawSettings.logoShape === 'rounded' ||
+        rawSettings.logoShape === 'rectangle' ||
+        rawSettings.logoShape === 'original'
+          ? rawSettings.logoShape
+          : undefined,
+      logoTransform:
+        rawSettings.logoTransform && typeof rawSettings.logoTransform === 'object'
+          ? {
+              x: Math.max(-50, Math.min(50, Number((rawSettings.logoTransform as Record<string, unknown>).x) || 0)),
+              y: Math.max(-50, Math.min(50, Number((rawSettings.logoTransform as Record<string, unknown>).y) || 0)),
+              scale: Math.max(1, Math.min(2.5, Number((rawSettings.logoTransform as Record<string, unknown>).scale) || 1)),
+            }
+          : undefined,
+      developerPhotoDataUrl:
+        typeof rawSettings.developerPhotoDataUrl === 'string'
+          ? rawSettings.developerPhotoDataUrl
+          : undefined,
       lastBackupAt:
         typeof rawSettings.lastBackupAt === 'string' ? rawSettings.lastBackupAt : undefined,
       bio: typeof rawSettings.bio === 'string' ? rawSettings.bio : undefined,

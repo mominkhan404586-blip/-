@@ -13,6 +13,7 @@ import { useOnlineStatus } from '../../hooks/usePWAInstall';
 import type { AppLanguage, CenterSettings, NavTab } from '../../types';
 import { formatMonthLabel, getLocalMonthKey } from '../../utils/dateSystem';
 import { getCopy } from '../../utils/i18n';
+import { InstitutionLogo } from '../common/InstitutionLogo';
 
 interface AppShellProps {
   settings: CenterSettings;
@@ -36,7 +37,7 @@ export function AppShell({
   const isOnline = useOnlineStatus();
   const lang: AppLanguage = settings.language || 'bn';
   const copy = getCopy(lang);
-  const logoSrc = settings.logoDataUrl || '/batchfee-logo.png';
+  const logoSrc = settings.logoDataUrl;
   const legacyNames = ['হিসাবি', 'হিসাবী', 'Hishabi', 'Hisabi'];
   const displayName =
     !settings.centerName || legacyNames.includes(settings.centerName)
@@ -60,10 +61,12 @@ export function AppShell({
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-[#DCE6E1] z-30 no-print">
         <div className="px-5 pt-6 pb-5 border-b border-[#EAF2EE]">
           <div className="flex items-center gap-3">
-            <img
+            <InstitutionLogo
               src={logoSrc}
-              alt={APP_NAME_EN}
-              className="w-11 h-11 rounded-xl object-contain shrink-0"
+              alt={displayName}
+              shape={settings.logoShape || 'rounded'}
+              transform={settings.logoTransform}
+              size="md"
             />
             <div className="min-w-0">
               <h1 className="text-base font-bold text-[#11221B] truncate">
@@ -131,10 +134,13 @@ export function AppShell({
         {/* Compact Mobile / Desktop Top App Bar */}
         <header className="sticky top-0 z-20 h-14 bg-[#F4F7F5]/95 backdrop-blur-md border-b border-[#DCE6E1] px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img
+            <InstitutionLogo
               src={logoSrc}
-              alt={APP_NAME_EN}
-              className="w-9 h-9 rounded-lg object-contain lg:hidden shrink-0"
+              alt={displayName}
+              shape={settings.logoShape || 'rounded'}
+              transform={settings.logoTransform}
+              size="sm"
+              className="lg:hidden"
             />
             <div className="min-w-0">
               <p className="text-[11px] text-[#687E76] leading-tight lg:hidden">

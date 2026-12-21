@@ -22,6 +22,8 @@ import {
 import { CLASS_LEVEL_PRESETS, SUBJECT_PRESETS } from '../../data/coachingData';
 import type {
   AppLanguage,
+  LogoShape,
+  LogoTransform,
   SecuritySettings,
   SetupWizardState,
   ThemeMode,
@@ -31,6 +33,7 @@ import { DEFAULT_PREFERRED_TIMEZONE, getDeviceTimeZone } from '../../utils/dateS
 import { hashSecret } from '../../utils/security';
 import { markSetupCompleted, saveSetupState } from '../../utils/setupAndMigration';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
+import { InstitutionLogoEditor } from '../common/InstitutionLogoEditor';
 
 interface InitialSetupWizardProps {
   initialState: SetupWizardState;
@@ -58,6 +61,9 @@ interface InitialSetupWizardProps {
     centerName: string;
     centerAddress: string;
     centerPhone: string;
+    logoDataUrl?: string;
+    logoShape?: LogoShape;
+    logoTransform?: LogoTransform;
     securityPatch?: Partial<SecuritySettings>;
   }) => void;
   onBackToEntry?: () => void;
@@ -110,6 +116,11 @@ export function InitialSetupWizard({
   );
   const [centerAddress, setCenterAddress] = useState(initialState.draftCenterAddress || '');
   const [centerPhone, setCenterPhone] = useState(initialState.draftCenterPhone || '');
+  const [logoDataUrl, setLogoDataUrl] = useState<string | undefined>(initialState.draftLogoDataUrl);
+  const [logoShape, setLogoShape] = useState<LogoShape>(initialState.draftLogoShape || 'rounded');
+  const [logoTransform, setLogoTransform] = useState<LogoTransform | undefined>(
+    initialState.draftLogoTransform
+  );
   const [timeZone, setTimeZone] = useState(
     initialState.draftTimeZone || DEFAULT_PREFERRED_TIMEZONE
   );
@@ -149,6 +160,9 @@ export function InitialSetupWizard({
     draftCenterName: centerName,
     draftCenterAddress: centerAddress,
     draftCenterPhone: centerPhone,
+    draftLogoDataUrl: logoDataUrl,
+    draftLogoShape: logoShape,
+    draftLogoTransform: logoTransform,
     draftTimeZone: timeZone,
     draftTimeFormat: timeFormat,
     draftSecurityConfigured:
@@ -175,6 +189,9 @@ export function InitialSetupWizard({
     centerName,
     centerAddress,
     centerPhone,
+    logoDataUrl,
+    logoShape,
+    logoTransform,
     timeZone,
     timeFormat,
   ]);
@@ -335,6 +352,9 @@ export function InitialSetupWizard({
         centerName: centerName.trim(),
         centerAddress: centerAddress.trim(),
         centerPhone: centerPhone.trim() || teacherPhone.trim(),
+        logoDataUrl,
+        logoShape,
+        logoTransform,
         securityPatch,
       });
     } finally {
@@ -673,6 +693,18 @@ export function InitialSetupWizard({
                     : 'রশিদ, রিপোর্ট ও হেডারে দেখানো হবে। পেমেন্ট সময়ের টাইমজোন ডিফল্ট Asia/Dhaka।'}
                 </p>
               </div>
+              <InstitutionLogoEditor
+                language={language}
+                logoDataUrl={logoDataUrl}
+                logoShape={logoShape}
+                logoTransform={logoTransform}
+                compact
+                onChange={(patch) => {
+                  setLogoDataUrl(patch.logoDataUrl);
+                  if (patch.logoShape) setLogoShape(patch.logoShape);
+                  setLogoTransform(patch.logoTransform);
+                }}
+              />
               <div>
                 <label className="block text-xs font-bold text-[#445C53] mb-1">
                   {isEn ? 'Institution / Coaching Name *' : 'প্রতিষ্ঠান / কোচিংয়ের নাম *'}

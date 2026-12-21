@@ -1563,6 +1563,9 @@ export default function App() {
                 classesTaught: res.classesTaught,
                 centerName: res.centerName,
                 address: res.centerAddress,
+                logoDataUrl: res.logoDataUrl ?? prev.settings.logoDataUrl,
+                logoShape: res.logoShape ?? prev.settings.logoShape,
+                logoTransform: res.logoTransform ?? prev.settings.logoTransform,
                 security: {
                   ...(prev.settings.security || DEFAULT_SECURITY_SETTINGS),
                   ...(res.securityPatch || {}),
@@ -1602,6 +1605,9 @@ export default function App() {
       {!showSplash && !setupInfo.isFirstTimeInstall && showAccountAccess && (
         <AccountAccessScreen
           centerName={data.settings.centerName || APP_NAME_EN}
+          logoDataUrl={data.settings.logoDataUrl}
+          logoShape={data.settings.logoShape}
+          logoTransform={data.settings.logoTransform}
           language={data.settings.language || 'bn'}
           teachers={teacherRegistry.teachers}
           activeTeacherId={teacherRegistry.activeTeacherId}

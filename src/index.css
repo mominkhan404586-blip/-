@@ -183,7 +183,9 @@ html.dark .bg-\[\#F4F6FA\] {
 }
 
 html.dark .bg-white,
-html.dark .bg-white\/95 {
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/80 {
   background-color: #101b2e !important;
 }
 
@@ -191,7 +193,12 @@ html.dark .bg-\[\#F8FBFA\],
 html.dark .bg-\[\#FAFDFB\],
 html.dark .bg-\[\#FBFDFC\],
 html.dark .bg-\[\#F2F5F4\],
-html.dark .bg-\[\#F0F8F4\] {
+html.dark .bg-\[\#F0F8F4\],
+html.dark .bg-\[\#F4F7F5\]\/40,
+html.dark .bg-\[\#F4F7F5\]\/60,
+html.dark .bg-\[\#F4F7F5\]\/65,
+html.dark .bg-\[\#F4F7F5\]\/70,
+html.dark .bg-\[\#F4F7F5\]\/75 {
   background-color: #15233b !important;
 }
 
@@ -204,13 +211,19 @@ html.dark .hover\:bg-\[\#F4F7F5\]:hover {
 
 /* Secondary tonal navy surfaces */
 html.dark .bg-\[\#EAF2EE\],
-html.dark .bg-\[\#E2EBE7\] {
+html.dark .bg-\[\#E2EBE7\],
+html.dark .bg-\[\#E7EFEC\],
+html.dark .bg-\[\#DCE6E1\],
+html.dark .bg-\[\#E5E7EB\] {
   background-color: #172742 !important;
 }
 
 html.dark .bg-\[\#E3F2EC\],
+html.dark .bg-\[\#E3F2EC\]\/50,
 html.dark .bg-\[\#E3F2EC\]\/60,
-html.dark .bg-\[\#E3F2EC\]\/70 {
+html.dark .bg-\[\#E3F2EC\]\/70,
+html.dark .bg-\[\#D5EBE2\],
+html.dark .bg-\[\#D4EAE1\] {
   background-color: #152b54 !important;
 }
 
@@ -224,7 +237,8 @@ html.dark .hover\:bg-\[\#DCE6E1\]:hover {
 }
 
 /* Orange accent tints in Dark Mode */
-html.dark .bg-\[\#FFF2E6\] {
+html.dark .bg-\[\#FFF2E6\],
+html.dark .bg-\[\#FFF2E6\]\/60 {
   background-color: rgba(249, 115, 22, 0.16) !important;
 }
 html.dark .text-\[\#EA580C\] {
@@ -238,9 +252,14 @@ html.dark .text-\[\#9A3412\] {
 html.dark .border-\[\#DCE6E1\],
 html.dark .border-\[\#EAF2EE\],
 html.dark .border-\[\#DCE3EE\],
+html.dark .border-\[\#B9CCC4\],
 html.dark .border-gray-200,
 html.dark .border-gray-100 {
-  border-color: #1f304d !important;
+  border-color: #243757 !important;
+}
+
+html.dark .border-\[\#F1E2E2\] {
+  border-color: #5c2a34 !important;
 }
 
 html.dark .divide-\[\#EAF2EE\] > :not(:last-child),
@@ -278,8 +297,10 @@ html.dark .text-\[\#3F5270\] {
 }
 
 html.dark .text-\[\#687E76\],
-html.dark .text-\[\#5A6B86\] {
-  color: #8499b8 !important;
+html.dark .text-\[\#5A6B86\],
+html.dark .text-\[\#4B5563\],
+html.dark .text-\[\#94A39D\] {
+  color: #9bb0cf !important;
 }
 
 html.dark .text-\[\#0B533E\] {
@@ -290,12 +311,19 @@ html.dark .text-\[\#0F6B50\] {
   color: #60a5fa !important;
 }
 
-/* Semantic alert surfaces (Due / Error / Partial / Warning) */
+/* Semantic alert surfaces (Due / Error / Partial / Warning / Success / Info) */
 html.dark .bg-\[\#FEECEC\],
+html.dark .bg-\[\#FEECEC\]\/45,
+html.dark .bg-\[\#FEECEC\]\/50,
+html.dark .bg-\[\#FEECEC\]\/60,
+html.dark .bg-\[\#FEECEC\]\/70,
 html.dark .bg-\[\#FBEAE8\],
 html.dark .bg-\[\#FEE2E2\],
+html.dark .bg-\[\#FEE2E2\]\/30,
 html.dark .bg-\[\#FEE2E2\]\/45,
-html.dark .bg-\[\#FEE2E2\]\/60 {
+html.dark .bg-\[\#FEE2E2\]\/60,
+html.dark .bg-\[\#FECACA\],
+html.dark .bg-\[\#B91C1C\]\/80 {
   background-color: #3a1a22 !important;
 }
 
@@ -305,17 +333,22 @@ html.dark .hover\:bg-\[\#FBD6D6\]:hover {
   background-color: #4c212b !important;
 }
 
-html.dark .text-\[\#B91C1C\] {
+html.dark .text-\[\#B91C1C\],
+html.dark .text-\[\#991B1B\] {
   color: #fca5a5 !important;
 }
 
 html.dark .bg-\[\#FEF3E2\],
 html.dark .bg-\[\#FEF3C7\],
+html.dark .bg-\[\#FEF3C7\]\/60,
+html.dark .bg-\[\#FEF3C7\]\/70,
+html.dark .bg-\[\#FEF3C7\]\/75,
 html.dark .bg-amber-50 {
   background-color: #3b2a11 !important;
 }
 
 html.dark .text-\[\#B45309\],
+html.dark .text-\[\#92400E\],
 html.dark .text-amber-800,
 html.dark .text-amber-700 {
   color: #fcd34d !important;
@@ -337,17 +370,28 @@ html.dark .bg-red-50 {
   background-color: #3a1a22 !important;
 }
 
-html.dark .bg-emerald-50 {
+html.dark .bg-emerald-50,
+html.dark .bg-\[\#DCFCE7\] {
   background-color: #133329 !important;
 }
 
-html.dark .bg-blue-50 {
-  background-color: #152b54 !important;
+html.dark .text-\[\#166534\] {
+  color: #86efac !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-\[\#E0E7FF\] {
+  background-color: #1b2f5c !important;
 }
 
 html.dark .text-blue-700,
-html.dark .text-blue-800 {
-  color: #93c5fd !important;
+html.dark .text-blue-800,
+html.dark .text-\[\#3730A3\] {
+  color: #a5b4fc !important;
+}
+
+html.dark .bg-\[\#0B543E\] {
+  background-color: #1e40af !important;
 }
 
 /* Primary Royal Navy buttons stay vibrant in Dark Mode */

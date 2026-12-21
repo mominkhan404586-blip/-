@@ -12,6 +12,8 @@ import {
 import type {
   AppLanguage,
   AppLockMethod,
+  LogoShape,
+  LogoTransform,
   SecuritySettings,
   TeacherAccount,
 } from '../../types';
@@ -23,9 +25,13 @@ import {
 } from '../../utils/security';
 import { PatternLockGrid } from '../security/PatternLockGrid';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
+import { InstitutionLogo } from '../common/InstitutionLogo';
 
 interface AccountAccessScreenProps {
   centerName: string;
+  logoDataUrl?: string;
+  logoShape?: LogoShape;
+  logoTransform?: LogoTransform;
   language?: AppLanguage;
   teachers: TeacherAccount[];
   activeTeacherId: string;
@@ -37,6 +43,9 @@ interface AccountAccessScreenProps {
 
 export function AccountAccessScreen({
   centerName,
+  logoDataUrl,
+  logoShape,
+  logoTransform,
   language = 'bn',
   teachers,
   activeTeacherId,
@@ -137,10 +146,13 @@ export function AccountAccessScreen({
     <div className="min-h-screen bg-[#F4F7F5] text-[#11221B] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-[420px] bg-white rounded-3xl border border-[#DCE6E1] shadow-sm p-6 space-y-5">
         <div className="text-center space-y-1.5">
-          <img
-            src="./batchfee-logo.png"
-            alt="BatchFee"
-            className="w-14 h-14 mx-auto rounded-2xl object-contain"
+          <InstitutionLogo
+            src={logoDataUrl}
+            alt={centerName}
+            shape={logoShape || 'rounded'}
+            transform={logoTransform}
+            size="lg"
+            className="mx-auto"
           />
           <h1 className="text-xl font-extrabold text-[#11221B]">{centerName}</h1>
           <p className="text-xs text-[#687E76]">

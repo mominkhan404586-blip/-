@@ -4,13 +4,11 @@ import {
   Clock,
   Download,
   Globe,
-  ImagePlus,
   LogOut,
   Monitor,
   Moon,
   RotateCcw,
   Save,
-  ShieldCheck,
   Smartphone,
   Sun,
   Trash2,
@@ -54,7 +52,9 @@ import { getCopy } from '../../utils/i18n';
 import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
+import { InstitutionLogoEditor } from '../common/InstitutionLogoEditor';
 import { AppUpdateCard } from './more/AppUpdateCard';
+import { DeveloperInfoSection } from './more/DeveloperInfoSection';
 import { TeacherProfileSecuritySection } from './more/TeacherProfileSecuritySection';
 
 interface MoreViewProps {
@@ -121,35 +121,6 @@ const SMS_CHIPS = [
   { token: '{phone}', label: 'মোবাইল' },
 ];
 
-async function compressLogoFile(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('ফাইল পড়া যায়নি'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('ছবিটি সঠিক নয়'));
-      img.onload = () => {
-        const maxSide = 160;
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('ক্যানভাস প্রস্তুত হয়নি'));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/png', 0.9));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 export function MoreView({
   data,
   summary,
@@ -204,7 +175,6 @@ export function MoreView({
   const timeFormatPref: TimeFormat = data.settings.timeFormat === '24h' ? '24h' : '12h';
   const deviceTz = getDeviceTimeZone();
 
-  const logoInputRef = useRef<HTMLInputElement>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
 
   const handleSaveSettings = (e: React.FormEvent) => {
@@ -225,26 +195,19 @@ export function MoreView({
     onToast('সেটিংস সংরক্ষিত হয়েছে');
   };
 
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const dataUrl = await compressLogoFile(file);
-      const updated = { ...form, logoDataUrl: dataUrl };
-      setForm(updated);
-      onUpdateSettings(updated);
-      onToast('লোগো আপলোড ও সংরক্ষিত হয়েছে');
-    } catch {
-      onToast('লোগো আপলোড করা যায়নি');
-    }
-  };
-
-  const handleRemoveLogo = () => {
-    const updated = { ...form, logoDataUrl: undefined };
+  const handleLogoEditorChange = (patch: {
+    logoDataUrl?: string;
+    logoShape?: CenterSettings['logoShape'];
+    logoTransform?: CenterSettings['logoTransform'];
+  }) => {
+    const updated: CenterSettings = {
+      ...form,
+      logoDataUrl: patch.logoDataUrl,
+      logoShape: patch.logoShape,
+      logoTransform: patch.logoTransform,
+    };
     setForm(updated);
     onUpdateSettings(updated);
-    onToast('লোগো মুছে ফেলা হয়েছে');
   };
 
   const handleDownloadBackup = () => {
@@ -350,7 +313,7 @@ export function MoreView({
           </div>
         </div>
         <span className="px-2.5 py-1 rounded-lg bg-[#FEECEC] text-[#B91C1C] text-xs font-bold font-mono shrink-0">
-          {notificationCount}টি
+          {lang === 'en' ? `${notificationCount}` : `${notificationCount}টি`}
         </span>
       </button>
 
@@ -406,8 +369,8 @@ export function MoreView({
           <div className="grid grid-cols-2 gap-2.5">
             {(
               [
-                { id: 'bn', label: 'বাংলা', sub: 'Bengali' },
-                { id: 'en', label: 'English', sub: 'ইংরেজি' },
+                { id: 'bn', label: 'বাংলা', sub: lang === 'en' ? 'Bengali' : 'ডিফল্ট ভাষা' },
+                { id: 'en', label: 'English', sub: lang === 'en' ? 'English' : 'আন্তর্জাতিক ভাষা' },
               ] as const
             ).map((opt) => {
               const active = lang === opt.id;
@@ -556,7 +519,13 @@ export function MoreView({
                         : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53]'
                     }`}
                   >
-                    {fmt === '12h' ? '12-Hour (AM/PM)' : '24-Hour'}
+                    {fmt === '12h'
+                      ? lang === 'en'
+                        ? '12-Hour (AM/PM)'
+                        : '১২-ঘণ্টা (AM/PM)'
+                      : lang === 'en'
+                        ? '24-Hour'
+                        : '২৪-ঘণ্টা'}
                   </button>
                 );
               })}
@@ -689,52 +658,15 @@ export function MoreView({
       >
         <h2 className="text-base font-bold text-[#11221B]">প্রতিষ্ঠান ও সেটিংস</h2>
 
-        {/* Offline Logo Upload */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-[#F4F7F5] border border-[#DCE6E1]">
-          {form.logoDataUrl ? (
-            <img
-              src={form.logoDataUrl}
-              alt="প্রতিষ্ঠানের লোগো"
-              className="w-14 h-14 rounded-xl object-cover border border-[#DCE6E1] bg-white shrink-0"
-            />
-          ) : (
-            <span className="w-14 h-14 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0">
-              <ImagePlus className="w-6 h-6" />
-            </span>
-          )}
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-[#11221B]">সেন্টারের লোগো (অফলাইন)</p>
-            <p className="text-[11px] text-[#687E76] mt-0.5">
-              রশিদ ও অ্যাপ হেডারে প্রদর্শিত হবে। ফোনেই সংরক্ষিত থাকে।
-            </p>
-            <div className="flex flex-wrap gap-2 mt-2">
-              <button
-                type="button"
-                onClick={() => logoInputRef.current?.click()}
-                className="px-3 py-1.5 rounded-lg bg-[#0F6B50] text-white text-xs font-semibold cursor-pointer"
-              >
-                {form.logoDataUrl ? 'লোগো পরিবর্তন' : 'লোগো আপলোড'}
-              </button>
-              {form.logoDataUrl && (
-                <button
-                  type="button"
-                  onClick={handleRemoveLogo}
-                  className="px-3 py-1.5 rounded-lg bg-[#FEECEC] text-[#B91C1C] text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  মুছুন
-                </button>
-              )}
-            </div>
-          </div>
-          <input
-            ref={logoInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleLogoUpload}
-            className="hidden"
-          />
-        </div>
+        {/* Offline Non-Destructive Institution Logo Editor */}
+        <InstitutionLogoEditor
+          language={lang}
+          logoDataUrl={form.logoDataUrl}
+          logoShape={form.logoShape || 'rounded'}
+          logoTransform={form.logoTransform}
+          onChange={handleLogoEditorChange}
+          onNotify={onToast}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1">
@@ -1070,7 +1002,9 @@ export function MoreView({
             >
               <span>আয়, খরচ ও সংগ্রহ ০ করুন</span>
               <span className="text-[10px] text-[#687E76] font-mono shrink-0">
-                {data.payments.length + data.expenses.length}টি
+                {lang === 'en'
+                  ? `${data.payments.length + data.expenses.length} items`
+                  : `${data.payments.length + data.expenses.length}টি`}
               </span>
             </button>
 
@@ -1108,36 +1042,20 @@ export function MoreView({
         </div>
       </div>
 
-      {/* Compact About Footer */}
-      <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <img
-            src="./batchfee-logo.png"
-            alt={APP_NAME_EN}
-            className="w-12 h-12 rounded-2xl object-contain shrink-0"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-[#11221B]">
-              Batch<span className="text-[#F97316]">Fee</span>
-            </p>
-            <p className="text-xs text-[#687E76] mt-0.5">
-              Smart Fee Management · v{resolvedUpdateState.installedVersion}
-              {resolvedUpdateState.installedBuild ? ` (Build ${resolvedUpdateState.installedBuild})` : ''}
-            </p>
-            <p className="text-[11px] text-[#0F6B50] font-medium mt-0.5">
-              অফলাইন-ফার্স্ট: সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setPrivacyOpen(true)}
-          className="min-h-[38px] px-3.5 rounded-xl bg-[#E3F2EC] hover:bg-[#D4EAE1] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-        >
-          <ShieldCheck className="w-4 h-4" />
-          {lang === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}
-        </button>
-      </div>
+      {/* About BatchFee & Developer Information */}
+      <DeveloperInfoSection
+        language={lang}
+        installedVersion={resolvedUpdateState.installedVersion}
+        installedBuild={resolvedUpdateState.installedBuild}
+        developerPhotoDataUrl={data.settings.developerPhotoDataUrl}
+        onChangeDeveloperPhoto={(photoUrl) => {
+          const updated: CenterSettings = { ...data.settings, developerPhotoDataUrl: photoUrl };
+          setForm((prev) => ({ ...prev, developerPhotoDataUrl: photoUrl }));
+          onUpdateSettings(updated);
+        }}
+        onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+        onToast={onToast}
+      />
 
       <PrivacyPolicyModal
         open={privacyOpen}

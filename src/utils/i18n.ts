@@ -86,20 +86,20 @@ export const CORE_COPY = {
     languageThemeTitle: 'ভাষা ও থিম সেটিংস',
     languageThemeDesc:
       'ভাষা বা থিম পরিবর্তন করলে কোনো তথ্য, হিসাব বা সেটিংস মুছে যাবে না এবং পছন্দ সংরক্ষিত থাকবে।',
-    languageLabel: 'অ্যাপের ভাষা (Language)',
+    languageLabel: 'অ্যাপের ভাষা',
     languageBn: 'বাংলা',
     languageEn: 'English',
-    themeLabel: 'অ্যাপের থিম (Appearance)',
-    themeLight: 'Light Mode',
+    themeLabel: 'অ্যাপের থিম',
+    themeLight: 'লাইট মোড',
     themeLightDesc: 'পরিষ্কার ও উজ্জ্বল ইন্টারফেস',
-    themeDark: 'Dark Mode',
+    themeDark: 'ডার্ক মোড',
     themeDarkDesc: 'চোখের জন্য আরামদায়ক ডার্ক',
-    themeSystem: 'System Default',
+    themeSystem: 'সিস্টেম ডিফল্ট',
     themeSystemDesc: 'মোবাইলের থিম অনুসরণ করবে',
     languageChangedToast: 'ভাষা বাংলায় পরিবর্তন করা হয়েছে',
-    themeChangedLight: 'Light Mode চালু হয়েছে',
-    themeChangedDark: 'Dark Mode চালু হয়েছে',
-    themeChangedSystem: 'System Default থিম চালু হয়েছে',
+    themeChangedLight: 'লাইট মোড চালু হয়েছে',
+    themeChangedDark: 'ডার্ক মোড চালু হয়েছে',
+    themeChangedSystem: 'সিস্টেম ডিফল্ট থিম চালু হয়েছে',
     yearSummaryTitle: (y: string) => `${y} সালের বাৎসরিক সারাংশ`,
     monthSummaryTitle: (m: string) => `${m}-এর মাসিক সারাংশ`,
     tuitionCollected: 'বেতন আদায়',
@@ -113,7 +113,7 @@ export const CORE_COPY = {
     noEntriesForYear: 'এই বছরে কোনো লেনদেন পাওয়া যায়নি।',
     monthViewTitle: 'মাসিক ও বার্ষিক ক্যালেন্ডার রিপোর্ট',
     monthViewDesc: 'যেকোনো পুরোনো, চলতি বা ভবিষ্যৎ মাস ও বছরের হিসাব দেখুন।',
-    rolloverTitle: 'নতুন মাস শুরু (Billing Rollover)',
+    rolloverTitle: 'নতুন মাস শুরু',
     rolloverButton: 'নতুন মাস চালু করুন',
     monthlyTab: 'মাসিক',
     yearlyTab: 'বার্ষিক',
@@ -188,10 +188,10 @@ export const CORE_COPY = {
     languageThemeTitle: 'Language & Theme Settings',
     languageThemeDesc:
       'Changing language or theme never deletes any data, accounts, or settings. Your preference is saved automatically.',
-    languageLabel: 'App Language (ভাষা)',
+    languageLabel: 'App Language',
     languageBn: 'বাংলা',
     languageEn: 'English',
-    themeLabel: 'Appearance (Theme)',
+    themeLabel: 'Appearance',
     themeLight: 'Light Mode',
     themeLightDesc: 'Clean and bright interface',
     themeDark: 'Dark Mode',
@@ -226,6 +226,32 @@ export const CORE_COPY = {
 
 export function getCopy(lang: AppLanguage = 'bn') {
   return CORE_COPY[lang] || CORE_COPY.bn;
+}
+
+export type TranslationKey = keyof typeof CORE_COPY.en;
+
+const missingTranslationKeys = new Set<string>();
+
+/**
+ * Typed translation lookup with fallback and dev-mode missing-key logging.
+ */
+export function t(key: TranslationKey, lang: AppLanguage = 'bn'): string {
+  const dict = CORE_COPY[lang] || CORE_COPY.bn;
+  const val = dict[key];
+  if (typeof val === 'string') return val;
+  const fallback = CORE_COPY.bn[key];
+  const sig = `${lang}:${String(key)}`;
+  if (!missingTranslationKeys.has(sig)) {
+    missingTranslationKeys.add(sig);
+    if (typeof process === 'undefined' || process.env?.NODE_ENV !== 'production') {
+      console.warn(`[i18n] Missing translation key: ${sig}`);
+    }
+  }
+  return typeof fallback === 'string' ? fallback : String(key);
+}
+
+export function getMissingTranslationKeys(): string[] {
+  return Array.from(missingTranslationKeys);
 }
 
 /**
@@ -594,7 +620,294 @@ const BN_TO_EN_EXACT: Record<string, string> = {
   'বর্তমান মাস': 'Current month',
   'প্রধান শিক্ষক': 'Head Teacher',
   'ধন্যবাদ': 'Thank you',
+
+  // Audited missing strings across Teacher Profile, Security, Batches, Students, Accounts & Modals
+  'পড়ানোর বিষয়সমূহ': 'Subjects Taught',
+  'এখনো বিষয় নির্বাচন করা হয়নি': 'No subjects selected yet',
+  'শ্রেণির পরিসর': 'Class Range',
+  'অ্যাপ নিরাপত্তা (App Security)': 'App Security',
+  'অ্যাপ নিরাপত্তা': 'App Security',
+  'অ্যাপ লক পদ্ধতি': 'App Lock Methods',
+  'শিক্ষক প্রোফাইল (Teacher Profile)': 'Teacher Profile',
+  'শিক্ষক প্রোফাইল': 'Teacher Profile',
+  'বিষয় ও শ্রেণি ব্যবস্থাপনা (Subjects)': 'Subjects & Classes',
+  'বিষয় ও শ্রেণি ব্যবস্থাপনা': 'Subjects & Classes',
+  'শিক্ষক প্রোফাইল সম্পাদনা (Edit Profile)': 'Edit Teacher Profile',
+  'শিক্ষক প্রোফাইল সম্পাদনা': 'Edit Teacher Profile',
+  'সংরক্ষণ অবস্থা: সম্পূর্ণ অফলাইন (Device Storage)': 'Storage Status: Offline (Device Storage)',
+  'সংরক্ষণ অবস্থা: সম্পূর্ণ অফলাইন (ডিভাইস স্টোরেজ)': 'Storage Status: Offline (Device Storage)',
+  'তাৎক্ষণিক': 'Immediate',
+  '১ মিনিট': '1 minute',
+  '৫ মিনিট': '5 minutes',
+  '১৫ মিনিট': '15 minutes',
+  '৩০ মিনিট': '30 minutes',
+  'কোন কোন বিষয় পড়ান (একাধিক নির্বাচন করুন)': 'Subjects taught (select multiple)',
+  'কোন শ্রেণি থেকে কোন শ্রেণি পর্যন্ত পড়ান': 'Class range taught',
+  'একাধিক শ্রেণি নির্বাচন করুন:': 'Select multiple classes:',
+  'যেমন: মোমিন খান': 'e.g., Momin Khan',
+  'যেমন: বি.এস.সি (গণিত), ৮ বছরের অভিজ্ঞতা': 'e.g., B.Sc (Math), 8 years experience',
+  'অন্য বিষয় ম্যানুয়ালি লিখুন': 'Enter another subject manually',
+  'কাস্টম বিষয়': 'Custom Subject',
+  'আবার লিখুন (নিশ্চিত করুন)': 'Re-enter (Confirm)',
+  'একাডেমি / প্রতিষ্ঠানের নাম': 'Academy / Institution Name',
+  'পরিচয় / যোগ্যতা': 'Bio / Qualifications',
+  'শ্রেণি থেকে': 'Class From',
+  'শ্রেণি পর্যন্ত': 'Class To',
+  'নিষ্ক্রিয় থাকলে স্বয়ংক্রিয় লক': 'Auto-lock when inactive',
+  'আলাদা ট্রানজেকশন PIN (লেনদেন সুরক্ষা)': 'Separate Transaction PIN',
+  'আলাদা Transaction PIN (লেনদেন সুরক্ষা)': 'Separate Transaction PIN',
+  'PIN পরিবর্তন': 'Change PIN',
+  'Transaction PIN সেট': 'Set Transaction PIN',
+  'ট্রানজেকশন PIN সেট': 'Set Transaction PIN',
+  'শিক্ষকের নাম *': 'Teacher Name *',
+  'নতুন শিক্ষকের নাম': 'New Teacher Name',
+  'মোবাইল নম্বর (ঐচ্ছিক)': 'Mobile Number (Optional)',
+  'নতুন শিক্ষকের মোবাইল নম্বর': 'New Teacher Mobile',
+  'আপনার প্রতিষ্ঠানের নাম লিখুন': 'Enter your institution name',
+  'শিক্ষক বা পরিচালকের নাম': 'Teacher or director name',
+  'প্রতিষ্ঠানের ঠিকানা': 'Institution address',
+  'ব্যাকআপ রিস্টোর করবেন?': 'Restore Backup?',
+  'মাসিক আয় ০ করবেন?': 'Reset Monthly Income to 0?',
+  'বাৎসরিক আয় ০ করবেন?': 'Reset Yearly Income to 0?',
+  'মোট আয় ০ করবেন?': 'Reset Total Income to 0?',
+  'নেট মুনাফা / ক্যাশ ০ করবেন?': 'Reset Net Profit / Cash to 0?',
+  'আয়, খরচ ও সংগ্রহ ০ করবেন?': 'Clear Income, Expense & Receipts?',
+  'সকল বকেয়া ০ করবেন?': 'Clear All Dues?',
+  'সব হিসাব ও বকেয়া ০ করবেন?': 'Clear All Accounts & Dues?',
+  'সম্পূর্ণ অ্যাপ রিসেট করবেন?': 'Factory Reset App?',
+  'হ্যাঁ, চালু করুন': 'Yes, Activate',
+  'রিস্টোর করুন': 'Restore',
+  'হ্যাঁ, ০ করুন': 'Yes, Reset to 0',
+  'হ্যাঁ, বকেয়া ০ করুন': 'Yes, Clear Dues',
+  'হ্যাঁ, সব ০ করুন': 'Yes, Clear All',
+  'হ্যাঁ, সব মুছে ফেলুন': 'Yes, Delete Everything',
+  'নতুন মাস শুরু': 'Start New Month',
+  'ক্লাস, ব্যাচ ও হাজিরা': 'Classes, Batches & Attendance',
+  'আদায়': 'Collected',
+  'এখনো কোনো ক্লাস তৈরি করা হয়নি': 'No classes created yet',
+  'ব্যাচ / শিক্ষার্থী': 'Batch / Student',
+  'সপ্তাহে কত দিন ক্লাস': 'Classes per week',
+  'বার নির্বাচন করুন:': 'Select days:',
+  'পূর্বের সময়সূচি পরিবর্তন:': 'Previous schedule changes:',
+  'যেমন: অষ্টম শ্রেণি বা SSC ২০২৭': 'e.g., Class 8 or SSC 2027',
+  'যেমন: বিজ্ঞান ও গণিত স্পেশাল': 'e.g., Science & Math Special',
+  'অথবা কাস্টম ক্লাস লিখুন': 'Or enter a custom class',
+  'কাস্টম ক্লাস নাম': 'Custom Class Name',
+  'যেমন: সকাল ব্যাচ (A)': 'e.g., Morning Batch (A)',
+  'গণিত / বিজ্ঞান': 'Math / Science',
+  'কাস্টম পরিমাণ লিখুন': 'Enter custom amount',
+  'রুম ১০১': 'Room 101',
+  'কার্যকর তারিখ': 'Effective Date',
+  'পরিবর্তনের কারণ/মন্তব্য': 'Reason / Note for change',
+  'সময়সূচি পরিবর্তনের মন্তব্য': 'Schedule change note',
+  'ব্যাচ মুছে ফেলবেন?': 'Delete Batch?',
+  'ক্লাস মুছে ফেলবেন?': 'Delete Class?',
+  'সকল ব্যাচ': 'All Batches',
+  'কোনো শিক্ষার্থী পাওয়া যায়নি': 'No students found',
+  'নাম, ক্লাস, ব্যাচ, অভিভাবক বা ফোন দিয়ে খুঁজুন...': 'Search by name, class, batch, guardian, or phone...',
+  'শিক্ষার্থী খুঁজুন': 'Search students',
+  'সার্চ মুছুন': 'Clear search',
+  'ব্যাচ অনুযায়ী ফিল্টার': 'Filter by batch',
+  'শিক্ষার্থী মুছুন': 'Delete student',
+  'ফি ছাড় (Discount — ঐচ্ছিক)': 'Fee Discount (Optional)',
+  'ফি ছাড় (ঐচ্ছিক)': 'Fee Discount (Optional)',
+  'বাবা': 'Father',
+  'মা': 'Mother',
+  'যেমন: তানজিম রহমান': 'e.g., Tanzim Rahman',
+  'কার্যকর মাস': 'Effective Month',
+  'কারণ (ঐচ্ছিক)': 'Reason (Optional)',
+  'ছাড়ের পরিমাণ': 'Discount Amount',
+  'ছাড় কার্যকর মাস': 'Discount Effective Month',
+  'মন্তব্য (যেমন: ভাই-বোন)': 'Note (e.g., Sibling)',
+  'যেমন: 10': 'e.g., 10',
+  'যেমন: মো. করিম': 'e.g., Md. Karim',
+  'এলাকা / গ্রাম': 'Area / Village',
+  'বকেয়া রিমাইন্ডার (Due Reminder)': 'Due Reminder',
+  'পেমেন্ট রিমাইন্ডার (Payment)': 'Payment Reminder',
+  'কালেকশন রিমাইন্ডার (Collection)': 'Collection Reminder',
+  'সকল শিক্ষার্থী / সাধারণ': 'All Students / General',
+  'নির্দিষ্ট ব্যাচ': 'Specific Batch',
+  'নির্দিষ্ট শিক্ষার্থী': 'Specific Student',
+  'ব্যাচ নির্বাচন করুন': 'Select Batch',
+  'শিক্ষার্থী নির্বাচন করুন': 'Select Student',
+  'রিমাইন্ডারের ধরন': 'Reminder Type',
+  'শিরোনাম (যেমন: মাসের ১০ তারিখ বেতন)': 'Title (e.g., Tuition due on day 10)',
+  'রিমাইন্ডার তারিখ': 'Reminder Date',
+  'রিমাইন্ডার সময়': 'Reminder Time',
+  'লক্ষ্য': 'Target',
+  'রিমাইন্ডার বার্তা লিখুন...': 'Write reminder message...',
+  'রিমাইন্ডার চালু/বন্ধ': 'Toggle reminder',
+  'রিমাইন্ডার মুছুন': 'Delete reminder',
+  'চলতি মাসের বেতন বাকি': 'Current month tuition due',
+  'অতিরিক্ত ভুল চেষ্টার কারণে লক হয়েছে': 'Locked due to too many failed attempts',
+  'কোনো অন্যান্য ফি তৈরি করা নেই।': 'No other fees created yet.',
+  'নতুন অন্যান্য ফি তৈরি ও Assign': 'Create & Assign Other Fee',
+  'কাদের জন্য প্রযোজ্য (Assign)': 'Assign To',
+  'জনপ্রতি': 'Per Student',
+  '(নিষ্ক্রিয়)': '(Inactive)',
+  'যেমন: 1500': 'e.g., 1500',
+  'যেমন: BKX90821A': 'e.g., BKX90821A',
+  'টার্গেট নির্বাচন': 'Select Target',
+  'সংক্ষিপ্ত তথ্য': 'Quick Info',
+  'নাম, রশিদ নং, খাত বা Transaction ID দিয়ে খুঁজুন...': 'Search by name, receipt no, category, or Transaction ID...',
+  'পেমেন্ট বাতিল (Void)': 'Void Payment',
+  'কোনো আয় বা ব্যয়ের এন্ট্রি নেই': 'No income or expense entries yet',
+  'শিরোনাম': 'Title',
+  'স্ট্যাটাস': 'Status',
+  'বিবরণ / নোট': 'Description / Note',
+  'বাতিলের কারণ': 'Void Reason',
+  'অতিরিক্ত বিবরণ লিখুন...': 'Add extra details...',
+  'যেমন: ভুল পরিমাণ ঠিক করা হলো': 'e.g., Corrected wrong amount',
+  'শিক্ষক / স্যার ব্যবস্থাপনা ও সম্মানী': 'Teacher Management & Payroll',
+  'মোট মাসিক বেতন': 'Total Monthly Salary',
+  'এখনও কোনো শিক্ষক যোগ করা হয়নি': 'No teachers added yet',
+  'নাম *': 'Name *',
+  'তালিকা থেকে মুছুন': 'Remove from list',
+  'যেমন: মো. করিম স্যার': 'e.g., Md. Karim Sir',
+  'যেমন: গণিত': 'e.g., Mathematics',
+  'যেমন: 8000': 'e.g., 8000',
+  'শিক্ষক সম্মানী বাতিল (Void)': 'Void Teacher Salary',
+  'শিক্ষক তালিকা থেকে অপসারণ': 'Remove Teacher',
+  'রিফান্ড (টাকা ফেরত) ব্যবস্থাপনা': 'Refund Management',
+  'এই মাসে রিফান্ড': 'Refunds This Month',
+  'কোনো রিফান্ড রেকর্ড নেই': 'No refund records yet',
+  'নির্বাচন করুন (ঐচ্ছিক)': 'Select (Optional)',
+  'যেমন: 500': 'e.g., 500',
+  'রিফান্ড সংক্রান্ত বিবরণ...': 'Refund details...',
+  'রিফান্ড বাতিল (Void)': 'Void Refund',
+  'অডিট হিস্ট্রি ও সংশোধন লগ': 'Audit History & Correction Log',
+  'সব রেকর্ড ধরন': 'All Record Types',
+  'কোনো অডিট লগ নেই': 'No audit logs yet',
+  'পূর্বে:': 'Before:',
+  'পরে:': 'After:',
+  'মূল রেকর্ড সময় (অপরিবর্তনীয়):': 'Original Recorded Time (Immutable):',
+  'রেফারেন্স': 'Reference',
+  'অতিরিক্ত তথ্য...': 'Additional info...',
+  'যেমন: ভুল অঙ্ক সংশোধন / মাধ্যম পরিবর্তন': 'e.g., Fixed amount / changed method',
+  'শিক্ষাবর্ষ ও শ্রেণি উন্নয়ন': 'Academic Year & Promotion',
+  'সব সক্রিয় শিক্ষার্থী': 'All Active Students',
+  'বর্তমান ব্যাচেই রাখুন': 'Keep in Current Batch',
+  'দিয়েছেন': 'Paid',
+  'বেতন / অন্যান্য': 'Tuition / Other',
+  'মোট আদায়': 'Total Collected',
+  'মাসিক বেতন লেজার': 'Monthly Tuition Ledger',
+  'জমা (চলতি)': 'Paid (Current)',
+  'অন্যান্য ফি লেজার': 'Other Fees Ledger',
+  'সর্বমোট পরিশোধিত (সব খাত)': 'Total Paid (All)',
+  'সর্বমোট বকেয়া (বেতন + অন্যান্য)': 'Total Due (Tuition + Other)',
+  'উপস্থিতি': 'Attendance',
+  '+ যোগ': '+ Add',
+  '− কর্তন': '− Deduct',
+  'পরিশোধিত মাস': 'Paid Months',
+  'বাকি মাস': 'Due Months',
+  'ব্যাচ পরিবর্তন': 'Change Batch',
+  'লেজার প্রিন্ট / PDF': 'Print Ledger / PDF',
+  'তথ্য সম্পাদনা': 'Edit Profile',
+  'শিক্ষার্থী মুছে ফেলুন': 'Delete Student',
+  'যোগ বা বিয়োগ': 'Add or Deduct',
+  'টাকা (৳)': 'Amount (৳)',
+  'সমন্বয়ের কারণ / নোট': 'Adjustment Reason / Note',
+  'বাতিল (Void — ইতিহাস মুছবে না)': 'Void (keeps history)',
+  'যেমন: সময় পরিবর্তন': 'e.g., Schedule changed',
+  'শিক্ষার্থী মুছে ফেলবেন?': 'Delete Student?',
+  'ক্লাস / ব্যাচ': 'Class / Batch',
+  'কোন মাসের জন্য': 'For Month',
+  'মাসভিত্তিক বণ্টন:': 'Monthly Allocation:',
+  'অতিরিক্ত ক্রেডিট জমা': 'Overpayment Credit Added',
+  'ক্রেডিট সমন্বয়': 'Credit Applied',
+  'তারিখ ও বার': 'Date & Day',
+  'এন্ট্রি রেকর্ড সময়': 'Entry Recorded At',
+  'রেফারেন্স / নোট': 'Reference / Note',
+  'অবশিষ্ট ক্রেডিট ব্যালেন্স': 'Remaining Credit Balance',
+  'লগআউট': 'Log Out',
 };
+
+/**
+ * Reverse dictionary so any remaining hardcoded English UI labels are cleanly
+ * rendered in Bengali when language === 'bn'. User-entered names/data are untouched.
+ */
+const EN_TO_BN_EXACT: Record<string, string> = {
+  'Edit Profile': 'প্রোফাইল সম্পাদনা',
+  'Teacher Profile': 'শিক্ষক প্রোফাইল',
+  'Subjects': 'বিষয়সমূহ',
+  'App Security': 'অ্যাপ নিরাপত্তা',
+  'Device Storage': 'ডিভাইস স্টোরেজ',
+  'Billing Rollover': 'নতুন মাস শুরু',
+  'Light Mode': 'লাইট মোড',
+  'Dark Mode': 'ডার্ক মোড',
+  'System Default': 'সিস্টেম ডিফল্ট',
+  'Appearance': 'অ্যাপের থিম',
+  'App Language': 'অ্যাপের ভাষা',
+  '12-Hour (AM/PM)': '১২-ঘণ্টা (AM/PM)',
+  '24-Hour': '২৪-ঘণ্টা',
+  '12-Hour': '১২-ঘণ্টা',
+  'Due Reminder': 'বকেয়া রিমাইন্ডার',
+  'Payment Reminder': 'পেমেন্ট রিমাইন্ডার',
+  'Collection Reminder': 'কালেকশন রিমাইন্ডার',
+  'Transaction PIN': 'ট্রানজেকশন PIN',
+  'Biometric': 'বায়োমেট্রিক',
+  'Password': 'পাসওয়ার্ড',
+  'Pattern': 'প্যাটার্ন',
+  'Assign': 'বরাদ্দ',
+  'Discount': 'ছাড়',
+  'Void': 'বাতিল',
+  'Voided': 'বাতিল',
+  'Save': 'সংরক্ষণ করুন',
+  'Cancel': 'বাতিল',
+  'Close': 'বন্ধ করুন',
+  'Delete': 'মুছে ফেলুন',
+  'Edit': 'সম্পাদনা',
+  'Update': 'আপডেট',
+  'Settings': 'সেটিংস',
+  'Search': 'খুঁজুন',
+  'Filter': 'ফিল্টার',
+  'Reset': 'রিসেট',
+  'Add': 'যোগ করুন',
+  'Back': 'পেছনে',
+  'Next': 'পরবর্তী',
+  'Skip': 'এড়িয়ে যান',
+  'Privacy Policy': 'গোপনীয়তা নীতি',
+  'About App': 'অ্যাপ সম্পর্কে',
+  'Developed By': 'অ্যাপ নির্মাতা',
+  'Developer Information': 'নির্মাতার পরিচিতি',
+  'Version': 'সংস্করণ',
+  'Contact': 'যোগাযোগ',
+  'Offline': 'অফলাইন',
+  'NEW': 'নতুন',
+};
+
+export function translateEnTextToBn(raw: string): string {
+  if (!raw) return raw;
+  const trimmed = raw.trim();
+  if (!trimmed) return raw;
+  const exact = EN_TO_BN_EXACT[trimmed];
+  if (exact) {
+    return raw.replace(trimmed, exact);
+  }
+  // Clean parenthetical mixed-English suffixes inside Bengali labels
+  if (/[\u0980-\u09FF]/.test(trimmed)) {
+    let out = trimmed;
+    const mixedCleanups: [RegExp, string][] = [
+      [/\s*\(Teacher Profile\)/g, ''],
+      [/\s*\(Subjects\)/g, ''],
+      [/\s*\(App Security\)/g, ''],
+      [/\s*\(Edit Profile\)/g, ''],
+      [/\s*\(Billing Rollover\)/g, ''],
+      [/\s*\(Due Reminder\)/g, ''],
+      [/\s*\(Device Storage\)/g, ' (ডিভাইস স্টোরেজ)'],
+      [/\s*\(Void\)/g, ''],
+      [/\s*\(Language\)/g, ''],
+      [/\s*\(Appearance\)/g, ''],
+      [/\s*\(Assign\)/g, ''],
+      [/\bTransaction PIN\b/g, 'ট্রানজেকশন PIN'],
+    ];
+    for (const [re, rep] of mixedCleanups) {
+      if (re.test(out)) out = out.replace(re, rep);
+    }
+    if (out !== trimmed) return raw.replace(trimmed, out.trim());
+  }
+  return raw;
+}
 
 const BN_DIGIT_MAP: Record<string, string> = {
   '০': '0',
@@ -777,10 +1090,19 @@ function applyNodeTranslation(node: Node, lang: AppLanguage) {
         const next = translateBnTextToEn(orig);
         if (current !== next) textNode.nodeValue = next;
       }
-    } else if (textOriginals.has(textNode)) {
-      const orig = textOriginals.get(textNode)!;
-      if (current !== orig) textNode.nodeValue = orig;
-      textOriginals.delete(textNode);
+    } else {
+      if (textOriginals.has(textNode)) {
+        const orig = textOriginals.get(textNode)!;
+        const cleaned = translateEnTextToBn(orig);
+        if (current !== cleaned) textNode.nodeValue = cleaned;
+        textOriginals.delete(textNode);
+      } else {
+        const cleaned = translateEnTextToBn(current);
+        if (cleaned !== current) {
+          textOriginals.set(textNode, current);
+          textNode.nodeValue = cleaned;
+        }
+      }
     }
     return;
   }
@@ -810,8 +1132,12 @@ function applyNodeTranslation(node: Node, lang: AppLanguage) {
         const map = attrOriginals.get(el);
         if (map && map.has(attr)) {
           const orig = map.get(attr)!;
-          if (val !== orig) el.setAttribute(attr, orig);
+          const cleaned = translateEnTextToBn(orig);
+          if (val !== cleaned) el.setAttribute(attr, cleaned);
           map.delete(attr);
+        } else {
+          const cleaned = translateEnTextToBn(val);
+          if (cleaned !== val) el.setAttribute(attr, cleaned);
         }
       }
     }
@@ -823,9 +1149,8 @@ function applyNodeTranslation(node: Node, lang: AppLanguage) {
 }
 
 /**
- * Installs a lightweight MutationObserver that translates UI text in secondary views
- * and modals whenever language === 'en', and cleanly restores exact original Bengali
- * strings when switched back to 'bn'. Never modifies React state or stored data.
+ * Installs a lightweight bidirectional MutationObserver that translates UI text
+ * between বাংলা and English instantaneously without modifying React state or stored data.
  */
 export function startDOMTranslationObserver(lang: AppLanguage): () => void {
   if (typeof document === 'undefined' || !document.body) {
@@ -834,17 +1159,13 @@ export function startDOMTranslationObserver(lang: AppLanguage): () => void {
 
   applyNodeTranslation(document.body, lang);
 
-  if (lang !== 'en') {
-    return () => {};
-  }
-
   let scheduled = false;
   const pending = new Set<Node>();
 
   const flush = () => {
     scheduled = false;
     pending.forEach((n) => {
-      if (n.isConnected) applyNodeTranslation(n, 'en');
+      if (n.isConnected) applyNodeTranslation(n, lang);
     });
     pending.clear();
   };

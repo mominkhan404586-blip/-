@@ -10,31 +10,31 @@
     />
     <style>
       :root {
-        --bg: #f4f7f5;
+        --bg: #f4f6fa;
         --card: #ffffff;
-        --border: #dce6e1;
-        --ink: #11221b;
-        --muted: #445c53;
-        --sub: #687e76;
-        --primary: #0f6b50;
-        --primary-soft: #e3f2ec;
+        --border: #dce3ee;
+        --ink: #0f1d36;
+        --muted: #3f5270;
+        --sub: #5a6b86;
+        --primary: #0b3b8c;
+        --primary-soft: #e8effb;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0c1713;
-          --card: #13231d;
-          --border: #233b32;
-          --ink: #ebf5f0;
-          --muted: #bdd2c9;
-          --sub: #8aa59a;
-          --primary: #2cb187;
-          --primary-soft: #1a332a;
+          --bg: #09111e;
+          --card: #101b2e;
+          --border: #1f304d;
+          --ink: #edf2fa;
+          --muted: #b1c0d8;
+          --sub: #8499b8;
+          --primary: #60a5fa;
+          --primary-soft: #152b54;
         }
       }
       * { box-sizing: border-box; }
       body {
         margin: 0;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-family: "Hind Siliguri", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background: var(--bg);
         color: var(--ink);
         line-height: 1.65;
@@ -52,6 +52,11 @@
         border-bottom: 1px solid var(--border);
         padding-bottom: 16px;
         margin-bottom: 24px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
       }
       h1 {
         margin: 0 0 6px;
@@ -63,6 +68,27 @@
         font-size: 0.875rem;
         color: var(--sub);
       }
+      .lang-switch {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        background: var(--bg);
+      }
+      .lang-switch button {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 6px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+      }
+      .lang-switch button.active {
+        background: var(--primary);
+        color: #ffffff;
+      }
       section { margin-bottom: 22px; }
       h2 {
         margin: 0 0 8px;
@@ -72,6 +98,7 @@
       p { margin: 0 0 8px; color: var(--muted); }
       ul { margin: 6px 0 8px; padding-left: 20px; color: var(--muted); }
       li { margin-bottom: 4px; }
+      a { color: var(--primary); }
       .note {
         background: var(--primary-soft);
         border-radius: 12px;
@@ -88,120 +115,235 @@
         font-size: 0.875rem;
         color: var(--sub);
       }
+      .hidden { display: none; }
     </style>
   </head>
   <body>
     <main class="container">
       <header>
-        <h1>Privacy Policy</h1>
-        <p class="meta">
-          <strong>Application Name:</strong> BatchFee — Coaching &amp; Batch Management<br />
-          <strong>Effective Date:</strong> 21 December 2026
-        </p>
+        <div>
+          <h1 id="page-title">Privacy Policy</h1>
+          <p class="meta" id="page-meta"></p>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="btn-bn">বাংলা</button>
+          <button type="button" id="btn-en">English</button>
+        </div>
       </header>
 
-      <section>
-        <h2>1. Introduction</h2>
-        <p>BatchFee is a coaching and batch management application designed to help teachers and coaching administrators manage students, batches, tuition fees, payments, expenses, and other educational activities efficiently.</p>
-        <p>We respect your privacy and are committed to protecting the personal information stored and managed through our application. This Privacy Policy explains what information may be accessed, how it is stored, and how it is protected.</p>
-      </section>
+      <div id="content-en">
+        <section>
+          <h2>1. Introduction</h2>
+          <p>BatchFee is a coaching and batch management application designed to help teachers and coaching administrators manage students, batches, tuition fees, payments, expenses, and other educational activities efficiently.</p>
+          <p>We respect your privacy and are committed to protecting the personal information stored and managed through our application. This Privacy Policy explains what information may be accessed, how it is stored, and how it is protected.</p>
+        </section>
+        <section>
+          <h2>2. Information We Collect</h2>
+          <p>BatchFee may allow users to enter and manage the following information:</p>
+          <ul>
+            <li><strong>Student Information:</strong> Student name, class and batch information, mobile phone number, address and other relevant identification details, and admission date.</li>
+            <li><strong>Financial Information:</strong> Monthly tuition fee records, payment amounts, payment dates, exact payment time and transaction records, outstanding and paid fees, other charges (including examination and additional fees), income, expenses, and financial summaries.</li>
+            <li><strong>Teacher and Institution Information:</strong> Teacher name and profile information, subjects and classes taught, coaching or institution name, batch schedules, and related management information.</li>
+          </ul>
+          <p class="note">Users are responsible for ensuring that they have appropriate permission to enter and manage other individuals’ information.</p>
+        </section>
+        <section>
+          <h2>3. Offline Data Storage</h2>
+          <p>BatchFee is designed with an offline-first approach:</p>
+          <ul>
+            <li>Most application activities can be performed without an internet connection.</li>
+            <li>Information entered by users is stored locally on their devices (no cloud or Firebase database is currently connected).</li>
+            <li>Student records, payment history, batch information, and financial records are maintained for application functionality.</li>
+            <li>Internet access is not required for ordinary offline operations.</li>
+          </ul>
+          <p class="note">If cloud backup, synchronization, or other online services are enabled in a future version, relevant information may be transmitted to the associated service for those purposes.</p>
+        </section>
+        <section>
+          <h2>4. How We Use Information</h2>
+          <ul>
+            <li>Managing students and batches.</li>
+            <li>Recording tuition fee payments and maintaining exact payment dates, weekdays, and timestamps.</li>
+            <li>Tracking outstanding fees and credit balances.</li>
+            <li>Managing teacher and coaching information.</li>
+            <li>Preparing financial reports and generating payment/due-fee summaries.</li>
+            <li>Improving the reliability and functionality of the application.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>5. Data Sharing and Disclosure</h2>
+          <p>BatchFee does not sell, rent, or trade users’ personal information to third parties. Personal information is not shared with third parties for advertising or marketing purposes.</p>
+          <p>Information may be disclosed only when required by applicable law, necessary to protect legal rights or prevent misuse, or explicitly exported/shared by the user (such as sharing receipts, SMS reminders, or backup files).</p>
+        </section>
+        <section>
+          <h2>6. SMS, Phone and Device Permissions</h2>
+          <ul>
+            <li><strong>SMS:</strong> Opens your device messaging app with prepared fee reminders (does not read SMS inbox or auto-send).</li>
+            <li><strong>Phone:</strong> Helps users contact students or guardians using the device dialer.</li>
+            <li><strong>Notifications:</strong> Displays in-app reminders and application update indicators.</li>
+            <li><strong>Storage:</strong> Where necessary to save or restore exported files and backups.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>7. Data Security</h2>
+          <ul>
+            <li>Local device-only data protection.</li>
+            <li>Optional App Lock (PIN, Password, Pattern, Biometric) and separate Transaction PIN stored as salted SHA-256 hashes (never plaintext).</li>
+            <li>Automatic pre-migration backup snapshots before schema upgrades.</li>
+            <li>Immutable payment creation timestamps and audit logs for edits, refunds, and voids.</li>
+            <li>Backup and recovery mechanisms controlled by the user.</li>
+          </ul>
+          <p class="note">No digital storage system can guarantee absolute security. Users should maintain regular backups of important information.</p>
+        </section>
+        <section>
+          <h2>8. Data Retention and Deletion</h2>
+          <p>Information stored locally remains on the device until the user deletes it, resets the app, or removes the application, subject to the device’s storage and backup settings. Users may manage or delete records through the available application features. If cloud synchronization or backup is enabled in a future version, associated cloud records may need to be deleted separately.</p>
+        </section>
+        <section>
+          <h2>9. Children’s Privacy</h2>
+          <p>BatchFee is an administrative tool for teachers and coaching administrators. It is not designed as a direct social networking or communication platform for children. Teachers and administrators must obtain appropriate consent from parents or guardians where required before entering children’s personal information.</p>
+        </section>
+        <section>
+          <h2>10. Third-Party Services</h2>
+          <p>BatchFee may use limited third-party services for specific technical purposes such as application distribution and read-only update version checks (for example, GitHub Releases API to detect newer APK versions). Such services process information according to their respective privacy policies.</p>
+        </section>
+        <section>
+          <h2>11. Changes to This Privacy Policy</h2>
+          <p>We may update this Privacy Policy when application features, security practices, or applicable requirements change. Any updated version will be published through the appropriate application or distribution channel.</p>
+        </section>
+        <section>
+          <h2>12. Contact Information</h2>
+          <ul>
+            <li><strong>Application Name:</strong> BatchFee — Smart Fee Management</li>
+            <li><strong>Developer:</strong> Mominul Islam Momin (Independent App Developer)</li>
+            <li><strong>Phone:</strong> <a href="tel:01331712797">01331712797</a></li>
+            <li><strong>Email:</strong> <a href="mailto:mominkhan404586@gmail.com">mominkhan404586@gmail.com</a></li>
+            <li><strong>Facebook:</strong> <a href="https://www.facebook.com/share/1APmGNZ7jr/" target="_blank" rel="noopener noreferrer">https://www.facebook.com/share/1APmGNZ7jr/</a></li>
+          </ul>
+        </section>
+        <footer>
+          <strong>Your Privacy Matters.</strong><br />
+          BatchFee is committed to providing a reliable, secure, and privacy-conscious coaching management experience.
+        </footer>
+      </div>
 
-      <section>
-        <h2>2. Information We Collect</h2>
-        <p>BatchFee may allow users to enter and manage the following information:</p>
-        <ul>
-          <li><strong>Student Information:</strong> Student name, class and batch information, mobile phone number, address and other relevant identification details, and admission date.</li>
-          <li><strong>Financial Information:</strong> Monthly tuition fee records, payment amounts, payment dates, exact payment time and transaction records, outstanding and paid fees, other charges (including examination and additional fees), income, expenses, and financial summaries.</li>
-          <li><strong>Teacher and Institution Information:</strong> Teacher name and profile information, subjects and classes taught, coaching or institution name, batch schedules, and related management information.</li>
-        </ul>
-        <p class="note">Users are responsible for ensuring that they have appropriate permission to enter and manage other individuals’ information.</p>
-      </section>
-
-      <section>
-        <h2>3. Offline Data Storage</h2>
-        <p>BatchFee is designed with an offline-first approach:</p>
-        <ul>
-          <li>Most application activities can be performed without an internet connection.</li>
-          <li>Information entered by users is stored locally on their devices (no cloud or Firebase database is currently connected).</li>
-          <li>Student records, payment history, batch information, and financial records are maintained for application functionality.</li>
-          <li>Internet access is not required for ordinary offline operations.</li>
-        </ul>
-        <p class="note">If cloud backup, synchronization, or other online services are enabled in a future version, relevant information may be transmitted to the associated service for those purposes.</p>
-      </section>
-
-      <section>
-        <h2>4. How We Use Information</h2>
-        <ul>
-          <li>Managing students and batches.</li>
-          <li>Recording tuition fee payments and maintaining exact payment dates, weekdays, and timestamps.</li>
-          <li>Tracking outstanding fees and credit balances.</li>
-          <li>Managing teacher and coaching information.</li>
-          <li>Preparing financial reports and generating payment/due-fee summaries.</li>
-          <li>Improving the reliability and functionality of the application.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>5. Data Sharing and Disclosure</h2>
-        <p>BatchFee does not sell, rent, or trade users’ personal information to third parties. Personal information is not shared with third parties for advertising or marketing purposes.</p>
-        <p>Information may be disclosed only when required by applicable law, necessary to protect legal rights or prevent misuse, or explicitly exported/shared by the user (such as sharing receipts, SMS reminders, or backup files).</p>
-      </section>
-
-      <section>
-        <h2>6. SMS, Phone and Device Permissions</h2>
-        <ul>
-          <li><strong>SMS:</strong> Opens your device messaging app with prepared fee reminders (does not read SMS inbox or auto-send).</li>
-          <li><strong>Phone:</strong> Helps users contact students or guardians using the device dialer.</li>
-          <li><strong>Notifications:</strong> Displays in-app reminders and application update indicators.</li>
-          <li><strong>Storage:</strong> Where necessary to save or restore exported files and backups.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>7. Data Security</h2>
-        <ul>
-          <li>Local device-only data protection.</li>
-          <li>Optional App Lock (PIN, Password, Pattern, Biometric) and separate Transaction PIN stored as salted SHA-256 hashes (never plaintext).</li>
-          <li>Automatic pre-migration backup snapshots before schema upgrades.</li>
-          <li>Immutable payment creation timestamps and audit logs for edits, refunds, and voids.</li>
-          <li>Backup and recovery mechanisms controlled by the user.</li>
-        </ul>
-        <p class="note">No digital storage system can guarantee absolute security. Users should maintain regular backups of important information.</p>
-      </section>
-
-      <section>
-        <h2>8. Data Retention and Deletion</h2>
-        <p>Information stored locally remains on the device until the user deletes it, resets the app, or removes the application, subject to the device’s storage and backup settings. Users may manage or delete records through the available application features. If cloud synchronization or backup is enabled in a future version, associated cloud records may need to be deleted separately.</p>
-      </section>
-
-      <section>
-        <h2>9. Children’s Privacy</h2>
-        <p>BatchFee is an administrative tool for teachers and coaching administrators. It is not designed as a direct social networking or communication platform for children. Teachers and administrators must obtain appropriate consent from parents or guardians where required before entering children’s personal information.</p>
-      </section>
-
-      <section>
-        <h2>10. Third-Party Services</h2>
-        <p>BatchFee may use limited third-party services for specific technical purposes such as application distribution and read-only update version checks (for example, GitHub Releases API to detect newer APK versions). Such services process information according to their respective privacy policies.</p>
-      </section>
-
-      <section>
-        <h2>11. Changes to This Privacy Policy</h2>
-        <p>We may update this Privacy Policy when application features, security practices, or applicable requirements change. Any updated version will be published through the appropriate application or distribution channel.</p>
-      </section>
-
-      <section>
-        <h2>12. Contact Information</h2>
-        <ul>
-          <li><strong>Application Name:</strong> BatchFee — Smart Fee Management</li>
-          <li><strong>Developer:</strong> BatchFee App Development Team</li>
-          <li><strong>Email:</strong> [Insert Official Support Email]</li>
-        </ul>
-      </section>
-
-      <footer>
-        <strong>Your Privacy Matters.</strong><br />
-        BatchFee is committed to providing a reliable, secure, and privacy-conscious coaching management experience.
-      </footer>
+      <div id="content-bn" class="hidden">
+        <section>
+          <h2>১. পরিচিতি</h2>
+          <p>BatchFee (কোচিং ও ব্যাচ ম্যানেজমেন্ট) শিক্ষক ও কোচিং পরিচালকদের শিক্ষার্থী, ব্যাচ, টিউশন ফি, পেমেন্ট, খরচ এবং সংশ্লিষ্ট শিক্ষা কার্যক্রম দক্ষতার সাথে পরিচালনার জন্য তৈরি করা হয়েছে।</p>
+          <p>আমরা আপনার গোপনীয়তাকে সম্মান করি এবং অ্যাপের মাধ্যমে সংরক্ষিত ও পরিচালিত ব্যক্তিগত তথ্য সুরক্ষিত রাখতে প্রতিশ্রুতিবদ্ধ। এই গোপনীয়তা নীতিতে কোন তথ্য ব্যবহৃত হতে পারে, তা কীভাবে সংরক্ষিত হয় এবং কীভাবে সুরক্ষিত রাখা হয় তা ব্যাখ্যা করা হয়েছে।</p>
+        </section>
+        <section>
+          <h2>২. আমরা যে তথ্য সংগ্রহ করি</h2>
+          <p>BatchFee ব্যবহারকারীদের নিচের তথ্যগুলো এন্ট্রি ও পরিচালনা করার সুবিধা দেয়:</p>
+          <ul>
+            <li><strong>শিক্ষার্থীর তথ্য:</strong> শিক্ষার্থীর নাম, শ্রেণি ও ব্যাচের তথ্য, মোবাইল নম্বর, ঠিকানা, প্রাসঙ্গিক পরিচয় তথ্য এবং ভর্তির তারিখ।</li>
+            <li><strong>আর্থিক তথ্য:</strong> মাসিক টিউশন ফি রেকর্ড, পেমেন্টের পরিমাণ, তারিখ, পেমেন্টের সঠিক সময় ও লেনদেন রেকর্ড, বকেয়া ও পরিশোধিত ফি, অন্যান্য চার্জ (পরীক্ষা ও অতিরিক্ত ফি সহ), আয়, ব্যয় এবং আর্থিক সারাংশ।</li>
+            <li><strong>শিক্ষক ও প্রতিষ্ঠানের তথ্য:</strong> শিক্ষকের নাম ও প্রোফাইল তথ্য, পড়ানোর বিষয় ও শ্রেণি, কোচিং বা প্রতিষ্ঠানের নাম, ব্যাচের সময়সূচি এবং সংশ্লিষ্ট ব্যবস্থাপনার তথ্য।</li>
+          </ul>
+          <p class="note">অন্য ব্যক্তির তথ্য এন্ট্রি ও পরিচালনা করার ক্ষেত্রে যথাযথ অনুমতি নেওয়ার দায়িত্ব ব্যবহারকারীর।</p>
+        </section>
+        <section>
+          <h2>৩. অফলাইন ডেটা সংরক্ষণ</h2>
+          <p>BatchFee সম্পূর্ণ অফলাইন-ফার্স্ট কাঠামোতে নির্মিত:</p>
+          <ul>
+            <li>অ্যাপের সব সাধারণ কার্যক্রম ইন্টারনেট সংযোগ ছাড়াই ব্যবহার করা যায়।</li>
+            <li>ব্যবহারকারীর এন্ট্রি করা তথ্য শুধু তার নিজের ডিভাইসেই সংরক্ষিত থাকে (বর্তমানে কোনো ক্লাউড বা ফায়ারবেস ডাটাবেজ সংযুক্ত নয়)।</li>
+            <li>শিক্ষার্থীর রেকর্ড, পেমেন্ট ইতিহাস, ব্যাচের তথ্য এবং আর্থিক হিসাব অ্যাপের কার্যকারিতার জন্য ডিভাইসেই থাকে।</li>
+            <li>ইন্টারনেট কেবল তখনই ব্যবহৃত হয় যখন আপনি নিজে অ্যাপ আপডেট যাচাই করেন অথবা বাহ্যিক লিঙ্ক খোলেন।</li>
+          </ul>
+          <p class="note">ভবিষ্যতের কোনো সংস্করণে ক্লাউড ব্যাকআপ, সিঙ্ক্রোনাইজেশন বা অনলাইন সেবা যুক্ত হলে প্রাসঙ্গিক তথ্য কেবল আপনার চালু করা সংশ্লিষ্ট সেবাতেই পাঠানো হবে।</p>
+        </section>
+        <section>
+          <h2>৪. তথ্য ব্যবহারের উদ্দেশ্য</h2>
+          <ul>
+            <li>শিক্ষার্থী ও ব্যাচ পরিচালনা করা।</li>
+            <li>টিউশন ফি পেমেন্ট রেকর্ড করা এবং সঠিক তারিখ, বার ও সময় সংরক্ষণ করা।</li>
+            <li>বকেয়া ফি ও অগ্রিম ক্রেডিট ব্যালেন্স হিসাব রাখা।</li>
+            <li>শিক্ষক ও কোচিং প্রতিষ্ঠানের তথ্য পরিচালনা করা।</li>
+            <li>দৈনিক, সাপ্তাহিক, মাসিক ও বাৎসরিক আর্থিক রিপোর্ট তৈরি করা।</li>
+            <li>পেমেন্ট রশিদ ও বকেয়া সারাংশ তৈরি করা।</li>
+            <li>অ্যাপের নির্ভরযোগ্যতা ও কার্যকারিতা উন্নত করা।</li>
+          </ul>
+        </section>
+        <section>
+          <h2>৫. তথ্য শেয়ারিং ও প্রকাশ</h2>
+          <p>BatchFee ব্যবহারকারীর ব্যক্তিগত তথ্য কোনো তৃতীয় পক্ষের কাছে বিক্রি, ভাড়া বা লেনদেন করে না। বিজ্ঞাপন বা মার্কেটিংয়ের উদ্দেশ্যেও কারো সাথে তথ্য শেয়ার করা হয় না।</p>
+          <p>তথ্য কেবল প্রযোজ্য আইন অনুযায়ী বাধ্যতামূলক হলে, আইনি অধিকার রক্ষা বা অপব্যবহার প্রতিরোধে প্রয়োজন হলে অথবা ব্যবহারকারী নিজে রপ্তানি/শেয়ার করলে (যেমন: রশিদ, SMS রিমাইন্ডার বা ব্যাকআপ ফাইল) প্রকাশ হতে পারে।</p>
+        </section>
+        <section>
+          <h2>৬. SMS, ফোন ও ডিভাইস অনুমতি</h2>
+          <ul>
+            <li><strong>SMS:</strong> আগে থেকে লেখা ফি রিমাইন্ডারসহ ডিভাইসের মেসেজিং অ্যাপ খুলতে সাহায্য করে (ইনবক্স পড়ে না বা নিজে থেকে পাঠায় না)।</li>
+            <li><strong>ফোন:</strong> ডিভাইসের ডায়ালার ব্যবহার করে শিক্ষার্থী বা অভিভাবককে কল করতে সাহায্য করে।</li>
+            <li><strong>নোটিফিকেশন:</strong> অ্যাপের ভেতরে রিমাইন্ডার ও আপডেটের তথ্য দেখাতে ব্যবহৃত হয়।</li>
+            <li><strong>স্টোরেজ:</strong> JSON ব্যাকআপ ও এক্সপোর্ট ফাইল সংরক্ষণ ও রিস্টোর করতে ব্যবহৃত হয়।</li>
+          </ul>
+        </section>
+        <section>
+          <h2>৭. তথ্য নিরাপত্তা</h2>
+          <ul>
+            <li>কেবল ডিভাইসেই স্থানীয়ভাবে তথ্য সুরক্ষা।</li>
+            <li>ঐচ্ছিক অ্যাপ লক (PIN, পাসওয়ার্ড, প্যাটার্ন বা বায়োমেট্রিক) এবং আলাদা ট্রানজেকশন PIN সল্টেড SHA-256 হ্যাশ হিসেবে সংরক্ষিত থাকে।</li>
+            <li>স্কিমা আপডেটের আগে স্বয়ংক্রিয় নিরাপত্তা ব্যাকআপ স্ন্যাপশট।</li>
+            <li>পেমেন্ট এন্ট্রির অপরিবর্তনীয় সময়সূচি এবং সংশোধন, রিফান্ড ও বাতিলের অডিট লগ।</li>
+            <li>ব্যবহারকারী-নিয়ন্ত্রিত ব্যাকআপ ও রিস্টোর সুবিধা।</li>
+          </ul>
+          <p class="note">তবে কোনো ডিজিটাল স্টোরেজ ব্যবস্থাই শতভাগ নিরাপত্তার নিশ্চয়তা দিতে পারে না। গুরুত্বপূর্ণ রেকর্ডের নিয়মিত ব্যাকআপ রাখার অনুরোধ করা হচ্ছে।</p>
+        </section>
+        <section>
+          <h2>৮. তথ্য সংরক্ষণ ও মুছে ফেলা</h2>
+          <p>ডিভাইসে সংরক্ষিত তথ্য ব্যবহারকারী মুছে না ফেলা, অ্যাপ রিসেট না করা বা আনইনস্টল না করা পর্যন্ত ডিভাইসেই থাকে। ব্যবহারকারী অ্যাপের বিদ্যমান ফিচারের মাধ্যমে যেকোনো রেকর্ড পরিচালনা বা মুছে ফেলতে পারেন। ভবিষ্যতে ক্লাউড সিঙ্ক চালু হলে সংশ্লিষ্ট ক্লাউড রেকর্ড আলাদাভাবে মুছতে হতে পারে।</p>
+        </section>
+        <section>
+          <h2>৯. শিশুদের গোপনীয়তা</h2>
+          <p>BatchFee শিক্ষক ও কোচিং পরিচালকদের জন্য একটি প্রশাসনিক টুল। এটি শিশুদের সরাসরি ব্যবহারের কোনো সোশ্যাল নেটওয়ার্কিং বা যোগাযোগ মাধ্যম হিসেবে তৈরি নয়। শিশুদের ব্যক্তিগত তথ্য এন্ট্রি করার আগে প্রযোজ্য ক্ষেত্রে অভিভাবকের যথাযথ সম্মতি নেওয়া শিক্ষক ও পরিচালকদের দায়িত্ব।</p>
+        </section>
+        <section>
+          <h2>১০. তৃতীয় পক্ষের সেবা</h2>
+          <p>অ্যাপ বিতরণ ও রিড-অনলি আপডেট সংস্করণ যাচাইয়ের মতো নির্দিষ্ট প্রযুক্তিগত কাজের জন্য BatchFee সীমিত তৃতীয় পক্ষের সেবা (যেমন: GitHub Releases API) ব্যবহার করতে পারে। এই ধরনের সেবাগুলো তাদের নিজ নিজ গোপনীয়তা নীতি অনুযায়ী তথ্য প্রক্রিয়া করে।</p>
+        </section>
+        <section>
+          <h2>১১. গোপনীয়তা নীতিতে পরিবর্তন</h2>
+          <p>অ্যাপের ফিচার, নিরাপত্তা ব্যবস্থা বা প্রযোজ্য প্রয়োজনীয়তার পরিবর্তন হলে আমরা এই গোপনীয়তা নীতি আপডেট করতে পারি। যেকোনো হালনাগাদ সংস্করণ অ্যাপের ভেতরে এবং অফিসিয়াল বিতরণ মাধ্যমের মাধ্যমে প্রকাশ করা হবে।</p>
+        </section>
+        <section>
+          <h2>১২. যোগাযোগের তথ্য</h2>
+          <ul>
+            <li><strong>অ্যাপের নাম:</strong> BatchFee — Smart Fee Management</li>
+            <li><strong>নির্মাতা:</strong> Mominul Islam Momin (স্বাধীন অ্যাপ ডেভেলপার)</li>
+            <li><strong>ফোন:</strong> <a href="tel:01331712797">01331712797</a></li>
+            <li><strong>ইমেইল:</strong> <a href="mailto:mominkhan404586@gmail.com">mominkhan404586@gmail.com</a></li>
+            <li><strong>ফেসবুক:</strong> <a href="https://www.facebook.com/share/1APmGNZ7jr/" target="_blank" rel="noopener noreferrer">https://www.facebook.com/share/1APmGNZ7jr/</a></li>
+          </ul>
+        </section>
+        <footer>
+          <strong>আপনার গোপনীয়তা আমাদের কাছে গুরুত্বপূর্ণ।</strong><br />
+          BatchFee একটি নির্ভরযোগ্য, নিরাপদ এবং গোপনীয়তা-বান্ধব কোচিং ব্যবস্থাপনা অভিজ্ঞতা দিতে প্রতিশ্রুতিবদ্ধ।
+        </footer>
+      </div>
     </main>
+    <script>
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var saved = '';
+        try { saved = localStorage.getItem('hishabi_lang_v1') || ''; } catch (e) {}
+        var current = params.get('lang') === 'bn' ? 'bn' : params.get('lang') === 'en' ? 'en' : (saved === 'en' ? 'en' : 'bn');
+        function applyLang(l) {
+          var isEn = l === 'en';
+          document.documentElement.lang = l;
+          document.getElementById('content-en').classList.toggle('hidden', !isEn);
+          document.getElementById('content-bn').classList.toggle('hidden', isEn);
+          document.getElementById('btn-en').classList.toggle('active', isEn);
+          document.getElementById('btn-bn').classList.toggle('active', !isEn);
+          document.getElementById('page-title').textContent = isEn ? 'Privacy Policy' : 'গোপনীয়তা নীতি';
+          document.getElementById('page-meta').innerHTML = isEn
+            ? '<strong>Application Name:</strong> BatchFee — Coaching &amp; Batch Management<br /><strong>Effective Date:</strong> 21 December 2026'
+            : '<strong>অ্যাপের নাম:</strong> BatchFee — কোচিং ও ব্যাচ ম্যানেজমেন্ট<br /><strong>কার্যকর তারিখ:</strong> ২১ ডিসেম্বর ২০২৬';
+        }
+        document.getElementById('btn-bn').addEventListener('click', function () { applyLang('bn'); });
+        document.getElementById('btn-en').addEventListener('click', function () { applyLang('en'); });
+        applyLang(current);
+      })();
+    </script>
   </body>
 </html>

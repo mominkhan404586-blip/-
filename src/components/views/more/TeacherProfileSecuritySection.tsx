@@ -59,6 +59,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
   onToast,
 }) => {
   const security = settings.security || DEFAULT_SECURITY;
+  const isEn = settings.language === 'en';
 
   // Teacher Profile Edit modal state
   const [profileOpen, setProfileOpen] = useState(false);
@@ -141,7 +142,11 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
       classesTaught: tClasses,
     });
     setProfileOpen(false);
-    onToast('শিক্ষক প্রোফাইল ও বিষয়সমূহ সংরক্ষিত হয়েছে');
+    onToast(
+      isEn
+        ? 'Teacher profile and subjects saved'
+        : 'শিক্ষক প্রোফাইল ও বিষয়সমূহ সংরক্ষিত হয়েছে'
+    );
   };
 
   const toggleMethod = async (method: AppLockMethod) => {
@@ -154,13 +159,21 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
         appLockEnabled: nextMethods.length > 0 ? security.appLockEnabled : false,
         biometricEnabled: method === 'biometric' ? false : security.biometricEnabled,
       });
-      onToast(`${method.toUpperCase()} লক বন্ধ করা হয়েছে`);
+      onToast(
+        isEn
+          ? `${method.toUpperCase()} lock turned off`
+          : `${method.toUpperCase()} লক বন্ধ করা হয়েছে`
+      );
       return;
     }
     if (method === 'biometric') {
       const credId = await registerBiometricCredential(settings.directorName || 'BatchFee Teacher');
       if (!credId) {
-        onToast('এই ডিভাইসে বায়োমেট্রিক সেটআপ সম্ভব হয়নি');
+        onToast(
+          isEn
+            ? 'Biometric setup is not available on this device'
+            : 'এই ডিভাইসে বায়োমেট্রিক সেটআপ সম্ভব হয়নি'
+        );
         return;
       }
       onUpdateSecurity({
@@ -170,7 +183,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
         biometricCredentialId: credId,
         appLockMethods: Array.from(new Set([...security.appLockMethods, 'biometric'])),
       });
-      onToast('Biometric অ্যাপ লক চালু হয়েছে');
+      onToast(isEn ? 'Biometric app lock enabled' : 'বায়োমেট্রিক অ্যাপ লক চালু হয়েছে');
       return;
     }
     setSetupSecret('');
@@ -186,11 +199,11 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
     setSetupError('');
     if (setupMethod === 'pin') {
       if (!/^\d{4,6}$/.test(setupSecret)) {
-        setSetupError('৪ থেকে ৬ সংখ্যার PIN দিন।');
+        setSetupError(isEn ? 'Enter a 4 to 6 digit PIN.' : '৪ থেকে ৬ সংখ্যার PIN দিন।');
         return;
       }
       if (setupSecret !== setupConfirm) {
-        setSetupError('দুইবার দেওয়া PIN মিলছে না।');
+        setSetupError(isEn ? 'PINs do not match.' : 'দুইবার দেওয়া PIN মিলছে না।');
         return;
       }
       const pinHash = await hashSecret(setupSecret);
@@ -202,11 +215,13 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
       });
     } else if (setupMethod === 'password') {
       if (setupSecret.length < 4) {
-        setSetupError('কমপক্ষে ৪ অক্ষরের Password দিন।');
+        setSetupError(
+          isEn ? 'Password must be at least 4 characters.' : 'কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।'
+        );
         return;
       }
       if (setupSecret !== setupConfirm) {
-        setSetupError('Password দুইবার মিলেনি।');
+        setSetupError(isEn ? 'Passwords do not match.' : 'পাসওয়ার্ড দুইবার মিলেনি।');
         return;
       }
       const passwordHash = await hashSecret(setupSecret);
@@ -218,7 +233,9 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
       });
     } else if (setupMethod === 'pattern') {
       if (setupPattern.length < 4) {
-        setSetupError('কমপক্ষে ৪টি বিন্দুর প্যাটার্ন আঁকুন।');
+        setSetupError(
+          isEn ? 'Draw a pattern connecting at least 4 dots.' : 'কমপক্ষে ৪টি বিন্দুর প্যাটার্ন আঁকুন।'
+        );
         return;
       }
       const patternHash = await hashSecret(setupPattern.join('-'));
@@ -230,7 +247,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
       });
     }
     setSetupMethod(null);
-    onToast('অ্যাপ লক সফলভাবে চালু হয়েছে');
+    onToast(isEn ? 'App Lock enabled successfully' : 'অ্যাপ লক সফলভাবে চালু হয়েছে');
   };
 
   return (
@@ -244,10 +261,10 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             </span>
             <div className="min-w-0">
               <h2 className="text-base font-bold text-[#11221B]">
-                শিক্ষক প্রোফাইল (Teacher Profile)
+                {isEn ? 'Teacher Profile' : 'শিক্ষক প্রোফাইল'}
               </h2>
               <p className="text-xs text-[#687E76] mt-0.5 truncate">
-                {settings.directorName || 'শিক্ষকের নাম যোগ করুন'}
+                {settings.directorName || (isEn ? 'Add teacher name' : 'শিক্ষকের নাম যোগ করুন')}
                 {settings.phone ? ` · ${settings.phone}` : ''}
               </p>
               {settings.bio && (
@@ -261,7 +278,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             className="min-h-[38px] px-3 rounded-xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Edit3 className="w-3.5 h-3.5" />
-            Edit Profile
+            {isEn ? 'Edit Profile' : 'প্রোফাইল সম্পাদনা'}
           </button>
         </div>
       </section>
@@ -271,10 +288,12 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[#11221B]">
-              বিষয় ও শ্রেণি ব্যবস্থাপনা (Subjects)
+              {isEn ? 'Subjects & Classes' : 'বিষয় ও শ্রেণি ব্যবস্থাপনা'}
             </h2>
             <p className="text-xs text-[#687E76] mt-0.5">
-              শিক্ষকের পড়ানোর বিষয়সমূহ এবং কোন শ্রেণি থেকে কোন শ্রেণি পর্যন্ত পড়ান।
+              {isEn
+                ? 'Subjects taught and class range.'
+                : 'শিক্ষকের পড়ানোর বিষয়সমূহ এবং কোন শ্রেণি থেকে কোন শ্রেণি পর্যন্ত পড়ান।'}
             </p>
           </div>
           <button
@@ -282,14 +301,18 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             onClick={openProfileModal}
             className="min-h-[36px] px-3 rounded-xl bg-[#E3F2EC] hover:bg-[#D4EAE1] text-[#0B533E] text-xs font-bold shrink-0 cursor-pointer"
           >
-            সম্পাদনা
+            {isEn ? 'Edit' : 'সম্পাদনা'}
           </button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#EAF2EE] text-xs">
           <div>
-            <p className="text-[#687E76] font-semibold mb-1">পড়ানোর বিষয়সমূহ</p>
+            <p className="text-[#687E76] font-semibold mb-1">
+              {isEn ? 'Subjects Taught' : 'পড়ানোর বিষয়সমূহ'}
+            </p>
             {(settings.subjects || []).length === 0 ? (
-              <p className="text-[#687E76] italic">এখনো বিষয় নির্বাচন করা হয়নি</p>
+              <p className="text-[#687E76] italic">
+                {isEn ? 'No subjects selected yet' : 'এখনো বিষয় নির্বাচন করা হয়নি'}
+              </p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {(settings.subjects || []).map((s) => (
@@ -304,9 +327,13 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             )}
           </div>
           <div>
-            <p className="text-[#687E76] font-semibold mb-1">শ্রেণির পরিসর</p>
+            <p className="text-[#687E76] font-semibold mb-1">
+              {isEn ? 'Class Range' : 'শ্রেণির পরিসর'}
+            </p>
             <p className="font-bold text-[#11221B]">
-              {settings.classFrom || '—'} থেকে {settings.classTo || '—'}
+              {isEn
+                ? `${settings.classFrom || '—'} to ${settings.classTo || '—'}`
+                : `${settings.classFrom || '—'} থেকে ${settings.classTo || '—'}`}
             </p>
             {(settings.classesTaught || []).length > 0 && (
               <div className="flex flex-wrap gap-1 mt-1">
@@ -331,9 +358,13 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             <ShieldCheck className="w-5 h-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-bold text-[#11221B]">অ্যাপ নিরাপত্তা (App Security)</h2>
+            <h2 className="text-base font-bold text-[#11221B]">
+              {isEn ? 'App Security' : 'অ্যাপ নিরাপত্তা'}
+            </h2>
             <p className="text-xs text-[#687E76] mt-0.5">
-              অ্যাপ লক ও লেনদেন নিরাপত্তার জন্য আলাদা Transaction PIN (SHA-256 হ্যাশড)।
+              {isEn
+                ? 'App Lock and separate Transaction PIN (SHA-256 hashed).'
+                : 'অ্যাপ লক ও লেনদেন নিরাপত্তার জন্য আলাদা ট্রানজেকশন PIN (SHA-256 হ্যাশড)।'}
             </p>
           </div>
         </div>
@@ -341,7 +372,9 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
         {/* App Lock Methods */}
         <div className="space-y-2.5 pt-2 border-t border-[#EAF2EE]">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-bold text-[#11221B]">অ্যাপ লক পদ্ধতি</p>
+            <p className="text-xs font-bold text-[#11221B]">
+              {isEn ? 'App Lock Methods' : 'অ্যাপ লক পদ্ধতি'}
+            </p>
             <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#445C53] cursor-pointer">
               <input
                 type="checkbox"
@@ -349,25 +382,29 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                 onChange={(e) => {
                   const want = e.target.checked;
                   if (want && security.appLockMethods.length === 0) {
-                    onToast('আগে নিচের যেকোনো একটি লক পদ্ধতি (PIN/Password/Pattern) সেট করুন');
+                    onToast(
+                      isEn
+                        ? 'Please set up at least one lock method (PIN / Password / Pattern) first'
+                        : 'আগে নিচের যেকোনো একটি লক পদ্ধতি (পিন/পাসওয়ার্ড/প্যাটার্ন) সেট করুন'
+                    );
                     return;
                   }
                   onUpdateSecurity({ ...security, appLockEnabled: want });
                 }}
                 className="h-4 w-4 accent-[#0F6B50]"
               />
-              {security.appLockEnabled ? 'চালু' : 'বন্ধ'}
+              {security.appLockEnabled ? (isEn ? 'On' : 'চালু') : isEn ? 'Off' : 'বন্ধ'}
             </label>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {(
               [
-                { id: 'pin' as const, label: 'PIN', Icon: KeyRound },
-                { id: 'password' as const, label: 'Password', Icon: Lock },
-                { id: 'pattern' as const, label: 'Pattern', Icon: Grid3X3 },
+                { id: 'pin' as const, label: isEn ? 'PIN' : 'পিন (PIN)', Icon: KeyRound },
+                { id: 'password' as const, label: isEn ? 'Password' : 'পাসওয়ার্ড', Icon: Lock },
+                { id: 'pattern' as const, label: isEn ? 'Pattern' : 'প্যাটার্ন', Icon: Grid3X3 },
                 ...(biometricSupported
-                  ? [{ id: 'biometric' as const, label: 'Biometric', Icon: Fingerprint }]
+                  ? [{ id: 'biometric' as const, label: isEn ? 'Biometric' : 'বায়োমেট্রিক', Icon: Fingerprint }]
                   : []),
               ] as const
             ).map(({ id, label, Icon }) => {
@@ -392,7 +429,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
 
           <div className="flex items-center justify-between gap-2 pt-1">
             <label htmlFor="auto-lock-min" className="text-xs font-semibold text-[#445C53]">
-              নিষ্ক্রিয় থাকলে স্বয়ংক্রিয় লক
+              {isEn ? 'Auto-lock after inactivity' : 'নিষ্ক্রিয় থাকলে স্বয়ংক্রিয় লক'}
             </label>
             <select
               id="auto-lock-min"
@@ -402,11 +439,11 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
               }
               className="px-3 py-1.5 rounded-xl border border-[#DCE6E1] bg-white text-xs font-bold text-[#11221B] outline-none focus:border-[#0F6B50]"
             >
-              <option value={0}>তাৎক্ষণিক</option>
-              <option value={1}>১ মিনিট</option>
-              <option value={5}>৫ মিনিট</option>
-              <option value={15}>১৫ মিনিট</option>
-              <option value={30}>৩০ মিনিট</option>
+              <option value={0}>{isEn ? 'Immediate' : 'তাৎক্ষণিক'}</option>
+              <option value={1}>{isEn ? '1 min' : '১ মিনিট'}</option>
+              <option value={5}>{isEn ? '5 min' : '৫ মিনিট'}</option>
+              <option value={15}>{isEn ? '15 min' : '১৫ মিনিট'}</option>
+              <option value={30}>{isEn ? '30 min' : '৩০ মিনিট'}</option>
             </select>
           </div>
         </div>
@@ -415,12 +452,18 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
         <div className="pt-3 border-t border-[#EAF2EE] flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#11221B]">
-              আলাদা Transaction PIN (লেনদেন সুরক্ষা)
+              {isEn
+                ? 'Separate Transaction PIN (Payment Protection)'
+                : 'আলাদা ট্রানজেকশন পিন (লেনদেন সুরক্ষা)'}
             </p>
             <p className="text-[11px] text-[#687E76]">
               {security.transactionPinEnabled && security.transactionPinHash
-                ? 'সক্রিয় — পেমেন্ট, রিফান্ড, এডিট ও Void করার আগে যাচাই হবে।'
-                : 'সেট করা নেই — প্রথমবার ফি আদায়ের সময় সেট করার অপশন আসবে।'}
+                ? isEn
+                  ? 'Active — required before payments, refunds, edits, and voids.'
+                  : 'সক্রিয় — পেমেন্ট, রিফান্ড, এডিট ও বাতিল করার আগে যাচাই হবে।'
+                : isEn
+                  ? 'Not set — you can configure it on your first fee collection.'
+                  : 'সেট করা নেই — প্রথমবার ফি আদায়ের সময় সেট করার অপশন আসবে।'}
             </p>
           </div>
           <button
@@ -433,8 +476,12 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             className="min-h-[38px] px-3.5 rounded-xl bg-[#0F6B50] text-white text-xs font-bold cursor-pointer shrink-0"
           >
             {security.transactionPinEnabled && security.transactionPinHash
-              ? 'PIN পরিবর্তন'
-              : 'Transaction PIN সেট'}
+              ? isEn
+                ? 'Change PIN'
+                : 'পিন পরিবর্তন'
+              : isEn
+                ? 'Set Transaction PIN'
+                : 'ট্রানজেকশন পিন সেট'}
           </button>
         </div>
       </section>
@@ -446,12 +493,14 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
         </span>
         <div className="min-w-0">
           <p className="text-xs font-bold text-[#11221B]">
-            সংরক্ষণ অবস্থা: সম্পূর্ণ অফলাইন (Device Storage)
+            {isEn
+              ? 'Storage Status: Offline (Device Storage)'
+              : 'সংরক্ষণ অবস্থা: সম্পূর্ণ অফলাইন (ডিভাইস স্টোরেজ)'}
           </p>
           <p className="text-[11px] text-[#687E76] mt-0.5 leading-relaxed">
-            সব তথ্য এই ডিভাইসেই নিরাপদে সংরক্ষিত থাকে। ইন্টারনেট ছাড়াই সব ফিচার কাজ করে।
-            নতুন ফোনে নেওয়ার জন্য নিচের JSON ব্যাকআপ ব্যবহার করুন। (ক্লাউড সিঙ্ক চাইলে
-            ভবিষ্যতে ক্লাউড ডেটাবেস যুক্ত করতে হবে।)
+            {isEn
+              ? 'All data stays securely on this device and works fully offline. Use JSON backup below to transfer records to another phone.'
+              : 'সব তথ্য এই ডিভাইসেই নিরাপদে সংরক্ষিত থাকে। ইন্টারনেট ছাড়াই সব ফিচার কাজ করে। নতুন ফোনে নেওয়ার জন্য নিচের JSON ব্যাকআপ ব্যবহার করুন।'}
           </p>
         </div>
       </section>
@@ -470,12 +519,12 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
           >
             <div className="px-5 py-4 border-b border-[#EAF2EE] flex items-center justify-between shrink-0">
               <h2 className="text-base font-bold text-[#11221B]">
-                শিক্ষক প্রোফাইল সম্পাদনা (Edit Profile)
+                {isEn ? 'Edit Teacher Profile' : 'শিক্ষক প্রোফাইল সম্পাদনা'}
               </h2>
               <button
                 type="button"
                 onClick={() => setProfileOpen(false)}
-                aria-label="বন্ধ করুন"
+                aria-label={isEn ? 'Close' : 'বন্ধ করুন'}
                 className="w-8 h-8 rounded-lg flex items-center justify-center text-[#687E76] hover:bg-[#EAF2EE] cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -486,20 +535,20 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label htmlFor="tp-name" className="text-xs font-semibold text-[#445C53]">
-                    শিক্ষকের নাম
+                    {isEn ? 'Teacher Name' : 'শিক্ষকের নাম'}
                   </label>
                   <input
                     id="tp-name"
                     type="text"
                     value={tName}
                     onChange={(e) => setTName(e.target.value)}
-                    placeholder="যেমন: মোমিন খান"
+                    placeholder={isEn ? 'e.g., Mominul Islam' : 'যেমন: মোমিনুল ইসলাম'}
                     className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
                   />
                 </div>
                 <div className="space-y-1">
                   <label htmlFor="tp-academy" className="text-xs font-semibold text-[#445C53]">
-                    একাডেমি / প্রতিষ্ঠানের নাম
+                    {isEn ? 'Academy / Institution Name' : 'একাডেমি / প্রতিষ্ঠানের নাম'}
                   </label>
                   <input
                     id="tp-academy"
@@ -514,7 +563,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label htmlFor="tp-phone" className="text-xs font-semibold text-[#445C53]">
-                    মোবাইল নম্বর
+                    {isEn ? 'Mobile Number' : 'মোবাইল নম্বর'}
                   </label>
                   <input
                     id="tp-phone"
@@ -527,14 +576,14 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                 </div>
                 <div className="space-y-1">
                   <label htmlFor="tp-bio" className="text-xs font-semibold text-[#445C53]">
-                    পরিচয় / যোগ্যতা
+                    {isEn ? 'Bio / Qualifications' : 'পরিচয় / যোগ্যতা'}
                   </label>
                   <input
                     id="tp-bio"
                     type="text"
                     value={tBio}
                     onChange={(e) => setTBio(e.target.value)}
-                    placeholder="যেমন: বি.এস.সি (গণিত), ৮ বছরের অভিজ্ঞতা"
+                    placeholder={isEn ? 'e.g., B.Sc (Math), 8 years exp.' : 'যেমন: বি.এস.সি (গণিত), ৮ বছরের অভিজ্ঞতা'}
                     className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
                   />
                 </div>
@@ -542,7 +591,9 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
 
               {/* Subjects taught */}
               <div className="space-y-2 pt-2 border-t border-[#EAF2EE]">
-                <p className="text-xs font-bold text-[#11221B]">কোন কোন বিষয় পড়ান (একাধিক নির্বাচন করুন)</p>
+                <p className="text-xs font-bold text-[#11221B]">
+                  {isEn ? 'Subjects Taught (select multiple)' : 'কোন কোন বিষয় পড়ান (একাধিক নির্বাচন করুন)'}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {Array.from(new Set([...SUBJECT_PRESETS, ...tSubjects])).map((subj) => {
                     const selected = tSubjects.includes(subj);
@@ -567,8 +618,8 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                     type="text"
                     value={customSubject}
                     onChange={(e) => setCustomSubject(e.target.value)}
-                    placeholder="অন্য বিষয় ম্যানুয়ালি লিখুন"
-                    aria-label="কাস্টম বিষয়"
+                    placeholder={isEn ? 'Add another subject manually' : 'অন্য বিষয় ম্যানুয়ালি লিখুন'}
+                    aria-label={isEn ? 'Custom subject' : 'কাস্টম বিষয়'}
                     className="flex-1 px-3 py-2 rounded-xl border border-[#DCE6E1] text-xs outline-none focus:border-[#0F6B50]"
                   />
                   <button
@@ -577,18 +628,20 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                     className="px-3 py-2 rounded-xl bg-[#E3F2EC] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    যোগ
+                    {isEn ? 'Add' : 'যোগ'}
                   </button>
                 </div>
               </div>
 
               {/* Class range */}
               <div className="space-y-2 pt-2 border-t border-[#EAF2EE]">
-                <p className="text-xs font-bold text-[#11221B]">কোন শ্রেণি থেকে কোন শ্রেণি পর্যন্ত পড়ান</p>
+                <p className="text-xs font-bold text-[#11221B]">
+                  {isEn ? 'Class Range Taught' : 'কোন শ্রেণি থেকে কোন শ্রেণি পর্যন্ত পড়ান'}
+                </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="tp-from" className="text-[11px] font-semibold text-[#445C53]">
-                      শ্রেণি থেকে
+                      {isEn ? 'From Class' : 'শ্রেণি থেকে'}
                     </label>
                     <select
                       id="tp-from"
@@ -605,7 +658,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                   </div>
                   <div>
                     <label htmlFor="tp-to" className="text-[11px] font-semibold text-[#445C53]">
-                      শ্রেণি পর্যন্ত
+                      {isEn ? 'To Class' : 'শ্রেণি পর্যন্ত'}
                     </label>
                     <select
                       id="tp-to"
@@ -621,7 +674,9 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                     </select>
                   </div>
                 </div>
-                <p className="text-[11px] text-[#687E76] pt-1">একাধিক শ্রেণি নির্বাচন করুন:</p>
+                <p className="text-[11px] text-[#687E76] pt-1">
+                  {isEn ? 'Select multiple classes:' : 'একাধিক শ্রেণি নির্বাচন করুন:'}
+                </p>
                 <div className="flex flex-wrap gap-1.5">
                   {CLASS_LEVEL_PRESETS.map((c) => {
                     const selected = tClasses.includes(c);
@@ -650,13 +705,13 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                 onClick={() => setProfileOpen(false)}
                 className="min-h-[44px] rounded-xl bg-[#EAF2EE] text-[#11221B] text-sm font-semibold cursor-pointer"
               >
-                বাতিল
+                {isEn ? 'Cancel' : 'বাতিল'}
               </button>
               <button
                 type="submit"
                 className="min-h-[44px] rounded-xl bg-[#0F6B50] text-white text-sm font-bold cursor-pointer"
               >
-                সংরক্ষণ করুন
+                {isEn ? 'Save' : 'সংরক্ষণ করুন'}
               </button>
             </div>
           </form>
@@ -678,15 +733,21 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#11221B]">
                 {setupMethod === 'pin'
-                  ? 'App Lock PIN সেট করুন'
+                  ? isEn
+                    ? 'Set App Lock PIN'
+                    : 'অ্যাপ লক পিন সেট করুন'
                   : setupMethod === 'password'
-                    ? 'App Lock Password সেট করুন'
-                    : 'App Lock Pattern আঁকুন'}
+                    ? isEn
+                      ? 'Set App Lock Password'
+                      : 'অ্যাপ লক পাসওয়ার্ড সেট করুন'
+                    : isEn
+                      ? 'Draw App Lock Pattern'
+                      : 'অ্যাপ লক প্যাটার্ন আঁকুন'}
               </h3>
               <button
                 type="button"
                 onClick={() => setSetupMethod(null)}
-                aria-label="বন্ধ করুন"
+                aria-label={isEn ? 'Close' : 'বন্ধ করুন'}
                 className="p-1.5 rounded-lg text-[#687E76] hover:bg-[#EAF2EE]"
               >
                 <X className="w-4 h-4" />
@@ -707,7 +768,15 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                       setupMethod === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value
                     )
                   }
-                  placeholder={setupMethod === 'pin' ? 'নতুন PIN (৪–৬ সংখ্যা)' : 'নতুন Password'}
+                  placeholder={
+                    setupMethod === 'pin'
+                      ? isEn
+                        ? 'New PIN (4–6 digits)'
+                        : 'নতুন পিন (৪–৬ সংখ্যা)'
+                      : isEn
+                        ? 'New Password'
+                        : 'নতুন পাসওয়ার্ড'
+                  }
                   className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
                 />
                 <input
@@ -720,7 +789,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                       setupMethod === 'pin' ? e.target.value.replace(/\D/g, '') : e.target.value
                     )
                   }
-                  placeholder="আবার লিখুন (নিশ্চিত করুন)"
+                  placeholder={isEn ? 'Confirm entry' : 'আবার লিখুন (নিশ্চিত করুন)'}
                   className="w-full px-3 py-2.5 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
                 />
               </div>
@@ -734,13 +803,13 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
                 onClick={() => setSetupMethod(null)}
                 className="flex-1 min-h-[42px] rounded-xl bg-[#EAF2EE] text-[#11221B] text-xs font-bold"
               >
-                বাতিল
+                {isEn ? 'Cancel' : 'বাতিল'}
               </button>
               <button
                 type="submit"
                 className="flex-1 min-h-[42px] rounded-xl bg-[#0F6B50] text-white text-xs font-bold"
               >
-                চালু করুন
+                {isEn ? 'Enable' : 'চালু করুন'}
               </button>
             </div>
           </form>

@@ -137,6 +137,14 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 
 export type TimeFormat = '12h' | '24h';
 
+export type LogoShape = 'circle' | 'square' | 'rounded' | 'rectangle' | 'original';
+
+export interface LogoTransform {
+  x: number; // percentage offset -50 to 50
+  y: number; // percentage offset -50 to 50
+  scale: number; // zoom 1 to 2.5
+}
+
 export interface SetupWizardState {
   completed: boolean;
   completedAtISO?: string;
@@ -155,6 +163,9 @@ export interface SetupWizardState {
   draftCenterName?: string;
   draftCenterAddress?: string;
   draftCenterPhone?: string;
+  draftLogoDataUrl?: string;
+  draftLogoShape?: LogoShape;
+  draftLogoTransform?: LogoTransform;
   draftTimeZone?: string;
   draftTimeFormat?: TimeFormat;
   draftLanguage?: AppLanguage;
@@ -210,6 +221,9 @@ export interface CenterSettings {
   receiptNote: string;
   smsTemplate: string;
   logoDataUrl?: string;
+  logoShape?: LogoShape;
+  logoTransform?: LogoTransform;
+  developerPhotoDataUrl?: string;
   lastBackupAt?: string;
   balanceResets?: BalanceResetOffsets;
   security?: SecuritySettings;
