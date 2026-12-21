@@ -374,3 +374,232 @@ export function getMonthRelationText(
   if (relation === 'future') return 'ভবিষ্যৎ মাস';
   return 'পুরোনো মাস';
 }
+
+export const EN_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
+export const BN_WEEKDAYS = [
+  'রবিবার',
+  'সোমবার',
+  'মঙ্গলবার',
+  'বুধবার',
+  'বৃহস্পতিবার',
+  'শুক্রবার',
+  'শনিবার',
+] as const;
+
+export const DEFAULT_PREFERRED_TIMEZONE = 'Asia/Dhaka';
+
+export function resolveEffectiveTimeZone(preferred?: string): string {
+  if (preferred && preferred.trim() && preferred !== 'device') {
+    try {
+      Intl.DateTimeFormat('en-US', { timeZone: preferred.trim() });
+      return preferred.trim();
+    } catch {
+      // Fallback to device timezone
+    }
+  }
+  return getDeviceTimeZone();
+}
+
+export function formatDateDDMMYYYY(iso?: string): string {
+  if (!iso) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso.trim());
+  if (!m) return iso;
+  return `${m[3]}-${m[2]}-${m[1]}`;
+}
+
+export function formatTime12h(hour24: number, minute: number, second?: number): string {
+  const period = hour24 >= 12 ? 'PM' : 'AM';
+  const h12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  const base = `${String(h12).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  if (typeof second === 'number') {
+    return `${base}:${String(second).padStart(2, '0')} ${period}`;
+  }
+  return `${base} ${period}`;
+}
+
+export function formatTime24h(hour24: number, minute: number, second?: number): string {
+  const base = `${String(hour24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  if (typeof second === 'number') {
+    return `${base}:${String(second).padStart(2, '0')}`;
+  }
+  return base;
+}
+
+export function getWeekdayNames(
+  dateISO?: string,
+  timeZone?: string,
+  fallbackDate?: Date
+): { weekdayEn: string; weekdayBn: string; dayIndex: number } {
+  let dayIdx = -1;
+  if (dateISO && /^\d{4}-\d{2}-\d{2}$/.test(dateISO.trim())) {
+    const [y, m, d] = dateISO.trim().split('-').map(Number);
+    // Use UTC noon to avoid DST / timezone edge shifts for calendar date weekday
+    const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+    dayIdx = dt.getUTCDay();
+  } else {
+    const ref = fallbackDate || new Date();
+    const tz = resolveEffectiveTimeZone(timeZone);
+    try {
+      const enShort = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long' }).format(ref);
+      dayIdx = EN_WEEKDAYS.findIndex((w) => w.toLowerCase() === enShort.toLowerCase());
+    } catch {
+      dayIdx = ref.getDay();
+    }
+    if (dayIdx < 0) dayIdx = ref.getDay();
+  }
+  return {
+    weekdayEn: EN_WEEKDAYS[dayIdx] || 'Sunday',
+    weekdayBn: BN_WEEKDAYS[dayIdx] || 'রবিবার',
+    dayIndex: dayIdx,
+  };
+}
+
+export interface CapturedPaymentTimestamp {
+  dateISO: string; // YYYY-MM-DD in resolved timezone
+  paymentDateFormatted: string; // DD-MM-YYYY
+  paymentTimeLabel: string; // 12-hour format e.g. 03:45:12 PM
+  paymentTime24: string; // 24-hour format e.g. 15:45:12
+  paymentWeekdayEn: string;
+  paymentWeekdayBn: string;
+  paymentTimestampISO: string; // Full ISO UTC string
+  recordedAtISO: string; // Immutable creation ISO string
+  recordedTimeZone: string;
+}
+
+export function capturePaymentTimestamp(
+  now = new Date(),
+  preferredTimeZone?: string,
+  dateOverrideISO?: string
+): CapturedPaymentTimestamp {
+  const tz = resolveEffectiveTimeZone(preferredTimeZone);
+  const parts = getLocalDateParts(now, tz);
+  const liveDateISO = `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+  const effectiveDateISO =
+    dateOverrideISO && /^\d{4}-\d{2}-\d{2}$/.test(dateOverrideISO.trim())
+      ? dateOverrideISO.trim()
+      : liveDateISO;
+  const weekday = getWeekdayNames(effectiveDateISO, tz, now);
+  const isoUTC = now.toISOString();
+
+  return {
+    dateISO: effectiveDateISO,
+    paymentDateFormatted: formatDateDDMMYYYY(effectiveDateISO),
+    paymentTimeLabel: formatTime12h(parts.hour, parts.minute),
+    paymentTime24: formatTime24h(parts.hour, parts.minute, parts.second),
+    paymentWeekdayEn: weekday.weekdayEn,
+    paymentWeekdayBn: weekday.weekdayBn,
+    paymentTimestampISO: isoUTC,
+    recordedAtISO: isoUTC,
+    recordedTimeZone: tz,
+  };
+}
+
+export interface PaymentTimestampLike {
+  dateISO?: string;
+  dateLabel?: string;
+  paymentDateFormatted?: string;
+  paymentTimeLabel?: string;
+  paymentTime24?: string;
+  paymentWeekdayEn?: string;
+  paymentWeekdayBn?: string;
+  paymentTimestampISO?: string;
+  recordedAtISO?: string;
+  recordedTimeZone?: string;
+  isHistoricalEntry?: boolean;
+  actualPaymentDateISO?: string;
+}
+
+export function formatPaymentTimestampDisplay(
+  payment: PaymentTimestampLike,
+  lang: DateLocale = 'bn',
+  timeFormat: '12h' | '24h' = '12h'
+): {
+  dateText: string;
+  weekdayText: string;
+  timeText: string;
+  fullText: string;
+  hasExactTime: boolean;
+  recordedText: string;
+} {
+  const effectiveISO = payment.actualPaymentDateISO || payment.dateISO || '';
+  const dateText =
+    effectiveISO && /^\d{4}-\d{2}-\d{2}/.test(effectiveISO)
+      ? formatDateDDMMYYYY(effectiveISO)
+      : payment.paymentDateFormatted || payment.dateLabel || '';
+
+  const fallbackWeek = effectiveISO ? getWeekdayNames(effectiveISO) : null;
+  const weekdayText =
+    lang === 'en'
+      ? payment.paymentWeekdayEn || fallbackWeek?.weekdayEn || ''
+      : payment.paymentWeekdayBn || fallbackWeek?.weekdayBn || '';
+
+  let timeText = '';
+  let hasExactTime = false;
+  if (timeFormat === '24h' && payment.paymentTime24) {
+    timeText = payment.paymentTime24.slice(0, 5);
+    hasExactTime = true;
+  } else if (payment.paymentTimeLabel) {
+    timeText = payment.paymentTimeLabel;
+    hasExactTime = true;
+  } else if (payment.paymentTime24) {
+    const [hh, mm] = payment.paymentTime24.split(':').map(Number);
+    if (Number.isFinite(hh) && Number.isFinite(mm)) {
+      timeText = formatTime12h(hh, mm);
+      hasExactTime = true;
+    }
+  } else if (payment.recordedAtISO) {
+    try {
+      const dt = new Date(payment.recordedAtISO);
+      if (!Number.isNaN(dt.getTime())) {
+        const tz = resolveEffectiveTimeZone(payment.recordedTimeZone);
+        const pts = getLocalDateParts(dt, tz);
+        timeText =
+          timeFormat === '24h'
+            ? formatTime24h(pts.hour, pts.minute)
+            : formatTime12h(pts.hour, pts.minute);
+        hasExactTime = true;
+      }
+    } catch {
+      // ignore invalid legacy timestamp
+    }
+  }
+
+  let recordedText = '';
+  if (payment.recordedAtISO) {
+    try {
+      const dt = new Date(payment.recordedAtISO);
+      if (!Number.isNaN(dt.getTime())) {
+        const tz = resolveEffectiveTimeZone(payment.recordedTimeZone);
+        const pts = getLocalDateParts(dt, tz);
+        const dStr = `${String(pts.day).padStart(2, '0')}-${String(pts.month).padStart(2, '0')}-${pts.year}`;
+        const tStr =
+          timeFormat === '24h'
+            ? formatTime24h(pts.hour, pts.minute)
+            : formatTime12h(pts.hour, pts.minute);
+        recordedText = `${dStr} · ${tStr}`;
+      }
+    } catch {
+      recordedText = payment.recordedAtISO;
+    }
+  }
+
+  const pieces = [dateText, weekdayText, timeText].filter(Boolean);
+  return {
+    dateText,
+    weekdayText,
+    timeText,
+    fullText: pieces.join(' · '),
+    hasExactTime,
+    recordedText,
+  };
+}
+

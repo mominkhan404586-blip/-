@@ -19,14 +19,20 @@ import { StudentProfileView } from './components/views/StudentProfileView';
 import { StudentsView } from './components/views/StudentsView';
 import { AppLockScreen } from './components/security/AppLockScreen';
 import { TransactionPinModal } from './components/security/TransactionPinModal';
+import { InitialSetupWizard } from './components/onboarding/InitialSetupWizard';
+import { AccountAccessScreen } from './components/onboarding/AccountAccessScreen';
 import {
   APP_NAME_EN,
+  APP_VERSION,
+  CURRENT_DATA_VERSION,
   LEGACY_STORAGE_KEYS,
   createEmptyAppData,
 } from './data/coachingData';
 import type {
   AccountsSubTab,
   AppData,
+  AppLanguage,
+  AppUpdateState,
   AssignScope,
   Batch,
   CenterSettings,
@@ -44,7 +50,10 @@ import type {
   RefundReason,
   ReminderType,
   SecuritySettings,
+  SetupWizardState,
   Student,
+  ThemeMode,
+  TimeFormat,
 } from './types';
 import {
   addStudent,
@@ -124,6 +133,16 @@ import {
   type TeacherRegistry,
 } from './utils/teacherAccounts';
 import { startDOMTranslationObserver } from './utils/i18n';
+import {
+  DEFAULT_APP_BUILD,
+  checkForAppUpdate,
+  loadUpdateMeta,
+} from './utils/appUpdate';
+import {
+  detectAndResolveSetupState,
+  loadSetupState,
+  runSafeDataMigrationWithBackup,
+} from './utils/setupAndMigration';
 
 const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
   appLockEnabled: false,
@@ -141,20 +160,22 @@ function loadInitialDataForTeacher(teacherId: string): AppData {
     const key = getTeacherStorageKey(teacherId);
     const raw = window.localStorage.getItem(key);
     if (raw) {
-      const check = parseAndValidateBackup(raw);
-      if (check.valid && check.data) {
+      const migrated = runSafeDataMigrationWithBackup(raw, CURRENT_DATA_VERSION, key);
+      if (migrated.data) {
         const legacyDefaults = ['হিসাবি', 'হিসাবী', 'Hishabi', 'Hisabi'];
-        if (legacyDefaults.includes(check.data.settings.centerName)) {
+        if (legacyDefaults.includes(migrated.data.settings.centerName)) {
           return {
-            ...check.data,
+            ...migrated.data,
             settings: {
-              ...check.data.settings,
+              ...migrated.data.settings,
               centerName: APP_NAME_EN,
             },
           };
         }
-        return check.data;
+        return migrated.data;
       }
+      const check = parseAndValidateBackup(raw);
+      if (check.valid && check.data) return check.data;
     }
 
     if (teacherId === DEFAULT_TEACHER_ID) {
@@ -215,6 +236,23 @@ export default function App() {
     useState<CollectionPeriod>('month');
   const [toast, setToast] = useState<string | null>(null);
 
+  // First-Time Setup Wizard & Offline Account Access gate
+  const [setupInfo, setSetupInfo] = useState<{
+    isFirstTimeInstall: boolean;
+    resolvedState: SetupWizardState;
+  }>(() => detectAndResolveSetupState(data, loadSetupState()));
+  const [showAccountAccess, setShowAccountAccess] = useState(false);
+
+  // Persistent App Update Checker state
+  const [installedAppInfo, setInstalledAppInfo] = useState<{
+    version: string;
+    build: number;
+  }>({ version: APP_VERSION, build: DEFAULT_APP_BUILD });
+  const [updateState, setUpdateState] = useState<AppUpdateState>(() =>
+    loadUpdateMeta(APP_VERSION, DEFAULT_APP_BUILD)
+  );
+  const [updateChecking, setUpdateChecking] = useState(false);
+
   // Security: App Lock on cold launch + inactivity + Transaction PIN gate
   const [appLocked, setAppLocked] = useState<boolean>(() => {
     const initial = loadInitialDataForTeacher(loadTeacherRegistry().activeTeacherId);
@@ -229,6 +267,58 @@ export default function App() {
   }>({ open: false, mode: 'verify' });
   const hiddenAtMsRef = useRef<number | null>(null);
   const lastActivityMsRef = useRef<number>(Date.now());
+
+  // Non-blocking background update check (caches result for persistent Settings badge)
+  const runAppUpdateCheck = async (
+    ver = installedAppInfo.version,
+    bld = installedAppInfo.build,
+    manual = false
+  ) => {
+    if (updateChecking) return;
+    setUpdateChecking(true);
+    try {
+      const next = await checkForAppUpdate(ver, bld);
+      setUpdateState(next);
+      if (manual) {
+        if (next.hasUpdate) {
+          showToast(`নতুন আপডেট পাওয়া গেছে: v${next.latestVersion || ''}`);
+        } else if (next.status === 'up_to_date') {
+          showToast('আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন');
+        } else if (next.status === 'error') {
+          showToast('অফলাইন বা এই মুহূর্তে আপডেট যাচাই করা যায়নি');
+        }
+      }
+    } finally {
+      setUpdateChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    let alive = true;
+    const initUpdateInfo = async () => {
+      let ver = APP_VERSION;
+      let bld = DEFAULT_APP_BUILD;
+      try {
+        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('App')) {
+          const info = await Promise.resolve(CapacitorApp.getInfo());
+          if (info?.version) ver = info.version;
+          const parsedBuild = Number(info?.build);
+          if (Number.isFinite(parsedBuild) && parsedBuild > 0) bld = parsedBuild;
+        }
+      } catch {
+        // fallback cleanly on web or older devices
+      }
+      if (!alive) return;
+      setInstalledAppInfo({ version: ver, build: bld });
+      setUpdateState(loadUpdateMeta(ver, bld));
+      void runAppUpdateCheck(ver, bld, false);
+    };
+    void initUpdateInfo();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Brief branded BatchFee splash screen on cold launch (also explicitly dismiss native SplashScreen)
   useEffect(() => {
@@ -1308,11 +1398,99 @@ export default function App() {
         </div>
       )}
 
+      {/* First-Time Installation Setup Wizard (never repeats for existing installs or updates) */}
+      {!showSplash && setupInfo.isFirstTimeInstall && (
+        <InitialSetupWizard
+          initialState={setupInfo.resolvedState}
+          initialCenterName={data.settings.centerName}
+          initialDirectorName={data.settings.directorName}
+          onLiveAppearanceChange={(patch: {
+            language?: AppLanguage;
+            themeMode?: ThemeMode;
+            timeZone?: string;
+            timeFormat?: TimeFormat;
+          }) => {
+            setData((prev) => ({
+              ...prev,
+              settings: { ...prev.settings, ...patch },
+            }));
+          }}
+          onComplete={(res) => {
+            setData((prev) => ({
+              ...prev,
+              settings: {
+                ...prev.settings,
+                language: res.language,
+                themeMode: res.themeMode,
+                timeZone: res.timeZone,
+                timeFormat: res.timeFormat,
+                directorName: res.teacherName,
+                phone: res.centerPhone || res.teacherPhone || prev.settings.phone,
+                bio: res.teacherBio,
+                subjects: res.subjects,
+                classFrom: res.classFrom,
+                classTo: res.classTo,
+                classesTaught: res.classesTaught,
+                centerName: res.centerName,
+                address: res.centerAddress,
+                security: {
+                  ...(prev.settings.security || DEFAULT_SECURITY_SETTINGS),
+                  ...(res.securityPatch || {}),
+                },
+              },
+            }));
+            setTeacherRegistry((prev) =>
+              updateTeacherProfile(prev, prev.activeTeacherId, {
+                name: res.teacherName,
+                academyName: res.centerName,
+                phone: res.teacherPhone,
+                bio: res.teacherBio,
+                subjects: res.subjects,
+                classFrom: res.classFrom,
+                classTo: res.classTo,
+                classesTaught: res.classesTaught,
+              })
+            );
+            setSetupInfo({
+              isFirstTimeInstall: false,
+              resolvedState: res.setupState,
+            });
+            setAppLocked(false);
+            setShowAccountAccess(true);
+            showToast(
+              res.language === 'en'
+                ? 'Setup complete! Please sign in to open Dashboard.'
+                : 'সেটআপ সম্পন্ন! ড্যাশবোর্ডে যেতে লগইন করুন।'
+            );
+          }}
+        />
+      )}
+
+      {/* Offline Login / Account Access Screen (after setup completion or logout) */}
+      {!showSplash && !setupInfo.isFirstTimeInstall && showAccountAccess && (
+        <AccountAccessScreen
+          centerName={data.settings.centerName || APP_NAME_EN}
+          language={data.settings.language || 'bn'}
+          teachers={teacherRegistry.teachers}
+          activeTeacherId={teacherRegistry.activeTeacherId}
+          security={currentSecurity}
+          onSelectTeacher={handleSwitchTeacher}
+          onCreateTeacher={handleCreateTeacher}
+          onAuthenticated={() => {
+            lastActivityMsRef.current = Date.now();
+            setShowAccountAccess(false);
+            setAppLocked(false);
+          }}
+        />
+      )}
+
+      {!setupInfo.isFirstTimeInstall && !showAccountAccess && (
       <AppShell
         settings={data.settings}
         activeTab={activeTab}
         onTabChange={handleTabChange}
         notificationCount={notifications.length + dueCustomReminders.length}
+        updateAvailable={updateState.hasUpdate}
         onOpenNotifications={() => setNotifOpen(true)}
       >
         {activeTab === 'home' && (
@@ -1489,6 +1667,19 @@ export default function App() {
                     : 'আপনার Transaction PIN পরিবর্তন করুন',
               })
             }
+            updateState={updateState}
+            updateChecking={updateChecking}
+            onCheckUpdate={() => {
+              void runAppUpdateCheck(installedAppInfo.version, installedAppInfo.build, true);
+            }}
+            onLogout={() => {
+              setShowAccountAccess(true);
+              showToast(
+                data.settings.language === 'en'
+                  ? 'Logged out safely'
+                  : 'সফলভাবে লগআউট হয়েছে'
+              );
+            }}
             onToast={showToast}
           />
         )}
@@ -1585,6 +1776,7 @@ export default function App() {
           </div>
         )}
       </AppShell>
+      )}
 
       {/* Transaction PIN Setup / Verify / Change Modal */}
       <TransactionPinModal
@@ -1603,7 +1795,9 @@ export default function App() {
       />
 
       {/* App Lock Screen (shown on cold launch / inactivity when enabled) */}
-      {appLocked &&
+      {!setupInfo.isFirstTimeInstall &&
+        !showAccountAccess &&
+        appLocked &&
         currentSecurity.appLockEnabled &&
         getEnabledAppLockMethods(currentSecurity).length > 0 && (
           <AppLockScreen

@@ -8,6 +8,7 @@ import {
 } from '../../../data/coachingData';
 import type { MobileProvider, PaymentMethod, PaymentRecord } from '../../../types';
 import { formatCurrency } from '../../../utils/coachingLogic';
+import { formatDateDDMMYYYY, formatPaymentTimestampDisplay } from '../../../utils/dateSystem';
 
 interface PaymentEditModalProps {
   open: boolean;
@@ -125,6 +126,22 @@ export const PaymentEditModal: React.FC<PaymentEditModalProps> = ({
               {error}
             </div>
           )}
+
+          {(() => {
+            const ts = formatPaymentTimestampDisplay(payment, 'bn', '12h');
+            return (
+              <div className="rounded-xl bg-[#F4F7F5] border border-[#DCE6E1] px-3 py-2 text-[11px] space-y-0.5 text-[#445C53]">
+                <p>
+                  <span className="font-bold text-[#11221B]">মূল রেকর্ড সময় (অপরিবর্তনীয়):</span>{' '}
+                  <span className="font-mono">{ts.recordedText || ts.fullText}</span>
+                  {payment.recordedTimeZone ? ` (${payment.recordedTimeZone})` : ''}
+                </p>
+                <p className="text-[10px] text-[#687E76]">
+                  তারিখ পরিবর্তন করলে তা "ঐতিহাসিক সংশোধন" হিসেবে অডিট লগে সংরক্ষিত হবে; মূল এন্ট্রির সময় মুছবে না।
+                </p>
+              </div>
+            );
+          })()}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -259,6 +276,29 @@ export const PaymentEditModal: React.FC<PaymentEditModalProps> = ({
               className="w-full rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] px-3 py-2 text-[13px] text-[#11221B] outline-none focus:border-[#0F6B50] focus:bg-white"
             />
           </div>
+
+          {payment.correctionHistory && payment.correctionHistory.length > 0 && (
+            <div className="rounded-xl border border-[#DCE6E1] bg-[#FBFDFC] p-2.5 space-y-1.5">
+              <p className="text-[11px] font-bold text-[#11221B]">
+                পূর্বের সংশোধন ইতিহাস ({payment.correctionHistory.length})
+              </p>
+              <div className="max-h-24 overflow-y-auto space-y-1 text-[10px] text-[#445C53]">
+                {payment.correctionHistory.map((c) => (
+                  <div key={c.id} className="border-t border-[#EAF2EE] pt-1 first:border-0 first:pt-0">
+                    <span className="font-mono font-bold">
+                      {formatCurrency(c.previousAmount)} → {formatCurrency(c.newAmount)}
+                    </span>
+                    {c.previousDateISO !== c.newDateISO && (
+                      <span className="font-mono">
+                        {' '}· {formatDateDDMMYYYY(c.previousDateISO)} → {formatDateDDMMYYYY(c.newDateISO)}
+                      </span>
+                    )}
+                    {c.reason ? ` · ${c.reason}` : ''}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <button

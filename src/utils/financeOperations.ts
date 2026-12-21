@@ -19,6 +19,11 @@ import type {
   TeacherStaff,
 } from '../types';
 import { formatCurrency, formatDateBn, getShortMethodBn, getTodayISO } from './coachingLogic';
+import {
+  formatDateDDMMYYYY,
+  getWeekdayNames,
+  resolveEffectiveTimeZone,
+} from './dateSystem';
 
 export function isActiveRecord(record?: { status?: RecordStatus } | null): boolean {
   return Boolean(record && record.status !== 'voided');
@@ -1198,11 +1203,37 @@ export function editPayment(
 
   const provider =
     updates.method === 'mobile_banking' ? updates.mobileProvider || 'bKash' : undefined;
+  const nowISO = new Date().toISOString();
+  const effectiveTz = resolveEffectiveTimeZone(
+    existing.recordedTimeZone || data.settings.timeZone
+  );
+  const dateChanged = dateISO !== existing.dateISO;
+  const nextWeekday = dateChanged ? getWeekdayNames(dateISO, effectiveTz) : null;
+  const correctionEntry = {
+    id: `corr-${Date.now()}`,
+    correctedAtISO: nowISO,
+    correctedTimeZone: effectiveTz,
+    previousDateISO: existing.actualPaymentDateISO || existing.dateISO,
+    newDateISO: dateISO,
+    previousAmount: existing.amount,
+    newAmount,
+    reason: reason?.trim() || undefined,
+    performedBy: performedBy || data.settings.directorName || 'শিক্ষক',
+  };
   const updatedPayment: PaymentRecord = {
     ...existing,
     amount: newAmount,
     dateISO,
     dateLabel: formatDateBn(dateISO),
+    paymentDateFormatted: formatDateDDMMYYYY(dateISO),
+    paymentWeekdayEn: nextWeekday ? nextWeekday.weekdayEn : existing.paymentWeekdayEn,
+    paymentWeekdayBn: nextWeekday ? nextWeekday.weekdayBn : existing.paymentWeekdayBn,
+    // NEVER overwrite original recordedAtISO or original paymentTimestampISO!
+    recordedAtISO: existing.recordedAtISO || existing.paymentTimestampISO,
+    paymentTimestampISO: existing.paymentTimestampISO,
+    actualPaymentDateISO: dateChanged ? dateISO : existing.actualPaymentDateISO,
+    isHistoricalEntry: dateChanged ? true : existing.isHistoricalEntry,
+    correctionHistory: [correctionEntry, ...(existing.correctionHistory || [])],
     forMonthKey: resolvedMonthKey,
     monthLabel: resolvedMonthLabel,
     method: updates.method,
@@ -1227,7 +1258,7 @@ export function editPayment(
         entityType: 'payment',
         entityId: paymentId,
         action: 'edit',
-        summary: `পেমেন্ট সংশোধন: ${existing.studentNameSnapshot} (${formatCurrency(existing.amount)} → ${formatCurrency(newAmount)})`,
+        summary: `পেমেন্ট সংশোধন: ${existing.studentNameSnapshot} (${formatCurrency(existing.amount)} → ${formatCurrency(newAmount)}${dateChanged ? ` · তারিখ ${formatDateDDMMYYYY(existing.dateISO)} → ${formatDateDDMMYYYY(dateISO)}` : ''})`,
         beforeSnapshot: formatPaymentSnapshot(existing),
         afterSnapshot: formatPaymentSnapshot(updatedPayment),
         reason,

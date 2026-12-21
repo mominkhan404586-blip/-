@@ -235,7 +235,7 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
 
   return (
     <div className="space-y-4">
-      {/* 1. Teacher Profile & Qualifications Card */}
+      {/* 1. Teacher Profile Card (Clearly Separated from Subjects & Institution) */}
       <section className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-3 min-w-0">
@@ -244,11 +244,11 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             </span>
             <div className="min-w-0">
               <h2 className="text-base font-bold text-[#11221B]">
-                শিক্ষক প্রোফাইল ও বিষয়সমূহ
+                শিক্ষক প্রোফাইল (Teacher Profile)
               </h2>
               <p className="text-xs text-[#687E76] mt-0.5 truncate">
-                {settings.directorName || 'শিক্ষকের নাম যোগ করুন'} ·{' '}
-                {settings.centerName}
+                {settings.directorName || 'শিক্ষকের নাম যোগ করুন'}
+                {settings.phone ? ` · ${settings.phone}` : ''}
               </p>
               {settings.bio && (
                 <p className="text-xs text-[#445C53] mt-1">{settings.bio}</p>
@@ -264,7 +264,27 @@ export const TeacherProfileSecuritySection: React.FC<TeacherProfileSecuritySecti
             Edit Profile
           </button>
         </div>
+      </section>
 
+      {/* 2. Subject & Class Management Card (Clearly Separated) */}
+      <section className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold text-[#11221B]">
+              বিষয় ও শ্রেণি ব্যবস্থাপনা (Subjects)
+            </h2>
+            <p className="text-xs text-[#687E76] mt-0.5">
+              শিক্ষকের পড়ানোর বিষয়সমূহ এবং কোন শ্রেণি থেকে কোন শ্রেণি পর্যন্ত পড়ান।
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openProfileModal}
+            className="min-h-[36px] px-3 rounded-xl bg-[#E3F2EC] hover:bg-[#D4EAE1] text-[#0B533E] text-xs font-bold shrink-0 cursor-pointer"
+          >
+            সম্পাদনা
+          </button>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#EAF2EE] text-xs">
           <div>
             <p className="text-[#687E76] font-semibold mb-1">পড়ানোর বিষয়সমূহ</p>

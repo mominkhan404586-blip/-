@@ -135,6 +135,59 @@ export type AppLanguage = 'bn' | 'en';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export type TimeFormat = '12h' | '24h';
+
+export interface SetupWizardState {
+  completed: boolean;
+  completedAtISO?: string;
+  currentStep: number;
+  skippedOptionalSteps: number[];
+  draftUpdatedAtISO?: string;
+  schemaVersion: number;
+  autoCompletedFromExistingData?: boolean;
+  draftTeacherName?: string;
+  draftTeacherPhone?: string;
+  draftTeacherBio?: string;
+  draftSubjects?: string[];
+  draftClassFrom?: string;
+  draftClassTo?: string;
+  draftClassesTaught?: string[];
+  draftCenterName?: string;
+  draftCenterAddress?: string;
+  draftCenterPhone?: string;
+  draftTimeZone?: string;
+  draftTimeFormat?: TimeFormat;
+  draftLanguage?: AppLanguage;
+  draftThemeMode?: ThemeMode;
+  draftSecurityConfigured?: boolean;
+}
+
+export interface AppUpdateState {
+  lastCheckedAtISO?: string;
+  status: 'idle' | 'checking' | 'up_to_date' | 'update_available' | 'error';
+  installedVersion: string;
+  installedBuild: number;
+  latestVersion?: string;
+  latestBuild?: number;
+  releaseNotes?: string;
+  releaseUrl?: string;
+  downloadUrl?: string;
+  errorMessage?: string;
+  hasUpdate: boolean;
+}
+
+export interface PaymentCorrectionEntry {
+  id: string;
+  correctedAtISO: string;
+  correctedTimeZone?: string;
+  previousDateISO: string;
+  newDateISO: string;
+  previousAmount: number;
+  newAmount: number;
+  reason?: string;
+  performedBy: string;
+}
+
 export interface CenterSettings {
   centerName: string;
   directorName: string; // শিক্ষক / পরিচালকের নাম
@@ -152,6 +205,8 @@ export interface CenterSettings {
   lastAutoRolloverAt?: string; // local ISO timestamp of last auto month reset
   language?: AppLanguage; // 'bn' | 'en' (default 'bn')
   themeMode?: ThemeMode; // 'light' | 'dark' | 'system' (default 'light')
+  timeZone?: string; // IANA timezone e.g. 'Asia/Dhaka' or device default
+  timeFormat?: TimeFormat; // '12h' | '24h' (default '12h')
   receiptNote: string;
   smsTemplate: string;
   logoDataUrl?: string;
@@ -362,6 +417,17 @@ export interface PaymentRecord {
   amount: number;
   dateISO: string;
   dateLabel: string;
+  paymentDateFormatted?: string; // DD-MM-YYYY
+  paymentTimeLabel?: string; // 12-hour formatted time (e.g. 03:45 PM)
+  paymentTime24?: string; // 24-hour HH:mm:ss
+  paymentWeekdayEn?: string; // e.g. Monday
+  paymentWeekdayBn?: string; // e.g. সোমবার
+  paymentTimestampISO?: string; // full ISO timestamp of payment event (auto-captured)
+  recordedAtISO?: string; // immutable original entry creation ISO timestamp (never overwritten)
+  recordedTimeZone?: string; // e.g. Asia/Dhaka or device local timezone
+  isHistoricalEntry?: boolean; // true if manually backdated/historical entry
+  actualPaymentDateISO?: string; // actual payment date when corrected or backdated
+  correctionHistory?: PaymentCorrectionEntry[]; // permanent authorized edit/correction trail
   monthLabel: string; // tuition month(s) or billing period
   forMonthKey?: string; // primary YYYY-MM billing month targeted by this payment
   forMonthKeys?: string[]; // supports multi-month payment in one receipt
@@ -605,6 +671,8 @@ export interface PaymentInput {
   transactionId?: string;
   dateISO: string;
   note?: string;
+  isHistoricalEntry?: boolean;
+  actualPaymentDateISO?: string;
 }
 
 export interface BatchSummary {

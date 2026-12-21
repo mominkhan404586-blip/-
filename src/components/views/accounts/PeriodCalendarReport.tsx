@@ -16,6 +16,7 @@ import {
 import {
   buildDynamicMonthGrid,
   formatMonthLabel,
+  formatPaymentTimestampDisplay,
   formatYearLabel,
   getLocalMonthKey,
   parseMonthKey,
@@ -270,6 +271,64 @@ export function PeriodCalendarReport({ data, onToast }: PeriodCalendarReportProp
             {viewMode === 'monthly' ? copy.noEntriesForMonth : copy.noEntriesForYear}
           </div>
         )}
+
+        {/* Timestamped Fee Collection List for Selected Period */}
+        {(() => {
+          const timeFmt = data.settings.timeFormat === '24h' ? '24h' : '12h';
+          const periodPayments = data.payments
+            .filter((p) => {
+              if (p.status === 'voided') return false;
+              if (viewMode === 'daily') return p.dateISO === selectedDateISO;
+              if (viewMode === 'weekly') {
+                return (
+                  p.dateISO >= weeklySummary.startDateISO &&
+                  p.dateISO <= weeklySummary.endDateISO
+                );
+              }
+              if (viewMode === 'monthly') return p.dateISO.slice(0, 7) === selectedMonthKey;
+              return p.dateISO.slice(0, 4) === String(parsed.year);
+            })
+            .slice()
+            .sort((a, b) =>
+              `${b.dateISO}T${b.paymentTime24 || '00:00:00'}`.localeCompare(
+                `${a.dateISO}T${a.paymentTime24 || '00:00:00'}`
+              )
+            );
+          if (periodPayments.length === 0) return null;
+          return (
+            <div className="rounded-xl border border-[#DCE6E1] bg-[#FBFDFC] p-3 space-y-2">
+              <p className="text-xs font-bold text-[#11221B]">
+                {lang === 'en'
+                  ? `Fee Collection Records (${periodPayments.length})`
+                  : `ফি আদায়ের বিস্তারিত তালিকা (${periodPayments.length}টি)`}
+              </p>
+              <div className="max-h-56 overflow-y-auto divide-y divide-[#EAF2EE]">
+                {periodPayments.map((p) => {
+                  const ts = formatPaymentTimestampDisplay(p, lang, timeFmt);
+                  return (
+                    <div
+                      key={p.id}
+                      className="py-2 flex items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#11221B] truncate">
+                          {p.studentNameSnapshot} · {p.categoryLabel}
+                        </p>
+                        <p className="text-[11px] font-mono text-[#687E76] truncate">
+                          {ts.fullText}
+                          {p.systemTransactionId ? ` · ${p.systemTransactionId}` : ''}
+                        </p>
+                      </div>
+                      <span className="font-mono font-bold text-[#0F6B50] shrink-0">
+                        +{formatCurrency(p.amount)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 12-Month Breakdown Grid for Selected Year (past, current, or future) */}
         <div className="pt-2 border-t border-[#EAF2EE]">

@@ -1,16 +1,16 @@
-import { App as CapacitorApp } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
 import {
   Bell,
   CalendarSync,
+  Clock,
   Download,
   Globe,
   ImagePlus,
+  LogOut,
   Monitor,
   Moon,
-  RefreshCw,
   RotateCcw,
   Save,
+  ShieldCheck,
   Smartphone,
   Sun,
   Trash2,
@@ -18,7 +18,7 @@ import {
   UserCheck,
   UserPlus,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   APP_NAME_EN,
   APP_VERSION,
@@ -29,11 +29,13 @@ import { usePWAInstall } from '../../hooks/usePWAInstall';
 import type {
   AppData,
   AppLanguage,
+  AppUpdateState,
   CenterSettings,
   DashboardSummary,
   SecuritySettings,
   TeacherAccount,
   ThemeMode,
+  TimeFormat,
 } from '../../types';
 import {
   formatCurrency,
@@ -41,10 +43,18 @@ import {
   parseAndValidateBackup,
   serializeBackup,
 } from '../../utils/coachingLogic';
-import { formatMonthLabel, getLocalMonthKey, shiftMonthKey } from '../../utils/dateSystem';
+import { DEFAULT_APP_BUILD, createInitialUpdateState } from '../../utils/appUpdate';
+import {
+  DEFAULT_PREFERRED_TIMEZONE,
+  formatMonthLabel,
+  getLocalMonthKey,
+  shiftMonthKey,
+} from '../../utils/dateSystem';
 import { getCopy } from '../../utils/i18n';
 import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
+import { AppUpdateCard } from './more/AppUpdateCard';
 import { TeacherProfileSecuritySection } from './more/TeacherProfileSecuritySection';
 
 interface MoreViewProps {
@@ -80,6 +90,10 @@ interface MoreViewProps {
   }) => void;
   onUpdateSecurity?: (next: SecuritySettings) => void;
   onOpenTxPinModal?: (mode: 'setup' | 'change') => void;
+  updateState?: AppUpdateState;
+  updateChecking?: boolean;
+  onCheckUpdate?: () => void;
+  onLogout?: () => void;
   onToast: (message: string) => void;
 }
 
@@ -160,6 +174,10 @@ export function MoreView({
   onSaveTeacherProfile,
   onUpdateSecurity,
   onOpenTxPinModal,
+  updateState,
+  updateChecking = false,
+  onCheckUpdate,
+  onLogout,
   onToast,
 }: MoreViewProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
@@ -177,115 +195,17 @@ export function MoreView({
   const nextMonth = formatMonthLabel(nextMonthKey, 'bn');
   const nextMonthDisplay = formatMonthLabel(nextMonthKey, lang);
   const [pendingRestore, setPendingRestore] = useState<AppData | null>(null);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [pendingReset, setPendingReset] = useState<ResetAction | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
-  const [installedVersion, setInstalledVersion] = useState(APP_VERSION);
-  const [installedBuild, setInstalledBuild] = useState<number | null>(null);
-  const [updateChecking, setUpdateChecking] = useState(false);
-  const [updateInfo, setUpdateInfo] = useState<{
-    status: 'idle' | 'latest' | 'available' | 'error';
-    latestVersion?: string;
-    latestBuild?: number;
-    downloadUrl?: string;
-    message?: string;
-  }>({ status: 'idle' });
+  const resolvedUpdateState =
+    updateState || createInitialUpdateState(APP_VERSION, DEFAULT_APP_BUILD);
+  const timeZonePref = data.settings.timeZone || DEFAULT_PREFERRED_TIMEZONE;
+  const timeFormatPref: TimeFormat = data.settings.timeFormat === '24h' ? '24h' : '12h';
+  const deviceTz = getDeviceTimeZone();
 
   const logoInputRef = useRef<HTMLInputElement>(null);
   const backupInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    let active = true;
-    const readNativeInfo = async () => {
-      try {
-        if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('App')) {
-          const info = await Promise.resolve(CapacitorApp.getInfo());
-          if (!active || !info) return;
-          if (info.version) setInstalledVersion(info.version);
-          const parsedBuild = Number(info.build);
-          if (Number.isFinite(parsedBuild) && parsedBuild > 0) {
-            setInstalledBuild(parsedBuild);
-          }
-        }
-      } catch {
-        // fallback cleanly to APP_VERSION on web or older devices
-      }
-    };
-    void readNativeInfo();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const handleCheckForUpdate = async () => {
-    if (updateChecking) return;
-    setUpdateChecking(true);
-    try {
-      const resp = await fetch(
-        'https://api.github.com/repos/mominkhan404586-blip/-/releases/latest',
-        { headers: { Accept: 'application/vnd.github+json' } }
-      );
-      if (!resp.ok) {
-        throw new Error('আপডেট তথ্য পাওয়া যায়নি।');
-      }
-      const rel = (await resp.json()) as {
-        name?: string;
-        body?: string;
-        html_url?: string;
-        assets?: { name?: string; browser_download_url?: string }[];
-      };
-      const apkAsset = rel.assets?.find((a) => a.name?.toLowerCase().endsWith('.apk'));
-      const downloadUrl =
-        apkAsset?.browser_download_url ||
-        'https://github.com/mominkhan404586-blip/-/releases/download/latest/BatchFee.apk';
-
-      const codeMatch = rel.body?.match(/versionCode\s*`?(\d+)`?/i);
-      const verMatch =
-        rel.body?.match(/v(\d+\.\d+\.\d+)/i) || rel.name?.match(/v(\d+\.\d+\.\d+)/i);
-      const latestBuild = codeMatch ? Number(codeMatch[1]) : undefined;
-      const latestVersion = verMatch ? verMatch[1] : undefined;
-
-      const isNewerByCode =
-        latestBuild !== undefined &&
-        installedBuild !== null &&
-        latestBuild > installedBuild;
-      const isNewerByVer = (() => {
-        if (!latestVersion) return false;
-        const a = latestVersion.split('.').map(Number);
-        const b = installedVersion.split('.').map(Number);
-        for (let i = 0; i < 3; i += 1) {
-          const av = a[i] || 0;
-          const bv = b[i] || 0;
-          if (av !== bv) return av > bv;
-        }
-        return false;
-      })();
-
-      if (isNewerByCode || isNewerByVer) {
-        setUpdateInfo({
-          status: 'available',
-          latestVersion,
-          latestBuild,
-          downloadUrl,
-          message: `নতুন আপডেট পাওয়া গেছে${latestVersion ? ` (v${latestVersion})` : ''}। পুরোনো অ্যাপ আনইনস্টল না করেই সরাসরি আপডেট করুন।`,
-        });
-      } else {
-        setUpdateInfo({
-          status: 'latest',
-          latestVersion: latestVersion || installedVersion,
-          latestBuild,
-          downloadUrl,
-          message: 'আপনি ইতিমধ্যেই সর্বশেষ সংস্করণ ব্যবহার করছেন।',
-        });
-      }
-    } catch {
-      setUpdateInfo({
-        status: 'error',
-        message: 'ইন্টারনেট সংযোগ নেই বা এই মুহূর্তে আপডেট যাচাই করা যায়নি।',
-      });
-    } finally {
-      setUpdateChecking(false);
-    }
-  };
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
@@ -368,6 +288,17 @@ export function MoreView({
 
   return (
     <div className="space-y-4">
+      {/* 1. App Update Card — Always at the VERY TOP of Settings */}
+      <AppUpdateCard
+        updateState={resolvedUpdateState}
+        checking={updateChecking}
+        language={lang}
+        timeZone={timeZonePref}
+        onCheckNow={() => {
+          if (onCheckUpdate) onCheckUpdate();
+        }}
+      />
+
       {/* PWA Install Card */}
       {!isInstalled && (isInstallable || isIOS) && (
         <div className="bg-[#E3F2EC] border border-[#0F6B50]/20 rounded-2xl p-4 flex items-center justify-between gap-3">
@@ -572,25 +503,97 @@ export function MoreView({
             })}
           </div>
         </div>
+
+        {/* Timezone & Time Format Preferences */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#EAF2EE]">
+          <div>
+            <p className="text-xs font-bold text-[#445C53] flex items-center gap-1.5 mb-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#0F6B50]" />
+              {lang === 'en' ? 'Payment Timestamp Timezone' : 'পেমেন্ট টাইমজোন'}
+            </p>
+            <select
+              value={timeZonePref}
+              onChange={(e) => {
+                const updated: CenterSettings = { ...data.settings, timeZone: e.target.value };
+                setForm((prev) => ({ ...prev, timeZone: e.target.value }));
+                onUpdateSettings(updated);
+                onToast(
+                  lang === 'en' ? 'Timezone updated' : 'টাইমজোন সংরক্ষিত হয়েছে'
+                );
+              }}
+              className="w-full min-h-[40px] px-3 rounded-xl border border-[#DCE6E1] bg-white text-xs font-semibold text-[#11221B]"
+            >
+              <option value="Asia/Dhaka">Asia/Dhaka (Bangladesh UTC+6)</option>
+              <option value="device">
+                {lang === 'en' ? `Device Local (${deviceTz})` : `ডিভাইস লোকাল (${deviceTz})`}
+              </option>
+            </select>
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#445C53] mb-1.5">
+              {lang === 'en' ? 'Time Format' : 'সময়ের ফরম্যাট'}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {(['12h', '24h'] as const).map((fmt) => {
+                const active = timeFormatPref === fmt;
+                return (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() => {
+                      const updated: CenterSettings = { ...data.settings, timeFormat: fmt };
+                      setForm((prev) => ({ ...prev, timeFormat: fmt }));
+                      onUpdateSettings(updated);
+                      onToast(
+                        lang === 'en'
+                          ? `Time format set to ${fmt}`
+                          : `সময়ের ফরম্যাট ${fmt === '12h' ? '১২-ঘণ্টা' : '২৪-ঘণ্টা'} করা হয়েছে`
+                      );
+                    }}
+                    className={`min-h-[40px] rounded-xl border text-xs font-bold cursor-pointer ${
+                      active
+                        ? 'bg-[#E3F2EC] border-[#0F6B50] text-[#0B533E]'
+                        : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53]'
+                    }`}
+                  >
+                    {fmt === '12h' ? '12-Hour (AM/PM)' : '24-Hour'}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Isolated Teacher Accounts Switcher */}
       <section className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="text-base font-bold text-[#11221B]">শিক্ষক অ্যাকাউন্ট</h2>
             <p className="text-xs text-[#687E76] mt-0.5">
               প্রত্যেক শিক্ষকের শিক্ষার্থী, ব্যাচ ও বেতন হিসাব আলাদাভাবে সংরক্ষিত থাকে।
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setNewTeacherOpen((prev) => !prev)}
-            className="min-h-[38px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            নতুন শিক্ষক
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="min-h-[38px] px-3 rounded-xl border border-[#DCE6E1] bg-white hover:bg-[#F4F7F5] text-[#445C53] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                {lang === 'en' ? 'Log Out' : 'লগআউট'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setNewTeacherOpen((prev) => !prev)}
+              className="min-h-[38px] px-3 rounded-xl bg-[#E3F2EC] text-[#0B533E] hover:bg-[#D5EBE2] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              নতুন শিক্ষক
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1105,70 +1108,42 @@ export function MoreView({
         </div>
       </div>
 
-      {/* About & In-Place Update Section — BatchFee */}
-      <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-center gap-3.5">
+      {/* Compact About Footer */}
+      <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
           <img
             src="/batchfee-logo.png"
             alt={APP_NAME_EN}
-            className="w-14 h-14 rounded-2xl object-contain shrink-0"
+            className="w-12 h-12 rounded-2xl object-contain shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-base font-bold text-[#11221B]">
+            <p className="text-sm font-bold text-[#11221B]">
               Batch<span className="text-[#F97316]">Fee</span>
             </p>
             <p className="text-xs text-[#687E76] mt-0.5">
-              Smart Fee Management · সংস্করণ {installedVersion}
-              {installedBuild ? ` (Build ${installedBuild})` : ''}
+              Smart Fee Management · v{resolvedUpdateState.installedVersion}
+              {resolvedUpdateState.installedBuild ? ` (Build ${resolvedUpdateState.installedBuild})` : ''}
             </p>
             <p className="text-[11px] text-[#0F6B50] font-medium mt-0.5">
-              সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।
+              অফলাইন-ফার্স্ট: সকল তথ্য আপনার ডিভাইসেই নিরাপদে সংরক্ষিত থাকে।
             </p>
           </div>
         </div>
-
-        <div className="pt-3 border-t border-[#EAF2EE] space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-[#445C53]">
-              আপডেট করলে পুরোনো অ্যাপ মুছতে হবে না—সব ডেটা অক্ষত থাকবে।
-            </p>
-            <button
-              type="button"
-              onClick={handleCheckForUpdate}
-              disabled={updateChecking}
-              className="min-h-[38px] px-3.5 rounded-xl bg-[#E3F2EC] hover:bg-[#D4EAE1] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${updateChecking ? 'animate-spin' : ''}`} />
-              {updateChecking ? 'চেক হচ্ছে...' : 'আপডেট চেক করুন'}
-            </button>
-          </div>
-
-          {updateInfo.status !== 'idle' && (
-            <div
-              className={`rounded-xl p-3 text-xs flex flex-wrap items-center justify-between gap-2 border ${
-                updateInfo.status === 'available'
-                  ? 'bg-[#FFF2E6] border-[#F97316]/40 text-[#9A3412]'
-                  : updateInfo.status === 'latest'
-                  ? 'bg-[#E3F2EC] border-[#0F6B50]/25 text-[#0B533E]'
-                  : 'bg-[#F4F7F5] border-[#DCE6E1] text-[#445C53]'
-              }`}
-            >
-              <span className="font-medium">{updateInfo.message}</span>
-              {updateInfo.status === 'available' && updateInfo.downloadUrl && (
-                <a
-                  href={updateInfo.downloadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[34px] px-3 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  আপডেট ডাউনলোড
-                </a>
-              )}
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={() => setPrivacyOpen(true)}
+          className="min-h-[38px] px-3.5 rounded-xl bg-[#E3F2EC] hover:bg-[#D4EAE1] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+        >
+          <ShieldCheck className="w-4 h-4" />
+          {lang === 'en' ? 'Privacy Policy' : 'গোপনীয়তা নীতি'}
+        </button>
       </div>
+
+      <PrivacyPolicyModal
+        open={privacyOpen}
+        language={lang}
+        onClose={() => setPrivacyOpen(false)}
+      />
 
       {confirmRollover && (
         <ConfirmDialog

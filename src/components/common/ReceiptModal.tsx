@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { CenterSettings, PaymentRecord, Student, StudentLedgerSummary } from '../../types';
 import { formatCurrency, getMethodDisplayBn } from '../../utils/coachingLogic';
 import { formatMonthLabelBn } from '../../data/coachingData';
+import { formatPaymentTimestampDisplay } from '../../utils/dateSystem';
 
 interface ReceiptModalProps {
   receipt: PaymentRecord;
@@ -23,6 +24,9 @@ export function ReceiptModal({
 }: ReceiptModalProps) {
   const [copied, setCopied] = useState(false);
   const methodDisplay = getMethodDisplayBn(receipt.method, receipt.mobileProvider);
+  const lang = settings.language === 'en' ? 'en' : 'bn';
+  const timeFmt = settings.timeFormat === '24h' ? '24h' : '12h';
+  const ts = formatPaymentTimestampDisplay(receipt, lang, timeFmt);
 
   const shareText = [
     settings.centerName,
@@ -36,7 +40,11 @@ export function ReceiptModal({
     receipt.creditUsed ? `ক্রেডিট সমন্বয়: ${formatCurrency(receipt.creditUsed)}` : '',
     receipt.transactionId ? `External Trx ID: ${receipt.transactionId}` : '',
     receipt.note ? `রেফারেন্স/নোট: ${receipt.note}` : '',
-    `তারিখ: ${receipt.dateLabel}`,
+    `তারিখ: ${ts.dateText}${ts.weekdayText ? ` (${ts.weekdayText})` : ''}`,
+    ts.hasExactTime ? `সময়: ${ts.timeText}${receipt.recordedTimeZone ? ` (${receipt.recordedTimeZone})` : ''}` : '',
+    receipt.isHistoricalEntry && ts.recordedText
+      ? `এন্ট্রি সময় (Recorded At): ${ts.recordedText}`
+      : '',
     ledger
       ? `বেতন বকেয়া: ${formatCurrency(ledger.totalTuitionDue)} | অন্যান্য ফি বকেয়া: ${formatCurrency(ledger.otherFeesDue)}${ledger.creditBalance > 0 ? ` | ক্রেডিট: ${formatCurrency(ledger.creditBalance)}` : ''}`
       : '',
@@ -190,11 +198,33 @@ export function ReceiptModal({
               </div>
             )}
             <div className="flex justify-between gap-3">
-              <span className="text-[#687E76]">তারিখ</span>
+              <span className="text-[#687E76]">তারিখ ও বার</span>
               <span className="font-medium text-[#11221B] font-mono text-right">
-                {receipt.dateLabel}
+                {ts.dateText}
+                {ts.weekdayText ? ` · ${ts.weekdayText}` : ''}
               </span>
             </div>
+            {ts.hasExactTime && (
+              <div className="flex justify-between gap-3">
+                <span className="text-[#687E76]">সময়</span>
+                <span className="font-semibold text-[#0B533E] font-mono text-right">
+                  {ts.timeText}
+                  {receipt.recordedTimeZone ? (
+                    <span className="block text-[10px] font-normal text-[#687E76]">
+                      {receipt.recordedTimeZone}
+                    </span>
+                  ) : null}
+                </span>
+              </div>
+            )}
+            {receipt.isHistoricalEntry && ts.recordedText && (
+              <div className="flex justify-between gap-3 text-xs bg-[#FFF2E6] rounded-lg px-2.5 py-1.5">
+                <span className="font-semibold text-[#9A3412]">এন্ট্রি রেকর্ড সময়</span>
+                <span className="font-mono font-bold text-[#9A3412] text-right">
+                  {ts.recordedText}
+                </span>
+              </div>
+            )}
             {receipt.note && (
               <div className="flex justify-between gap-3">
                 <span className="text-[#687E76]">রেফারেন্স / নোট</span>

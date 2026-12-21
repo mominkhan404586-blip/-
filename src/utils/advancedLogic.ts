@@ -26,6 +26,11 @@ import {
   sumEnrollmentFees,
 } from './coachingLogic';
 import type { PeriodFinancialSummary } from './coachingLogic';
+import {
+  formatDateDDMMYYYY,
+  formatPaymentTimestampDisplay,
+  getWeekdayNames,
+} from './dateSystem';
 
 function isActiveRec(record?: { status?: string } | null): boolean {
   return Boolean(record && record.status !== 'voided');
@@ -490,8 +495,13 @@ function csvCell(v: string | number): string {
 }
 
 export function exportMonthlyReportCSV(data: AppData, monthKey: string): string {
+  const lang = data.settings.language === 'en' ? 'en' : 'bn';
+  const tf = data.settings.timeFormat === '24h' ? '24h' : '12h';
   const headers = [
-    'তারিখ',
+    'তারিখ (DD-MM-YYYY)',
+    'বার',
+    'সময়',
+    'এন্ট্রি সময়',
     'ধরন',
     'TXN ID / রশিদ নং',
     'শিক্ষার্থী / বিবরণ',
@@ -503,70 +513,98 @@ export function exportMonthlyReportCSV(data: AppData, monthKey: string): string 
     'নোট',
   ];
 
-  const rows: (string | number)[][] = [];
+  const rows: { sortKey: string; cols: (string | number)[] }[] = [];
   for (const p of data.payments) {
     if (!isActiveRec(p) || p.dateISO.slice(0, 7) !== monthKey) continue;
-    rows.push([
-      p.dateISO,
-      p.feeType === 'tuition' ? 'বেতন আদায়' : 'অন্যান্য ফি',
-      p.systemTransactionId || p.receiptNo,
-      p.studentNameSnapshot,
-      p.categoryLabel,
-      p.monthLabel,
-      p.amount,
-      0,
-      p.method === 'cash' ? 'Cash' : p.mobileProvider || 'Mobile Banking',
-      p.note || '',
-    ]);
+    const ts = formatPaymentTimestampDisplay(p, lang, tf);
+    rows.push({
+      sortKey: `${p.dateISO}T${p.paymentTime24 || '00:00:00'}`,
+      cols: [
+        ts.dateText,
+        ts.weekdayText,
+        ts.timeText || '-',
+        ts.recordedText || '-',
+        p.feeType === 'tuition' ? 'বেতন আদায়' : 'অন্যান্য ফি',
+        p.systemTransactionId || p.receiptNo,
+        p.studentNameSnapshot,
+        p.categoryLabel,
+        p.monthLabel,
+        p.amount,
+        0,
+        p.method === 'cash' ? 'Cash' : p.mobileProvider || 'Mobile Banking',
+        p.note || '',
+      ],
+    });
   }
   for (const inc of data.incomes || []) {
     if (!isActiveRec(inc) || inc.dateISO.slice(0, 7) !== monthKey) continue;
-    rows.push([
-      inc.dateISO,
-      'অন্যান্য আয়',
-      inc.id,
-      inc.title,
-      inc.category,
-      formatMonthLabelBn(monthKey),
-      inc.amount,
-      0,
-      inc.method === 'cash' ? 'Cash' : inc.mobileProvider || 'Mobile Banking',
-      inc.note || '',
-    ]);
+    const wk = getWeekdayNames(inc.dateISO);
+    rows.push({
+      sortKey: `${inc.dateISO}T00:00:00`,
+      cols: [
+        formatDateDDMMYYYY(inc.dateISO),
+        lang === 'en' ? wk.weekdayEn : wk.weekdayBn,
+        '-',
+        '-',
+        'অন্যান্য আয়',
+        inc.id,
+        inc.title,
+        inc.category,
+        formatMonthLabelBn(monthKey),
+        inc.amount,
+        0,
+        inc.method === 'cash' ? 'Cash' : inc.mobileProvider || 'Mobile Banking',
+        inc.note || '',
+      ],
+    });
   }
   for (const exp of data.expenses) {
     if (!isActiveRec(exp) || exp.dateISO.slice(0, 7) !== monthKey) continue;
-    rows.push([
-      exp.dateISO,
-      'ব্যয়',
-      exp.id,
-      exp.title,
-      exp.category,
-      formatMonthLabelBn(monthKey),
-      0,
-      exp.amount,
-      exp.method === 'cash' ? 'Cash' : exp.mobileProvider || 'Mobile Banking',
-      exp.note || '',
-    ]);
+    const wk = getWeekdayNames(exp.dateISO);
+    rows.push({
+      sortKey: `${exp.dateISO}T00:00:00`,
+      cols: [
+        formatDateDDMMYYYY(exp.dateISO),
+        lang === 'en' ? wk.weekdayEn : wk.weekdayBn,
+        '-',
+        '-',
+        'ব্যয়',
+        exp.id,
+        exp.title,
+        exp.category,
+        formatMonthLabelBn(monthKey),
+        0,
+        exp.amount,
+        exp.method === 'cash' ? 'Cash' : exp.mobileProvider || 'Mobile Banking',
+        exp.note || '',
+      ],
+    });
   }
   for (const rf of data.refunds || []) {
     if (!isActiveRec(rf) || rf.dateISO.slice(0, 7) !== monthKey) continue;
-    rows.push([
-      rf.dateISO,
-      'রিফান্ড',
-      rf.id,
-      rf.studentNameSnapshot,
-      rf.reason,
-      formatMonthLabelBn(monthKey),
-      0,
-      rf.amount,
-      rf.method === 'cash' ? 'Cash' : rf.mobileProvider || 'Mobile Banking',
-      rf.note || '',
-    ]);
+    const wk = getWeekdayNames(rf.dateISO);
+    rows.push({
+      sortKey: `${rf.dateISO}T00:00:00`,
+      cols: [
+        formatDateDDMMYYYY(rf.dateISO),
+        lang === 'en' ? wk.weekdayEn : wk.weekdayBn,
+        '-',
+        '-',
+        'রিফান্ড',
+        rf.id,
+        rf.studentNameSnapshot,
+        rf.reason,
+        formatMonthLabelBn(monthKey),
+        0,
+        rf.amount,
+        rf.method === 'cash' ? 'Cash' : rf.mobileProvider || 'Mobile Banking',
+        rf.note || '',
+      ],
+    });
   }
 
-  rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-  return '\uFEFF' + [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+  rows.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+  return '\uFEFF' + [headers, ...rows.map((r) => r.cols)].map((r) => r.map(csvCell).join(',')).join('\n');
 }
 
 // ============================================================

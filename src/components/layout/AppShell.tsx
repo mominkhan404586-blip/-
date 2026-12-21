@@ -19,6 +19,7 @@ interface AppShellProps {
   activeTab: NavTab;
   onTabChange: (tab: NavTab) => void;
   notificationCount: number;
+  updateAvailable?: boolean;
   onOpenNotifications: () => void;
   children: ReactNode;
 }
@@ -28,6 +29,7 @@ export function AppShell({
   activeTab,
   onTabChange,
   notificationCount,
+  updateAvailable = false,
   onOpenNotifications,
   children,
 }: AppShellProps) {
@@ -94,8 +96,21 @@ export function AppShell({
                     : 'text-[#445C53] hover:bg-[#F4F7F5] font-medium'
                 }`}
               >
-                <Icon className="w-5 h-5 shrink-0" strokeWidth={active ? 2.4 : 1.9} />
-                <span className="whitespace-nowrap">{item.label}</span>
+                <span className="relative shrink-0">
+                  <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
+                  {item.id === 'more' && updateAvailable && (
+                    <span
+                      aria-label="Update available"
+                      className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#F97316] ring-2 ring-white"
+                    />
+                  )}
+                </span>
+                <span className="whitespace-nowrap flex-1 text-left">{item.label}</span>
+                {item.id === 'more' && updateAvailable && (
+                  <span className="px-1.5 py-0.5 rounded-md bg-[#F97316] text-white text-[10px] font-bold">
+                    {lang === 'en' ? 'NEW' : 'আপডেট'}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -191,11 +206,17 @@ export function AppShell({
               className="flex flex-col items-center justify-center min-h-[54px] gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F6B50] rounded-xl"
             >
               <span
-                className={`flex items-center justify-center w-14 h-7 rounded-full transition-colors duration-150 ${
+                className={`relative flex items-center justify-center w-14 h-7 rounded-full transition-colors duration-150 ${
                   active ? 'bg-[#E3F2EC] text-[#0B533E]' : 'text-[#687E76]'
                 }`}
               >
                 <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
+                {item.id === 'more' && updateAvailable && (
+                  <span
+                    aria-label="Update available"
+                    className="absolute top-0.5 right-3 w-2.5 h-2.5 rounded-full bg-[#F97316] ring-2 ring-white"
+                  />
+                )}
               </span>
               <span
                 className={`text-[11px] leading-none whitespace-nowrap ${

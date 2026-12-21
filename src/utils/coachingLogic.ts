@@ -9,6 +9,8 @@ import {
   shiftMonthKey,
 } from '../data/coachingData';
 import {
+  DEFAULT_PREFERRED_TIMEZONE,
+  capturePaymentTimestamp,
   formatDateLocalized,
   getLocalDateISO,
   getLocalDateTimeISO,
@@ -971,6 +973,17 @@ export function recordPayment(
     });
   }
 
+  const isHistorical = Boolean(input.isHistoricalEntry);
+  const preferredTz = data.settings.timeZone || DEFAULT_PREFERRED_TIMEZONE;
+  const captured = capturePaymentTimestamp(
+    new Date(),
+    preferredTz,
+    isHistorical
+      ? input.actualPaymentDateISO || input.dateISO
+      : input.dateISO || undefined
+  );
+  const effectiveDateISO = captured.dateISO;
+
   const receipt: PaymentRecord = {
     id: paymentId,
     systemTransactionId,
@@ -979,8 +992,20 @@ export function recordPayment(
     studentNameSnapshot: student.name,
     batchNameSnapshot: getStudentBatchNames(data.batches, student),
     amount,
-    dateISO: input.dateISO,
-    dateLabel: formatDateBn(input.dateISO),
+    dateISO: effectiveDateISO,
+    dateLabel: formatDateBn(effectiveDateISO),
+    paymentDateFormatted: captured.paymentDateFormatted,
+    paymentTimeLabel: captured.paymentTimeLabel,
+    paymentTime24: captured.paymentTime24,
+    paymentWeekdayEn: captured.paymentWeekdayEn,
+    paymentWeekdayBn: captured.paymentWeekdayBn,
+    paymentTimestampISO: captured.paymentTimestampISO,
+    recordedAtISO: captured.recordedAtISO,
+    recordedTimeZone: captured.recordedTimeZone,
+    isHistoricalEntry: isHistorical || undefined,
+    actualPaymentDateISO: isHistorical
+      ? input.actualPaymentDateISO || effectiveDateISO
+      : undefined,
     monthLabel: resolvedMonthLabel,
     forMonthKey: resolvedMonthKey,
     forMonthKeys: resolvedMonthKeys.length > 1 ? resolvedMonthKeys : undefined,
@@ -1788,6 +1813,11 @@ export function parseAndValidateBackup(raw: string): {
         rawSettings.themeMode === 'system'
           ? rawSettings.themeMode
           : 'light',
+      timeZone:
+        typeof rawSettings.timeZone === 'string' && rawSettings.timeZone.trim()
+          ? rawSettings.timeZone.trim()
+          : DEFAULT_PREFERRED_TIMEZONE,
+      timeFormat: rawSettings.timeFormat === '24h' ? '24h' : '12h',
       receiptNote: String(rawSettings.receiptNote || ''),
       smsTemplate:
         typeof rawSettings.smsTemplate === 'string' && rawSettings.smsTemplate.trim()
@@ -2005,6 +2035,27 @@ export function parseAndValidateBackup(raw: string): {
           amount: Number(p.amount) || 0,
           dateISO: String(p.dateISO || getTodayISO()),
           dateLabel: String(p.dateLabel || formatDateBn(String(p.dateISO || getTodayISO()))),
+          paymentDateFormatted:
+            typeof p.paymentDateFormatted === 'string' ? p.paymentDateFormatted : undefined,
+          paymentTimeLabel:
+            typeof p.paymentTimeLabel === 'string' ? p.paymentTimeLabel : undefined,
+          paymentTime24: typeof p.paymentTime24 === 'string' ? p.paymentTime24 : undefined,
+          paymentWeekdayEn:
+            typeof p.paymentWeekdayEn === 'string' ? p.paymentWeekdayEn : undefined,
+          paymentWeekdayBn:
+            typeof p.paymentWeekdayBn === 'string' ? p.paymentWeekdayBn : undefined,
+          paymentTimestampISO:
+            typeof p.paymentTimestampISO === 'string' ? p.paymentTimestampISO : undefined,
+          recordedAtISO: typeof p.recordedAtISO === 'string' ? p.recordedAtISO : undefined,
+          recordedTimeZone:
+            typeof p.recordedTimeZone === 'string' ? p.recordedTimeZone : undefined,
+          isHistoricalEntry:
+            typeof p.isHistoricalEntry === 'boolean' ? p.isHistoricalEntry : undefined,
+          actualPaymentDateISO:
+            typeof p.actualPaymentDateISO === 'string' ? p.actualPaymentDateISO : undefined,
+          correctionHistory: Array.isArray(p.correctionHistory)
+            ? (p.correctionHistory as PaymentRecord['correctionHistory'])
+            : undefined,
           monthLabel: String(p.monthLabel || settings.activeMonthLabel),
           forMonthKey:
             typeof p.forMonthKey === 'string' && /^\d{4}-\d{2}$/.test(p.forMonthKey)

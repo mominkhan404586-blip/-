@@ -32,6 +32,7 @@ import {
   isBatchActive,
 } from '../../utils/coachingLogic';
 import { isActiveRecord } from '../../utils/financeOperations';
+import { formatPaymentTimestampDisplay } from '../../utils/dateSystem';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { VoidReasonDialog } from '../common/VoidReasonDialog';
 
@@ -792,7 +793,20 @@ export function StudentProfileView({
                         </div>
                         <p className="text-xs text-[#687E76] flex flex-wrap items-center gap-x-1.5 font-mono">
                           <Calendar className="w-3 h-3 shrink-0" />
-                          <span>{pay.dateLabel}</span>
+                          <span>
+                            {
+                              formatPaymentTimestampDisplay(
+                                pay,
+                                data.settings.language === 'en' ? 'en' : 'bn',
+                                data.settings.timeFormat === '24h' ? '24h' : '12h'
+                              ).fullText
+                            }
+                          </span>
+                          {pay.isHistoricalEntry && (
+                            <span className="px-1 py-0.5 rounded bg-[#FFF2E6] text-[#9A3412] text-[9px] font-bold">
+                              ঐতিহাসিক/সংশোধিত
+                            </span>
+                          )}
                           <span>· {pay.monthLabel}</span>
                           {pay.systemTransactionId && (
                             <span className="font-bold text-[#0B533E]">· {pay.systemTransactionId}</span>

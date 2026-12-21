@@ -1,6 +1,7 @@
 import {
   Ban,
   ChevronDown,
+  Clock,
   CreditCard,
   Download,
   FileSpreadsheet,
@@ -12,6 +13,10 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import {
+  capturePaymentTimestamp,
+  formatPaymentTimestampDisplay,
+} from '../../utils/dateSystem';
 import { useEffect, useMemo, useState } from 'react';
 import {
   MOBILE_PROVIDERS,
@@ -312,6 +317,7 @@ export function AccountsView({
   const [mobileProvider, setMobileProvider] = useState<MobileProvider>('bKash');
   const [transactionId, setTransactionId] = useState('');
   const [dateISO, setDateISO] = useState(getTodayISO());
+  const [isHistoricalEntry, setIsHistoricalEntry] = useState(false);
   const [note, setNote] = useState('');
   const [payError, setPayError] = useState<string | null>(null);
   const [editingPayment, setEditingPayment] = useState<PaymentRecord | null>(null);
@@ -479,12 +485,16 @@ export function AccountsView({
         method,
         mobileProvider: method === 'mobile_banking' ? mobileProvider : undefined,
         transactionId: method === 'mobile_banking' ? transactionId : undefined,
-        dateISO,
+        dateISO: isHistoricalEntry ? dateISO : capturePaymentTimestamp(new Date(), data.settings.timeZone).dateISO,
+        isHistoricalEntry: isHistoricalEntry || undefined,
+        actualPaymentDateISO: isHistoricalEntry ? dateISO : undefined,
         note,
       });
       setAmount('');
       setTransactionId('');
       setNote('');
+      setIsHistoricalEntry(false);
+      setDateISO(getTodayISO());
       setSelectedMonthKeys([activeMonthKey]);
       setSelectedMonthKey(activeMonthKey);
       setFormIdempotencyKey(generateIdempotencyKey());
@@ -653,17 +663,48 @@ export function AccountsView({
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="pay-date" className="text-xs font-semibold text-[#445C53]">
-                  তারিখ
-                </label>
-                <input
-                  id="pay-date"
-                  type="date"
-                  value={dateISO}
-                  onChange={(e) => setDateISO(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE6E1] text-xs sm:text-sm font-mono text-[#11221B] outline-none focus:border-[#0F6B50]"
-                />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="pay-date" className="text-xs font-semibold text-[#445C53] flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-[#0F6B50]" />
+                    {isHistoricalEntry ? 'প্রকৃত পেমেন্ট তারিখ' : 'স্বয়ংক্রিয় তারিখ ও সময়'}
+                  </label>
+                  <label className="inline-flex items-center gap-1 text-[10px] font-bold text-[#687E76] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isHistoricalEntry}
+                      onChange={(e) => {
+                        setIsHistoricalEntry(e.target.checked);
+                        if (!e.target.checked) setDateISO(getTodayISO());
+                      }}
+                      className="w-3.5 h-3.5 accent-[#F97316]"
+                    />
+                    পুরোনো এন্ট্রি
+                  </label>
+                </div>
+                {isHistoricalEntry ? (
+                  <input
+                    id="pay-date"
+                    type="date"
+                    value={dateISO}
+                    onChange={(e) => setDateISO(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-xl border border-[#F97316] bg-[#FFF2E6]/60 text-xs sm:text-sm font-mono text-[#11221B] outline-none"
+                  />
+                ) : (
+                  (() => {
+                    const live = capturePaymentTimestamp(new Date(), data.settings.timeZone);
+                    const lang = data.settings.language === 'en' ? 'en' : 'bn';
+                    const timeFmt = data.settings.timeFormat === '24h' ? '24h' : '12h';
+                    const timeText = timeFmt === '24h' ? live.paymentTime24.slice(0, 5) : live.paymentTimeLabel;
+                    const dayText = lang === 'en' ? live.paymentWeekdayEn : live.paymentWeekdayBn;
+                    return (
+                      <div className="w-full min-h-[44px] px-3 rounded-xl border border-[#DCE6E1] bg-[#F4F7F5] flex items-center justify-between gap-2 text-xs font-mono text-[#0B533E] font-bold">
+                        <span>{live.paymentDateFormatted} · {dayText}</span>
+                        <span>{timeText}</span>
+                      </div>
+                    );
+                  })()
+                )}
               </div>
             </div>
 
@@ -1084,9 +1125,24 @@ export function AccountsView({
                           {p.categoryLabel} · {getShortMethodBn(p.method, p.mobileProvider)}
                           {p.transactionId ? ` · ${p.transactionId}` : ''}
                         </p>
-                        <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
-                          {p.receiptNo}
-                          {p.systemTransactionId ? ` · ${p.systemTransactionId}` : ''} · {p.dateLabel}
+                        <p className="text-[11px] text-[#687E76] font-mono mt-0.5 flex flex-wrap items-center gap-x-1">
+                          <span>{p.receiptNo}</span>
+                          {p.systemTransactionId ? <span>· {p.systemTransactionId}</span> : null}
+                          <span>
+                            ·{' '}
+                            {
+                              formatPaymentTimestampDisplay(
+                                p,
+                                data.settings.language === 'en' ? 'en' : 'bn',
+                                data.settings.timeFormat === '24h' ? '24h' : '12h'
+                              ).fullText
+                            }
+                          </span>
+                          {p.isHistoricalEntry && (
+                            <span className="px-1 py-0.5 rounded bg-[#FFF2E6] text-[#9A3412] text-[9px] font-bold">
+                              ঐতিহাসিক
+                            </span>
+                          )}
                         </p>
                         {p.creditAdded && p.creditAdded > 0 && !isVoided && (
                           <p className="text-[10px] font-bold text-[#0F6B50] mt-0.5">
@@ -1599,9 +1655,24 @@ export function AccountsView({
                           {p.transactionId ? ` · Trx: ${p.transactionId}` : ''}
                           {p.note ? ` · ${p.note}` : ''}
                         </p>
-                        <p className="text-[11px] text-[#687E76] font-mono mt-0.5">
-                          {p.receiptNo}
-                          {p.systemTransactionId ? ` · ${p.systemTransactionId}` : ''} · {p.dateLabel}
+                        <p className="text-[11px] text-[#687E76] font-mono mt-0.5 flex flex-wrap items-center gap-x-1">
+                          <span>{p.receiptNo}</span>
+                          {p.systemTransactionId ? <span>· {p.systemTransactionId}</span> : null}
+                          <span>
+                            ·{' '}
+                            {
+                              formatPaymentTimestampDisplay(
+                                p,
+                                data.settings.language === 'en' ? 'en' : 'bn',
+                                data.settings.timeFormat === '24h' ? '24h' : '12h'
+                              ).fullText
+                            }
+                          </span>
+                          {p.isHistoricalEntry && (
+                            <span className="px-1 py-0.5 rounded bg-[#FFF2E6] text-[#9A3412] text-[9px] font-bold">
+                              ঐতিহাসিক
+                            </span>
+                          )}
                         </p>
                         {isVoided && p.voidReason && (
                           <p className="text-[11px] text-[#B91C1C] mt-0.5">
