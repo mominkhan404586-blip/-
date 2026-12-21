@@ -4,20 +4,118 @@ on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      build_mode:
+        description: 'APK build mode (auto uses release secrets when configured)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - debug
+          - release
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: batchfee-android-release-${{ github.ref }}
-  cancel-in-progress: true
+  group: batchfee-android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
-  build-and-release:
-    name: Build BatchFee.apk & Publish Release
+  validate:
+    name: Validate Code, Tests & Web Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Cache npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: batchfee-npm-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'bun.lock') }}
+          restore-keys: |
+            batchfee-npm-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps --no-audit --no-fund
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
+
+      - name: Run unit tests
+        run: npx tsx --test src/utils/*.test.ts
+
+      - name: Run TypeScript type check
+        run: npm run lint
+
+      - name: Verify Android-safe web build
+        env:
+          CAPACITOR_BUILD: 'true'
+        run: |
+          mkdir -p "${RUNNER_TEMP}/validate-logs"
+          set -o pipefail
+          npm run build 2>&1 | tee "${RUNNER_TEMP}/validate-logs/web-build.log"
+          rm -rf dist/assets/aistudio
+          test -f dist/index.html
+          test -f dist/privacy-policy.html
+          test ! -f dist/sw.js
+          if grep -q "registerSW.js" dist/index.html; then
+            echo "ERROR: registerSW.js must not be injected in Android APK"
+            exit 1
+          fi
+          if grep -rnE "addListener\([^)]*\)\.then\(" dist/assets/*.js 2>/dev/null; then
+            echo "ERROR: Unsafe addListener(...).then( detected in Android bundle"
+            exit 1
+          fi
+
+      - name: Verify Android & Capacitor project files
+        run: |
+          test -f capacitor.config.json
+          test -f android/gradlew
+          test -f android/build.gradle
+          test -f android/app/build.gradle
+          test -f android/gradle/wrapper/gradle-wrapper.properties
+          grep -q '"appId": "com.hishabi.app"' capacitor.config.json
+          grep -q 'applicationId "com.hishabi.app"' android/app/build.gradle
+
+      - name: Upload validation diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BatchFee-validate-logs-run-${{ github.run_number }}
+          path: ${{ runner.temp }}/validate-logs
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build-apk:
+    name: Build & Verify BatchFee APK
+    needs: validate
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      version_name: ${{ steps.build_meta.outputs.version_name }}
+      version_code: ${{ steps.build_meta.outputs.version_code }}
+      mode: ${{ steps.build_meta.outputs.mode }}
+      artifact_name: ${{ steps.build_meta.outputs.artifact_name }}
+      versioned_apk: ${{ steps.build_meta.outputs.versioned_apk }}
+      sha256: ${{ steps.verify_apk.outputs.sha256 }}
+      apk_size: ${{ steps.verify_apk.outputs.apk_size }}
 
     steps:
       - name: Checkout repository
@@ -35,6 +133,30 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Cache npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: batchfee-npm-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'bun.lock') }}
+          restore-keys: |
+            batchfee-npm-${{ runner.os }}-
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: batchfee-gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            batchfee-gradle-${{ runner.os }}-
+
+      - name: Restore persistent debug keystore fallback
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: batchfee-debug-keystore-v1
+
       - name: Configure pre-installed Android SDK
         run: |
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -46,7 +168,6 @@ jobs:
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
 
-          # Ensure licenses are accepted and required SDK 35 components exist
           SDKMANAGER=""
           if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
             SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
@@ -88,6 +209,7 @@ jobs:
           npm run build
           rm -rf dist/assets/aistudio
           test -f dist/index.html
+          test -f dist/privacy-policy.html
           if grep -q "registerSW.js" dist/index.html; then
             echo "ERROR: registerSW.js must not be injected in Android APK"
             exit 1
@@ -99,12 +221,6 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           chmod +x android/gradlew
 
-      - name: Restore persistent debug keystore fallback
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: batchfee-debug-keystore-v1
-
       - name: Prepare signing and version metadata
         id: build_meta
         env:
@@ -112,72 +228,228 @@ jobs:
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REQUESTED_MODE: ${{ github.event.inputs.build_mode || 'auto' }}
         run: |
           VER_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VER_NAME="1.0.${GITHUB_RUN_NUMBER}"
-          echo "version_code=${VER_CODE}" >> "$GITHUB_OUTPUT"
-          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RAW_TAG="${GITHUB_REF_NAME#v}"
+            if [[ "$RAW_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              VER_NAME="$RAW_TAG"
+            else
+              VER_NAME="1.0.${GITHUB_RUN_NUMBER}"
+            fi
+          else
+            VER_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          fi
 
+          HAS_SECRETS="false"
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            HAS_SECRETS="true"
+          fi
+
+          if [ "$REQUESTED_MODE" = "release" ] && [ "$HAS_SECRETS" != "true" ]; then
+            echo "ERROR: Release build requested, but ANDROID_KEYSTORE_BASE64/PASSWORD/ALIAS/KEY_PASSWORD secrets are not fully configured."
+            exit 1
+          fi
+
+          if [ "$REQUESTED_MODE" != "debug" ] && [ "$HAS_SECRETS" = "true" ]; then
             echo "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/batchfee-release.jks"
-            echo "mode=release" >> "$GITHUB_OUTPUT"
+            MODE="release"
             echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/batchfee-release.jks" >> "$GITHUB_ENV"
             echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
             echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
             echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
-            echo "Using permanent release keystore for seamless in-place updates (v${VER_NAME} / code ${VER_CODE})."
+            echo "Using permanent release keystore for signed APK (v${VER_NAME} / code ${VER_CODE})."
           else
-            echo "mode=debug" >> "$GITHUB_OUTPUT"
-            echo "Release keystore secrets not set yet; using cached debug keystore so updates stay compatible (v${VER_NAME} / code ${VER_CODE})."
+            MODE="debug"
+            echo "Using cached debug keystore for installable APK (v${VER_NAME} / code ${VER_CODE})."
           fi
+
+          VERSIONED_APK="BatchFee-v${VER_NAME}-b${VER_CODE}-${MODE}.apk"
+          ARTIFACT_NAME="BatchFee-v${VER_NAME}-build-${VER_CODE}-${MODE}-APK"
+          echo "version_code=${VER_CODE}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "versioned_apk=${VERSIONED_APK}" >> "$GITHUB_OUTPUT"
+          echo "artifact_name=${ARTIFACT_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Build installable BatchFee APK
         working-directory: android
         run: |
+          mkdir -p "${RUNNER_TEMP}/build-logs"
           VER_CODE="${{ steps.build_meta.outputs.version_code }}"
           VER_NAME="${{ steps.build_meta.outputs.version_name }}"
+          set -o pipefail
           if [ "${{ steps.build_meta.outputs.mode }}" = "release" ]; then
-            ./gradlew assembleRelease -PbatchfeeVersionCode="${VER_CODE}" -PbatchfeeVersionName="${VER_NAME}" --no-daemon --stacktrace
+            ./gradlew assembleRelease -PbatchfeeVersionCode="${VER_CODE}" -PbatchfeeVersionName="${VER_NAME}" --no-daemon --stacktrace 2>&1 | tee "${RUNNER_TEMP}/build-logs/gradle-build.log"
           else
-            ./gradlew assembleDebug -PbatchfeeVersionCode="${VER_CODE}" -PbatchfeeVersionName="${VER_NAME}" --no-daemon --stacktrace
+            ./gradlew assembleDebug -PbatchfeeVersionCode="${VER_CODE}" -PbatchfeeVersionName="${VER_NAME}" --no-daemon --stacktrace 2>&1 | tee "${RUNNER_TEMP}/build-logs/gradle-build.log"
           fi
 
-      - name: Package BatchFee.apk
+      - name: Clean up temporary release keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/batchfee-release.jks"
+
+      - name: Verify APK integrity and prepare outputs
+        id: verify_apk
         run: |
           mkdir -p release-output
-          if [ "${{ steps.build_meta.outputs.mode }}" = "release" ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk release-output/BatchFee.apk
+          MODE="${{ steps.build_meta.outputs.mode }}"
+          VERSIONED_APK="${{ steps.build_meta.outputs.versioned_apk }}"
+          if [ "$MODE" = "release" ]; then
+            SRC_APK="android/app/build/outputs/apk/release/app-release.apk"
           else
-            cp android/app/build/outputs/apk/debug/app-debug.apk release-output/BatchFee.apk
+            SRC_APK="android/app/build/outputs/apk/debug/app-debug.apk"
           fi
-          rm -f "${RUNNER_TEMP}/batchfee-release.jks"
-          ls -lh release-output/BatchFee.apk
-          test -s release-output/BatchFee.apk
+
+          test -s "$SRC_APK"
+          unzip -t "$SRC_APK" > /dev/null
+
+          cp "$SRC_APK" "release-output/BatchFee.apk"
+          cp "$SRC_APK" "release-output/${VERSIONED_APK}"
+
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "release-output/BatchFee.apk"
+          fi
+
+          SHA256="$(sha256sum release-output/BatchFee.apk | awk '{print $1}')"
+          APK_SIZE="$(du -h release-output/BatchFee.apk | awk '{print $1}')"
+          (cd release-output && sha256sum BatchFee.apk "${VERSIONED_APK}" > SHA256SUMS.txt)
+
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "apk_size=${APK_SIZE}" >> "$GITHUB_OUTPUT"
+          ls -lh release-output/
+          cat release-output/SHA256SUMS.txt
 
       - name: Upload APK as Workflow Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BatchFee-Android-APK
-          path: release-output/BatchFee.apk
+          name: ${{ steps.build_meta.outputs.artifact_name }}
+          path: |
+            release-output/BatchFee.apk
+            release-output/${{ steps.build_meta.outputs.versioned_apk }}
+            release-output/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 90
 
-      - name: Publish BatchFee.apk to GitHub Releases
+      - name: Upload Gradle diagnostic logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BatchFee-gradle-logs-run-${{ github.run_number }}
+          path: ${{ runner.temp }}/build-logs
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    name: Publish APK to GitHub Releases
+    needs: build-apk
+    if: github.event_name != 'pull_request' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build-apk.outputs.artifact_name }}
+          path: release-output
+
+      - name: Determine release tag and guard against duplicate version releases
+        id: rel_meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          VER_NAME: ${{ needs.build-apk.outputs.version_name }}
+          VER_CODE: ${{ needs.build-apk.outputs.version_code }}
+          MODE: ${{ needs.build-apk.outputs.mode }}
+          APK_SIZE: ${{ needs.build-apk.outputs.apk_size }}
+          SHA256: ${{ needs.build-apk.outputs.sha256 }}
+          VERSIONED_APK: ${{ needs.build-apk.outputs.versioned_apk }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_NAME="${GITHUB_REF_NAME}"
+            REL_TITLE="BatchFee ${GITHUB_REF_NAME} (Build #${GITHUB_RUN_NUMBER})"
+            IS_TAG="true"
+          else
+            TAG_NAME="latest"
+            REL_TITLE="BatchFee v${VER_NAME} (Build #${GITHUB_RUN_NUMBER})"
+            IS_TAG="false"
+          fi
+
+          SKIP_RELEASE="false"
+          if [ "$IS_TAG" = "true" ]; then
+            if gh release view "$TAG_NAME" --repo "$REPO" >/dev/null 2>&1; then
+              SKIP_RELEASE="true"
+              echo "Release for tag ${TAG_NAME} already exists; skipping duplicate release creation."
+            fi
+          elif gh release view "latest" --repo "$REPO" >/dev/null 2>&1; then
+            # Remove older versioned APK assets on the rolling latest release so assets stay tidy
+            OLD_ASSETS="$(gh release view "latest" --repo "$REPO" --json assets --jq '.assets[].name' | grep '^BatchFee-v.*\.apk$' || true)"
+            for old_asset in $OLD_ASSETS; do
+              if [ "$old_asset" != "$VERSIONED_APK" ]; then
+                gh release delete-asset "latest" "$old_asset" --repo "$REPO" --yes
+              fi
+            done
+          fi
+
+          SIGN_LABEL="Cached Debug Key"
+          if [ "$MODE" = "release" ]; then
+            SIGN_LABEL="Permanent Release Key"
+          fi
+
+          echo "tag_name=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "release_title=${REL_TITLE}" >> "$GITHUB_OUTPUT"
+          echo "skip_release=${SKIP_RELEASE}" >> "$GITHUB_OUTPUT"
+          echo "sign_label=${SIGN_LABEL}" >> "$GITHUB_OUTPUT"
+          echo "is_tag=${IS_TAG}" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "**BatchFee — Smart Fee Management** (Android APK)"
+            echo ""
+            echo "- ভার্সন: \`v${VER_NAME}\` (versionCode \`${VER_CODE}\`)"
+            echo "- সাইনিং ধরন: \`${SIGN_LABEL}\`"
+            echo "- ফাইল সাইজ: \`${APK_SIZE}\`"
+            echo "- SHA-256: \`${SHA256}\`"
+            echo "- প্যাকেজ নাম: \`com.hishabi.app\` (পুরোনো অ্যাপ আনইনস্টল না করেই সরাসরি **Update** করা যাবে এবং সব অফলাইন ডেটা অক্ষত থাকবে।)"
+            echo "- নিচের **BatchFee.apk** ফাইলে ট্যাপ করে সরাসরি ডাউনলোড করুন।"
+          } > release-notes.md
+
+      - name: Publish release to GitHub Releases
+        if: steps.rel_meta.outputs.skip_release != 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'latest' }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('BatchFee {0}', github.ref_name) || format('BatchFee v{0} (Build #{1})', steps.build_meta.outputs.version_name, github.run_number) }}
-          body: |
-            **BatchFee — Smart Fee Management** (Android APK)
-
-            - ভার্সন: `v${{ steps.build_meta.outputs.version_name }}` (versionCode `${{ steps.build_meta.outputs.version_code }}`)
-            - সাইনিং ধরন: `${{ steps.build_meta.outputs.mode == 'release' && 'Permanent Release Key' || 'Cached Debug Key' }}`
-            - প্যাকেজ নাম: `com.hishabi.app` (পুরোনো অ্যাপ আনইনস্টল না করেই সরাসরি **Update** করা যাবে এবং আপনার সব অফলাইন ডেটা অক্ষত থাকবে।)
-            - নিচের **BatchFee.apk** ফাইলে ট্যাপ করে সরাসরি ডাউনলোড করুন।
-          files: release-output/BatchFee.apk
+          tag_name: "${{ steps.rel_meta.outputs.tag_name }}"
+          name: "${{ steps.rel_meta.outputs.release_title }}"
+          body_path: release-notes.md
+          generate_release_notes: true
+          files: |
+            release-output/BatchFee.apk
+            release-output/${{ needs.build-apk.outputs.versioned_apk }}
+            release-output/SHA256SUMS.txt
           draft: false
           prerelease: false
           make_latest: 'true'
           overwrite_files: true
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Write workflow summary
+        run: |
+          {
+            echo "## BatchFee APK Build & Release Summary"
+            echo "- **Version:** \`v${{ needs.build-apk.outputs.version_name }}\` (versionCode \`${{ needs.build-apk.outputs.version_code }}\`)"
+            echo "- **Signing:** \`${{ steps.rel_meta.outputs.sign_label }}\`"
+            echo "- **APK Size:** \`${{ needs.build-apk.outputs.apk_size }}\`"
+            echo "- **SHA-256:** \`${{ needs.build-apk.outputs.sha256 }}\`"
+            echo "- **Workflow Artifact:** \`${{ needs.build-apk.outputs.artifact_name }}\` (retained 90 days)"
+            if [ "${{ steps.rel_meta.outputs.skip_release }}" = "true" ]; then
+              echo "- **Release Status:** Skipped (tag \`${{ steps.rel_meta.outputs.tag_name }}\` already exists)"
+            else
+              echo "- **Release Tag:** \`${{ steps.rel_meta.outputs.tag_name }}\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
