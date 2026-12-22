@@ -8,6 +8,7 @@ import {
   Moon,
   RotateCcw,
   Save,
+  Share2,
   Smartphone,
   Sun,
   Trash2,
@@ -45,10 +46,12 @@ import { getCopy } from '../../utils/i18n';
 import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
+import { ShareAppModal } from '../common/ShareAppModal';
 import { InstitutionLogoEditor } from '../common/InstitutionLogoEditor';
 import { AppUpdateCard } from './more/AppUpdateCard';
 import { DataManagementSection } from './more/DataManagementSection';
 import { DeveloperInfoSection } from './more/DeveloperInfoSection';
+import { GoogleDriveBackupSection } from './more/GoogleDriveBackupSection';
 import { TeacherProfileSecuritySection } from './more/TeacherProfileSecuritySection';
 
 interface MoreViewProps {
@@ -165,6 +168,7 @@ export function MoreView({
   const nextMonth = formatMonthLabel(nextMonthKey, 'bn');
   const nextMonthDisplay = formatMonthLabel(nextMonthKey, lang);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [pendingReset, setPendingReset] = useState<ResetAction | null>(null);
   const resolvedUpdateState =
     updateState || createInitialUpdateState(APP_VERSION, DEFAULT_APP_BUILD);
@@ -829,6 +833,23 @@ export function MoreView({
         onToast={onToast}
       />
 
+      {/* Optional Google Sign-In + Google Drive AppData Cloud Backup */}
+      <GoogleDriveBackupSection
+        data={data}
+        language={lang}
+        activeTeacherId={activeTeacherId}
+        accountName={data.settings.centerName || data.settings.directorName || APP_NAME_EN}
+        onRestoreVerifiedData={async (restored, meta) => {
+          if (onRestoreVerifiedData) {
+            return onRestoreVerifiedData(restored, meta);
+          }
+          onRestoreBackup(restored);
+          return { ok: true };
+        }}
+        onMarkBackupDone={(iso) => onMarkBackupDone(iso)}
+        onToast={onToast}
+      />
+
       {/* Clear Balances & Reset Financial Records */}
       <div className="bg-white rounded-2xl border border-[#F5C6C6] p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center gap-2">
@@ -980,6 +1001,36 @@ export function MoreView({
         </div>
       </div>
 
+      {/* Share BatchFee with Friends & Social Media */}
+      <section
+        data-no-i18n="true"
+        className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div className="flex items-start gap-3 min-w-0 flex-1">
+          <span className="w-10 h-10 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0">
+            <Share2 className="w-5 h-5" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-[#11221B]">
+              {lang === 'en' ? 'Share BatchFee' : 'বন্ধুদের সাথে শেয়ার করুন'}
+            </h3>
+            <p className="text-xs text-[#687E76] mt-0.5 leading-snug">
+              {lang === 'en'
+                ? 'Share the app link on WhatsApp, Facebook, Messenger, Telegram & more.'
+                : 'WhatsApp, Facebook, Messenger, Telegram বা অন্য মাধ্যমে অ্যাপটি শেয়ার করুন।'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          className="min-h-[40px] px-4 rounded-xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <Share2 className="w-4 h-4" />
+          {lang === 'en' ? 'Share App' : 'শেয়ার করুন'}
+        </button>
+      </section>
+
       {/* About BatchFee & Developer Information */}
       <DeveloperInfoSection
         language={lang}
@@ -992,6 +1043,13 @@ export function MoreView({
           onUpdateSettings(updated);
         }}
         onOpenPrivacyPolicy={() => setPrivacyOpen(true)}
+        onToast={onToast}
+      />
+
+      <ShareAppModal
+        open={shareOpen}
+        language={lang}
+        onClose={() => setShareOpen(false)}
         onToast={onToast}
       />
 

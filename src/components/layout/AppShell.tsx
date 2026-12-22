@@ -12,10 +12,11 @@ import {
 import type { ReactNode } from 'react';
 import { APP_NAME_EN } from '../../data/coachingData';
 import { useOnlineStatus } from '../../hooks/usePWAInstall';
-import type { AppLanguage, CenterSettings, NavTab } from '../../types';
+import type { AppLanguage, CenterSettings, NavTab, ThemeMode } from '../../types';
 import { formatMonthLabel, getLocalMonthKey } from '../../utils/dateSystem';
 import { getCopy } from '../../utils/i18n';
 import { InstitutionLogo } from '../common/InstitutionLogo';
+import { ThemeModeToggle } from '../common/ThemeModeToggle';
 
 interface AppShellProps {
   settings: CenterSettings;
@@ -27,6 +28,7 @@ interface AppShellProps {
   updateBannerDismissed?: boolean;
   onDismissUpdateBanner?: () => void;
   onOpenUpdate?: () => void;
+  onChangeThemeMode?: (mode: ThemeMode) => void;
   onOpenNotifications: () => void;
   children: ReactNode;
 }
@@ -41,6 +43,7 @@ export function AppShell({
   updateBannerDismissed = false,
   onDismissUpdateBanner,
   onOpenUpdate,
+  onChangeThemeMode,
   onOpenNotifications,
   children,
 }: AppShellProps) {
@@ -182,6 +185,14 @@ export function AppShell({
                 <WifiOff className="w-3.5 h-3.5" />
                 {copy.offline}
               </span>
+            )}
+            {onChangeThemeMode && (
+              <ThemeModeToggle
+                variant="icon"
+                value={settings.themeMode || 'light'}
+                language={lang}
+                onChange={onChangeThemeMode}
+              />
             )}
             <button
               type="button"

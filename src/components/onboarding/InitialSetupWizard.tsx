@@ -34,6 +34,7 @@ import { hashSecret } from '../../utils/security';
 import { markSetupCompleted, saveSetupState } from '../../utils/setupAndMigration';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
 import { InstitutionLogoEditor } from '../common/InstitutionLogoEditor';
+import { ThemeModeToggle } from '../common/ThemeModeToggle';
 
 interface InitialSetupWizardProps {
   initialState: SetupWizardState;
@@ -390,14 +391,27 @@ export function InitialSetupWizard({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleSaveProgressButton}
-            className="min-h-[36px] px-3 rounded-xl bg-[#EAF2EE] hover:bg-[#DCEAE4] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            {savedNotice ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
-            {savedNotice ? (isEn ? 'Saved' : 'সংরক্ষিত') : isEn ? 'Save Draft' : 'খসড়া রাখুন'}
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeModeToggle
+              variant="segmented"
+              value={themeMode}
+              language={language}
+              onChange={(mode) => {
+                setThemeMode(mode);
+                onLiveAppearanceChange({ themeMode: mode });
+              }}
+            />
+            <button
+              type="button"
+              onClick={handleSaveProgressButton}
+              className="min-h-[34px] px-2.5 sm:px-3 rounded-xl bg-[#EAF2EE] hover:bg-[#DCEAE4] text-[#0B533E] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              {savedNotice ? <Check className="w-3.5 h-3.5" /> : <Save className="w-3.5 h-3.5" />}
+              <span className="hidden sm:inline">
+                {savedNotice ? (isEn ? 'Saved' : 'সংরক্ষিত') : isEn ? 'Save Draft' : 'খসড়া রাখুন'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Step Progress Bar */}

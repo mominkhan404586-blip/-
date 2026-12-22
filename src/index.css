@@ -222,6 +222,7 @@ html.dark .bg-\[\#E3F2EC\],
 html.dark .bg-\[\#E3F2EC\]\/50,
 html.dark .bg-\[\#E3F2EC\]\/60,
 html.dark .bg-\[\#E3F2EC\]\/70,
+html.dark .bg-\[\#E3F2EC\]\/80,
 html.dark .bg-\[\#D5EBE2\],
 html.dark .bg-\[\#D4EAE1\] {
   background-color: #152b54 !important;
@@ -246,6 +247,57 @@ html.dark .text-\[\#EA580C\] {
 }
 html.dark .text-\[\#9A3412\] {
   color: #fdba74 !important;
+}
+
+/* Official Google Sign-In button contrast in Dark Mode */
+html.dark .google-signin-btn {
+  background-color: #18263d !important;
+  color: #f8fafc !important;
+  border-color: #3a4f70 !important;
+}
+html.dark .google-signin-btn:hover {
+  background-color: #213452 !important;
+}
+
+/* Social share buttons contrast in Dark Mode (ShareAppModal) */
+html.dark .bg-\[\#E8F8EE\] {
+  background-color: rgba(22, 163, 74, 0.18) !important;
+}
+html.dark .hover\:bg-\[\#D5F2E0\]:hover {
+  background-color: rgba(22, 163, 74, 0.28) !important;
+}
+html.dark .text-\[\#0E6A36\] {
+  color: #86efac !important;
+}
+html.dark .bg-\[\#E8F0FE\] {
+  background-color: rgba(37, 99, 235, 0.2) !important;
+}
+html.dark .hover\:bg-\[\#D6E4FD\]:hover {
+  background-color: rgba(37, 99, 235, 0.3) !important;
+}
+html.dark .text-\[\#185ABC\] {
+  color: #93c5fd !important;
+}
+html.dark .bg-\[\#F0EBFE\] {
+  background-color: rgba(124, 58, 237, 0.2) !important;
+}
+html.dark .hover\:bg-\[\#E2D8FD\]:hover {
+  background-color: rgba(124, 58, 237, 0.3) !important;
+}
+html.dark .text-\[\#5B21B6\] {
+  color: #c4b5fd !important;
+}
+html.dark .bg-\[\#E6F4FB\] {
+  background-color: rgba(2, 132, 199, 0.2) !important;
+}
+html.dark .hover\:bg-\[\#D2EBF8\]:hover {
+  background-color: rgba(2, 132, 199, 0.3) !important;
+}
+html.dark .text-\[\#0369A1\] {
+  color: #7dd3fc !important;
+}
+html.dark .hover\:bg-\[\#FDE6CE\]:hover {
+  background-color: rgba(249, 115, 22, 0.28) !important;
 }
 
 /* Borders */
@@ -280,7 +332,8 @@ html.dark .bg-\[\#F97316\] {
 
 html.dark .bg-\[\#E3F2EC\] .text-\[\#0F6B50\],
 html.dark .bg-\[\#E3F2EC\]\/60 .text-\[\#0F6B50\],
-html.dark .bg-\[\#E3F2EC\]\/70 .text-\[\#0F6B50\] {
+html.dark .bg-\[\#E3F2EC\]\/70 .text-\[\#0F6B50\],
+html.dark .bg-\[\#E3F2EC\]\/80 .text-\[\#0B533E\] {
   color: #93c5fd !important;
 }
 

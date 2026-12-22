@@ -16,6 +16,7 @@ import type {
   LogoTransform,
   SecuritySettings,
   TeacherAccount,
+  ThemeMode,
 } from '../../types';
 import {
   checkBiometricSupport,
@@ -26,6 +27,7 @@ import {
 import { PatternLockGrid } from '../security/PatternLockGrid';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
 import { InstitutionLogo } from '../common/InstitutionLogo';
+import { ThemeModeToggle } from '../common/ThemeModeToggle';
 
 interface AccountAccessScreenProps {
   centerName: string;
@@ -33,6 +35,8 @@ interface AccountAccessScreenProps {
   logoShape?: LogoShape;
   logoTransform?: LogoTransform;
   language?: AppLanguage;
+  themeMode?: ThemeMode;
+  onChangeThemeMode?: (mode: ThemeMode) => void;
   teachers: TeacherAccount[];
   activeTeacherId: string;
   security?: SecuritySettings;
@@ -47,6 +51,8 @@ export function AccountAccessScreen({
   logoShape,
   logoTransform,
   language = 'bn',
+  themeMode = 'light',
+  onChangeThemeMode,
   teachers,
   activeTeacherId,
   security,
@@ -145,6 +151,16 @@ export function AccountAccessScreen({
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#11221B] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-[420px] bg-white rounded-3xl border border-[#DCE6E1] shadow-sm p-6 space-y-5">
+        {onChangeThemeMode && (
+          <div className="flex items-center justify-end -mt-1 -mb-2">
+            <ThemeModeToggle
+              variant="segmented"
+              value={themeMode}
+              language={language}
+              onChange={onChangeThemeMode}
+            />
+          </div>
+        )}
         <div className="text-center space-y-1.5">
           <InstitutionLogo
             src={logoDataUrl}

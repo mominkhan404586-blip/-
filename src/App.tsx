@@ -1542,6 +1542,12 @@ export default function App() {
               settings: { ...prev.settings, language: lang },
             }));
           }}
+          onChangeThemeMode={(mode) => {
+            setData((prev) => ({
+              ...prev,
+              settings: { ...prev.settings, themeMode: mode },
+            }));
+          }}
           onStartNewAccount={() => setFirstLaunchMode('wizard')}
           onRestoreExistingAccount={(restoredData) => {
             const storageKey = getTeacherStorageKey(teacherRegistry.activeTeacherId);
@@ -1678,6 +1684,13 @@ export default function App() {
           logoShape={data.settings.logoShape}
           logoTransform={data.settings.logoTransform}
           language={data.settings.language || 'bn'}
+          themeMode={data.settings.themeMode || 'light'}
+          onChangeThemeMode={(mode) => {
+            setData((prev) => ({
+              ...prev,
+              settings: { ...prev.settings, themeMode: mode },
+            }));
+          }}
           teachers={teacherRegistry.teachers}
           activeTeacherId={teacherRegistry.activeTeacherId}
           security={currentSecurity}
@@ -1710,6 +1723,12 @@ export default function App() {
               .getElementById('app-update-section')
               ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 80);
+        }}
+        onChangeThemeMode={(mode) => {
+          setData((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, themeMode: mode },
+          }));
         }}
         onOpenNotifications={() => setNotifOpen(true)}
       >
@@ -1751,6 +1770,15 @@ export default function App() {
               else setDashboardDetailPeriod('month');
               setDashboardDetailMode(mode);
             }}
+            onOpenBackupSettings={() => {
+              handleTabChange('more');
+              window.setTimeout(() => {
+                document
+                  .getElementById('data-management-section')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 80);
+            }}
+            onToast={showToast}
           />
         )}
 

@@ -1,11 +1,18 @@
 import {
+  AlertCircle,
   ArrowUpRight,
   BookOpen,
+  CalendarClock,
+  CheckCircle2,
   CreditCard,
+  DatabaseBackup,
   Edit3,
+  Eye,
+  EyeOff,
   Plus,
   Receipt,
   Search,
+  Share2,
   UserPlus,
   Users,
   Wallet,
@@ -15,7 +22,6 @@ import { useMemo, useState } from 'react';
 import type { AppData, BatchSummary, DashboardSummary } from '../../types';
 import {
   computeMonthPeriodSummary,
-  formatCurrency,
   getShortMethodBn,
   getStudentBatchNames,
   getStudentDue,
@@ -24,10 +30,19 @@ import {
   type CollectionPeriod,
 } from '../../utils/coachingLogic';
 import { computeSmartStudentSearch } from '../../utils/advancedLogic';
+import {
+  computeBackupFreshness,
+  formatMaybeHiddenCurrency,
+  getTodayScheduledBatches,
+  getWeekdayLabel,
+  loadHideBalancePreference,
+  saveHideBalancePreference,
+} from '../../utils/dashboardHelpers';
 import { formatMonthLabel, getLocalMonthKey } from '../../utils/dateSystem';
 import { getCopy } from '../../utils/i18n';
 import { CalendarPeriodNavigator } from '../common/CalendarPeriodNavigator';
 import type { DashboardDetailMode } from '../common/DashboardDetailModal';
+import { ShareAppModal } from '../common/ShareAppModal';
 
 interface DashboardViewProps {
   data: AppData;
@@ -42,6 +57,8 @@ interface DashboardViewProps {
   onSelectStudent: (studentId: string) => void;
   onOpenReceipt: (paymentId: string) => void;
   onOpenDetail: (mode: DashboardDetailMode, initialPeriod?: CollectionPeriod) => void;
+  onOpenBackupSettings?: () => void;
+  onToast?: (message: string) => void;
 }
 
 export function DashboardView({
@@ -57,12 +74,27 @@ export function DashboardView({
   onSelectStudent,
   onOpenReceipt,
   onOpenDetail,
+  onOpenBackupSettings,
+  onToast,
 }: DashboardViewProps) {
   const lang = data.settings.language || 'bn';
+  const isEn = lang === 'en';
   const copy = getCopy(lang);
   const currentMonthKey = getLocalMonthKey();
   const [viewedMonthKey, setViewedMonthKey] = useState(currentMonthKey);
   const [studentQuery, setStudentQuery] = useState('');
+  const [hideBalance, setHideBalance] = useState<boolean>(() => loadHideBalancePreference());
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const fmtMoney = (amt: number) => formatMaybeHiddenCurrency(amt, hideBalance);
+
+  const toggleHideBalance = () => {
+    setHideBalance((prev) => {
+      const next = !prev;
+      saveHideBalancePreference(next);
+      return next;
+    });
+  };
 
   const searchResults = useMemo(
     () => (studentQuery.trim() ? computeSmartStudentSearch(data, studentQuery, true, 8) : []),
@@ -101,6 +133,25 @@ export function DashboardView({
 
   const activeBatchSummaries = batchSummaries.filter((item) => isBatchActive(item.batch));
 
+  const displayedCollectionRate = isViewingCurrentMonth
+    ? summary.collectionRate
+    : summary.monthlyExpectedTuition > 0
+      ? Math.min(
+          100,
+          Math.round((viewedPeriodStats.tuitionIncome / summary.monthlyExpectedTuition) * 100)
+        )
+      : 0;
+
+  const todaySchedule = useMemo(
+    () => getTodayScheduledBatches(batchSummaries, new Date(), data.settings.timeZone),
+    [batchSummaries, data.settings.timeZone]
+  );
+  const todayWeekdayName = getWeekdayLabel(todaySchedule.weekdayIndex, lang);
+  const backupFreshness = useMemo(
+    () => computeBackupFreshness(data.settings.lastBackupAt),
+    [data.settings.lastBackupAt]
+  );
+
   return (
     <div className="space-y-4">
       {/* Top Smart Student Search Bar */}
@@ -111,8 +162,12 @@ export function DashboardView({
             type="search"
             value={studentQuery}
             onChange={(e) => setStudentQuery(e.target.value)}
-            placeholder="শিক্ষার্থী খুঁজুন... (নাম, মোবাইল, ব্যাচ, ক্লাস)"
-            aria-label="শিক্ষার্থী খুঁজুন"
+            placeholder={
+              isEn
+                ? 'Search students... (name, phone, batch, class)'
+                : 'শিক্ষার্থী খুঁজুন... (নাম, মোবাইল, ব্যাচ, ক্লাস)'
+            }
+            aria-label={isEn ? 'Search students' : 'শিক্ষার্থী খুঁজুন'}
             className="w-full bg-transparent text-sm text-[#11221B] placeholder:text-[#687E76] outline-none"
           />
           {studentQuery && (
@@ -176,10 +231,10 @@ export function DashboardView({
                       </button>
                       <div className="text-right shrink-0">
                         <p className="text-xs font-bold font-mono text-[#0F6B50]">
-                          জমা: {formatCurrency(res.totalPaid)}
+                          জমা: {fmtMoney(res.totalPaid)}
                         </p>
                         <p className="text-[11px] font-bold font-mono text-[#B91C1C]">
-                          বকেয়া: {formatCurrency(res.totalDue)}
+                          বকেয়া: {fmtMoney(res.totalDue)}
                         </p>
                       </div>
                     </div>
@@ -190,7 +245,7 @@ export function DashboardView({
                         <strong>{res.attendancePct}%</strong>
                         {res.creditBalance > 0 && (
                           <span className="ml-2 font-bold text-[#0F6B50]">
-                            ক্রেডিট: {formatCurrency(res.creditBalance)}
+                            ক্রেডিট: {fmtMoney(res.creditBalance)}
                           </span>
                         )}
                       </span>
@@ -259,6 +314,76 @@ export function DashboardView({
         compact
       />
 
+      {/* Compact Home Utility Strip: Hide Balance · Backup Status · Share */}
+      <div
+        data-no-i18n="true"
+        className="flex flex-wrap items-center justify-between gap-2 px-0.5"
+      >
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={toggleHideBalance}
+            aria-pressed={hideBalance}
+            aria-label={
+              hideBalance
+                ? isEn
+                  ? 'Show balances'
+                  : 'আয় দেখান'
+                : isEn
+                  ? 'Hide balances'
+                  : 'আয় লুকান'
+            }
+            className="min-h-[34px] px-2.5 rounded-xl bg-white border border-[#DCE6E1] hover:bg-[#EAF2EE] text-[#11221B] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            {hideBalance ? (
+              <Eye className="w-3.5 h-3.5 text-[#0F6B50]" />
+            ) : (
+              <EyeOff className="w-3.5 h-3.5 text-[#0F6B50]" />
+            )}
+            <span>
+              {hideBalance
+                ? isEn
+                  ? 'Show'
+                  : 'দেখান'
+                : isEn
+                  ? 'Hide'
+                  : 'লুকান'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenBackupSettings?.()}
+            className={`min-h-[34px] px-2.5 rounded-xl border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer min-w-0 max-w-full ${
+              backupFreshness.status === 'fresh'
+                ? 'bg-[#E3F2EC]/80 border-[#0F6B50]/20 text-[#0B533E]'
+                : 'bg-[#FEF3E2] border-[#B45309]/30 text-[#92400E]'
+            }`}
+          >
+            {backupFreshness.status === 'fresh' ? (
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            ) : backupFreshness.status === 'never' ? (
+              <DatabaseBackup className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="truncate">
+              {isEn ? backupFreshness.labelEn : backupFreshness.labelBn}
+            </span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          aria-label={isEn ? 'Share BatchFee' : 'অ্যাপ শেয়ার করুন'}
+          className="min-h-[34px] px-2.5 rounded-xl bg-white border border-[#DCE6E1] hover:bg-[#EAF2EE] text-[#0B533E] text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <Share2 className="w-3.5 h-3.5" />
+          <span>{isEn ? 'Share' : 'শেয়ার'}</span>
+        </button>
+      </div>
+
       {/* 2x2 KPI Grid — exact Design 01 Emerald Clean hierarchy */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <button
@@ -275,30 +400,22 @@ export function DashboardView({
             <ArrowUpRight className="w-3.5 h-3.5 opacity-80 shrink-0" />
           </div>
           <p className="text-2xl font-bold font-mono tabular-nums mt-1">
-            {formatCurrency(displayedMonthlyIncome)}
+            {fmtMoney(displayedMonthlyIncome)}
           </p>
-          <div className="w-full h-1.5 rounded-full bg-white/25 mt-2.5 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#FF8A00] transition-all"
-              style={{
-                width: `${
-                  isViewingCurrentMonth
-                    ? summary.collectionRate
-                    : summary.monthlyExpectedTuition > 0
-                    ? Math.min(
-                        100,
-                        Math.round(
-                          (viewedPeriodStats.tuitionIncome / summary.monthlyExpectedTuition) * 100
-                        )
-                      )
-                    : 0
-                }%`,
-              }}
-            />
+          <div className="flex items-center gap-2 mt-2.5">
+            <div className="flex-1 h-1.5 rounded-full bg-white/25 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#FF8A00] transition-all"
+                style={{ width: `${displayedCollectionRate}%` }}
+              />
+            </div>
+            <span className="text-[11px] font-mono font-bold tabular-nums opacity-95 shrink-0">
+              {displayedCollectionRate}%
+            </span>
           </div>
           <p className="text-[11px] opacity-85 mt-1.5 truncate">
-            {copy.tuition} {formatCurrency(displayedTuitionIncome)} · {copy.other}{' '}
-            {formatCurrency(displayedOtherIncome)}
+            {copy.tuition} {fmtMoney(displayedTuitionIncome)} · {copy.other}{' '}
+            {fmtMoney(displayedOtherIncome)}
           </p>
         </button>
 
@@ -313,11 +430,11 @@ export function DashboardView({
             <ArrowUpRight className="w-3.5 h-3.5 text-[#687E76] shrink-0" />
           </div>
           <p className="text-2xl font-bold font-mono tabular-nums text-[#B91C1C] mt-1">
-            {formatCurrency(summary.totalDue)}
+            {fmtMoney(summary.totalDue)}
           </p>
           <p className="text-[11px] text-[#445C53] mt-2 truncate">
-            {copy.tuition} {formatCurrency(summary.tuitionDueTotal)} · {copy.fee}{' '}
-            {formatCurrency(summary.otherFeeDueTotal)}
+            {copy.tuition} {fmtMoney(summary.tuitionDueTotal)} · {copy.fee}{' '}
+            {fmtMoney(summary.otherFeeDueTotal)}
           </p>
         </button>
 
@@ -356,18 +473,18 @@ export function DashboardView({
               {isViewingCurrentMonth ? copy.netCashProfit : copy.selectedMonthProfit}
             </p>
             <p className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[#11221B]">
-              {formatCurrency(
+              {fmtMoney(
                 isViewingCurrentMonth ? summary.netBalance : viewedPeriodStats.netProfit
               )}
             </p>
             <p className="text-[11px] text-[#687E76] truncate">
               {isViewingCurrentMonth && (
                 <span className="hidden sm:inline">
-                  {copy.today} {formatCurrency(summary.dailyIncome)} ·{' '}
+                  {copy.today} {fmtMoney(summary.dailyIncome)} ·{' '}
                 </span>
               )}
               {copy.expense}{' '}
-              {formatCurrency(
+              {fmtMoney(
                 isViewingCurrentMonth ? summary.totalExpense : viewedPeriodStats.totalExpense
               )}
             </p>
@@ -384,10 +501,10 @@ export function DashboardView({
         >
           <p className="text-[11px] text-[#687E76] truncate">{copy.sixMonthIncome}</p>
           <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#0F6B50] mt-0.5 truncate">
-            {formatCurrency(summary.sixMonthIncome)}
+            {fmtMoney(summary.sixMonthIncome)}
           </p>
           <p className="text-[10px] sm:text-[11px] text-[#445C53] mt-0.5 truncate">
-            {copy.potential} {formatCurrency(summary.sixMonthPotentialIncome)}
+            {copy.potential} {fmtMoney(summary.sixMonthPotentialIncome)}
           </p>
         </button>
 
@@ -398,10 +515,10 @@ export function DashboardView({
         >
           <p className="text-[11px] text-[#687E76] truncate">{copy.yearlyIncome}</p>
           <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#11221B] mt-0.5 truncate">
-            {formatCurrency(summary.yearlyIncome)}
+            {fmtMoney(summary.yearlyIncome)}
           </p>
           <p className="text-[10px] sm:text-[11px] text-[#445C53] mt-0.5 truncate">
-            {copy.potential} {formatCurrency(summary.yearlyPotentialIncome)}
+            {copy.potential} {fmtMoney(summary.yearlyPotentialIncome)}
           </p>
         </button>
 
@@ -412,7 +529,7 @@ export function DashboardView({
         >
           <p className="text-[11px] text-[#687E76] truncate">{copy.allTimeCollected}</p>
           <p className="text-sm sm:text-base font-bold font-mono tabular-nums text-[#0B533E] mt-0.5 truncate">
-            {formatCurrency(summary.totalCollected)}
+            {fmtMoney(summary.totalCollected)}
           </p>
           <p className="text-[10px] sm:text-[11px] text-[#687E76] mt-0.5 truncate">
             {data.payments.length}
@@ -456,6 +573,85 @@ export function DashboardView({
           {copy.quickAttendance}
         </button>
       </div>
+
+      {/* Today's Scheduled Batches */}
+      <section data-no-i18n="true" className="space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
+          <h3 className="text-base font-bold text-[#11221B] inline-flex items-center gap-1.5">
+            <CalendarClock className="w-4 h-4 text-[#0F6B50]" />
+            {isEn ? `Today's Batches (${todayWeekdayName})` : `আজকের ব্যাচ (${todayWeekdayName})`}
+          </h3>
+          <button
+            type="button"
+            onClick={onViewBatches}
+            className="text-xs font-semibold text-[#0F6B50] hover:underline cursor-pointer"
+          >
+            {isEn ? 'All Batches' : 'সব ব্যাচ'}
+          </button>
+        </div>
+
+        {todaySchedule.matches.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#DCE6E1] px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#687E76]">
+            <span>
+              {activeBatchSummaries.length === 0
+                ? isEn
+                  ? 'No batches created yet. Create a batch to see today’s schedule here.'
+                  : 'এখনো কোনো ব্যাচ নেই। ব্যাচ তৈরি করলে আজকের সময়সূচি এখানে দেখাবে।'
+                : isEn
+                  ? `No batch scheduled for ${todayWeekdayName}.`
+                  : `আজ (${todayWeekdayName}) কোনো নির্ধারিত ব্যাচ নেই।`}
+            </span>
+            <button
+              type="button"
+              onClick={onViewBatches}
+              className="font-bold text-[#0F6B50] hover:underline cursor-pointer shrink-0"
+            >
+              {isEn ? 'Set Schedule' : 'সময়সূচি দেখুন'}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {todaySchedule.matches.map((item) => (
+              <div
+                key={item.batch.id}
+                className="rounded-2xl bg-white border border-[#DCE6E1] p-3.5 space-y-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#11221B] truncate">
+                      {item.batch.name}
+                    </p>
+                    <p className="text-[11px] text-[#687E76] truncate">
+                      {item.batch.className} · {item.batch.time || item.batch.schedule}
+                    </p>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-md bg-[#E3F2EC] text-[#0B533E] text-[10px] font-bold font-mono shrink-0">
+                    {item.studentCount} {isEn ? 'std' : 'জন'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={onViewBatches}
+                    className="min-h-[34px] px-2 rounded-lg bg-[#EAF2EE] hover:bg-[#D5EBE2] text-[#0B533E] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    {isEn ? 'Attendance' : 'হাজিরা'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCollectFee()}
+                    className="min-h-[34px] px-2 rounded-lg bg-[#0F6B50] hover:bg-[#0B533E] text-white text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    {isEn ? 'Collect' : 'ফি আদায়'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Main 2-column content */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -517,7 +713,7 @@ export function DashboardView({
                           status === 'partial' ? 'text-[#B45309]' : 'text-[#B91C1C]'
                         }`}
                       >
-                        {formatCurrency(due)}
+                        {fmtMoney(due)}
                       </p>
                       <p className="text-[11px] text-[#687E76]">
                         {status === 'partial' ? copy.partialDue : copy.due}
@@ -619,13 +815,20 @@ export function DashboardView({
                   </div>
                 </div>
                 <span className="text-sm font-bold font-mono tabular-nums text-[#0F6B50] shrink-0">
-                  +{formatCurrency(pay.amount)}
+                  {hideBalance ? '৳ ••••' : `+${fmtMoney(pay.amount)}`}
                 </span>
               </button>
             ))}
           </div>
         )}
       </section>
+
+      <ShareAppModal
+        open={shareOpen}
+        language={lang}
+        onClose={() => setShareOpen(false)}
+        onToast={onToast}
+      />
     </div>
   );
 }
