@@ -2,7 +2,6 @@ import {
   Bell,
   CalendarSync,
   Clock,
-  Download,
   Globe,
   LogOut,
   Monitor,
@@ -12,11 +11,10 @@ import {
   Smartphone,
   Sun,
   Trash2,
-  Upload,
   UserCheck,
   UserPlus,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   APP_NAME_EN,
   APP_VERSION,
@@ -35,12 +33,7 @@ import type {
   ThemeMode,
   TimeFormat,
 } from '../../types';
-import {
-  formatCurrency,
-  getTodayISO,
-  parseAndValidateBackup,
-  serializeBackup,
-} from '../../utils/coachingLogic';
+import { formatCurrency } from '../../utils/coachingLogic';
 import { DEFAULT_APP_BUILD, createInitialUpdateState } from '../../utils/appUpdate';
 import {
   DEFAULT_PREFERRED_TIMEZONE,
@@ -54,6 +47,7 @@ import { ConfirmDialog } from '../common/ConfirmDialog';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
 import { InstitutionLogoEditor } from '../common/InstitutionLogoEditor';
 import { AppUpdateCard } from './more/AppUpdateCard';
+import { DataManagementSection } from './more/DataManagementSection';
 import { DeveloperInfoSection } from './more/DeveloperInfoSection';
 import { TeacherProfileSecuritySection } from './more/TeacherProfileSecuritySection';
 
@@ -65,7 +59,11 @@ interface MoreViewProps {
   onUpdateSettings: (settings: CenterSettings) => void;
   onRolloverMonth: (nextMonth: string) => void;
   onRestoreBackup: (restored: AppData) => void;
-  onMarkBackupDone: () => void;
+  onRestoreVerifiedData?: (
+    restored: AppData,
+    meta: { backupCreatedAt?: string; isSafetyRollback?: boolean }
+  ) => Promise<{ ok: boolean; error?: string }>;
+  onMarkBackupDone: (iso?: string) => void;
   onClearCollections: () => void;
   onClearDues: () => void;
   onClearAllFinancials: () => void;
@@ -129,6 +127,7 @@ export function MoreView({
   onUpdateSettings,
   onRolloverMonth,
   onRestoreBackup,
+  onRestoreVerifiedData,
   onMarkBackupDone,
   onClearCollections,
   onClearDues,
@@ -165,17 +164,13 @@ export function MoreView({
   const copy = getCopy(lang);
   const nextMonth = formatMonthLabel(nextMonthKey, 'bn');
   const nextMonthDisplay = formatMonthLabel(nextMonthKey, lang);
-  const [pendingRestore, setPendingRestore] = useState<AppData | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [pendingReset, setPendingReset] = useState<ResetAction | null>(null);
-  const [backupError, setBackupError] = useState<string | null>(null);
   const resolvedUpdateState =
     updateState || createInitialUpdateState(APP_VERSION, DEFAULT_APP_BUILD);
   const timeZonePref = data.settings.timeZone || DEFAULT_PREFERRED_TIMEZONE;
   const timeFormatPref: TimeFormat = data.settings.timeFormat === '24h' ? '24h' : '12h';
   const deviceTz = getDeviceTimeZone();
-
-  const backupInputRef = useRef<HTMLInputElement>(null);
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,38 +203,6 @@ export function MoreView({
     };
     setForm(updated);
     onUpdateSettings(updated);
-  };
-
-  const handleDownloadBackup = () => {
-    const json = serializeBackup(data);
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `batchfee-backup-${getTodayISO()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    onMarkBackupDone();
-    onToast('সম্পূর্ণ JSON ব্যাকআপ ডাউনলোড হয়েছে');
-  };
-
-  const handleSelectRestoreFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setBackupError(null);
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = parseAndValidateBackup(String(reader.result || ''));
-      if (!result.valid || !result.data) {
-        setBackupError(result.error || 'ব্যাকআপ ফাইলটি সঠিক নয়।');
-        return;
-      }
-      setPendingRestore(result.data);
-    };
-    reader.readAsText(file);
   };
 
   const handleAppendToken = (token: string) => {
@@ -843,53 +806,22 @@ export function MoreView({
         </div>
       </div>
 
-      {/* Offline Backup & Restore */}
-      <div className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-3">
-        <h3 className="text-sm sm:text-base font-bold text-[#11221B]">
-          অফলাইন ব্যাকআপ ও রিস্টোর (JSON)
-        </h3>
-        <p className="text-xs text-[#687E76]">
-          এক ফোন থেকে অন্য ফোনে সব ক্লাস, ব্যাচ, শিক্ষার্থী, অন্যান্য ফি ও লেনদেন স্থানান্তর করতে JSON
-          ব্যাকআপ ব্যবহার করুন।
-          {data.settings.lastBackupAt && (
-            <span className="block mt-1 font-mono">
-              সর্বশেষ ব্যাকআপ: {new Date(data.settings.lastBackupAt).toLocaleString('bn-BD')}
-            </span>
-          )}
-        </p>
-
-        {backupError && (
-          <div className="p-3 rounded-xl bg-[#FEECEC] text-[#B91C1C] text-xs font-medium">
-            {backupError}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={handleDownloadBackup}
-            className="min-h-[44px] rounded-xl bg-[#0F6B50] text-white text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Download className="w-4 h-4" />
-            ব্যাকআপ ডাউনলোড
-          </button>
-          <button
-            type="button"
-            onClick={() => backupInputRef.current?.click()}
-            className="min-h-[44px] rounded-xl bg-[#EAF2EE] text-[#11221B] text-sm font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <Upload className="w-4 h-4" />
-            ব্যাকআপ রিস্টোর
-          </button>
-          <input
-            ref={backupInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleSelectRestoreFile}
-            className="hidden"
-          />
-        </div>
-      </div>
+      {/* Complete Local Backup & Data Management */}
+      <DataManagementSection
+        data={data}
+        language={lang}
+        activeTeacherId={activeTeacherId}
+        accountName={data.settings.centerName || data.settings.directorName || APP_NAME_EN}
+        onRestoreVerifiedData={async (restored, meta) => {
+          if (onRestoreVerifiedData) {
+            return onRestoreVerifiedData(restored, meta);
+          }
+          onRestoreBackup(restored);
+          return { ok: true };
+        }}
+        onMarkBackupDone={(iso) => onMarkBackupDone(iso)}
+        onToast={onToast}
+      />
 
       {/* Clear Balances & Reset Financial Records */}
       <div className="bg-white rounded-2xl border border-[#F5C6C6] p-4 sm:p-5 space-y-3.5">
@@ -1077,19 +1009,6 @@ export function MoreView({
         />
       )}
 
-      {pendingRestore && (
-        <ConfirmDialog
-          title="ব্যাকআপ রিস্টোর করবেন?"
-          description={`এই ফাইলে ${pendingRestore.students.length} জন শিক্ষার্থী, ${pendingRestore.batches.length}টি ব্যাচ ও ${pendingRestore.payments.length}টি পেমেন্ট রয়েছে। বর্তমান ডেটা প্রতিস্থাপিত হবে।`}
-          confirmLabel="রিস্টোর করুন"
-          danger={false}
-          onConfirm={() => {
-            onRestoreBackup(pendingRestore);
-            setPendingRestore(null);
-          }}
-          onCancel={() => setPendingRestore(null)}
-        />
-      )}
 
       {pendingReset === 'monthly_only' && (
         <ConfirmDialog

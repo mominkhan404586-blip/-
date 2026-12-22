@@ -154,6 +154,7 @@ import {
   markBackupReminderForNewAccount,
   shouldShowBackupReminder,
 } from './utils/backupReminder';
+import { createAndVerifySafetySnapshot } from './utils/backupSystem';
 
 const DEFAULT_SECURITY_SETTINGS: SecuritySettings = {
   appLockEnabled: false,
@@ -1381,6 +1382,72 @@ export default function App() {
     showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
   };
 
+  const handleRestoreVerifiedData = async (
+    restored: AppData,
+    meta: { backupCreatedAt?: string; isSafetyRollback?: boolean }
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const activeId = teacherRegistry.activeTeacherId;
+    const storageKey = getTeacherStorageKey(activeId);
+
+    // Save and verify a recoverable Safety Snapshot before overwriting live DB
+    if (!meta.isSafetyRollback) {
+      const snap = await createAndVerifySafetySnapshot(activeId, data);
+      if (!snap.ok) {
+        return {
+          ok: false,
+          error:
+            (data.settings.language === 'en'
+              ? 'Could not create a Safety Snapshot before restoring. Restore cancelled to protect your current data.'
+              : 'রিস্টোরের আগে Safety Snapshot তৈরি করা যায়নি। বর্তমান তথ্য নিরাপদ রাখতে রিস্টোর বাতিল করা হয়েছে।'),
+        };
+      }
+    }
+
+    const previousSerialized = JSON.stringify(data);
+    const nextSerialized = JSON.stringify(restored);
+
+    try {
+      window.localStorage.setItem(storageKey, nextSerialized);
+      const readBack = window.localStorage.getItem(storageKey);
+      if (!readBack || readBack !== nextSerialized) {
+        throw new Error('WRITE_VERIFICATION_FAILED');
+      }
+    } catch {
+      // Roll back storage immediately so prior DB stays completely intact
+      try {
+        window.localStorage.setItem(storageKey, previousSerialized);
+      } catch {
+        // leave React state intact below
+      }
+      return {
+        ok: false,
+        error:
+          data.settings.language === 'en'
+            ? 'Device storage write failed. Your previous database has been safely restored.'
+            : 'ডিভাইস স্টোরেজে সংরক্ষণ ব্যর্থ হয়েছে। আপনার পূর্বের সকল তথ্য নিরাপদে ফিরিয়ে আনা হয়েছে।',
+      };
+    }
+
+    setData(restored);
+    setTeacherRegistry((prev) =>
+      updateTeacherProfile(prev, prev.activeTeacherId, {
+        name:
+          restored.settings.directorName ||
+          prev.teachers.find((t) => t.id === prev.activeTeacherId)?.name,
+        academyName: restored.settings.centerName,
+        phone: restored.settings.phone,
+        bio: restored.settings.bio,
+        subjects: restored.settings.subjects,
+        classFrom: restored.settings.classFrom,
+        classTo: restored.settings.classTo,
+        classesTaught: restored.settings.classesTaught,
+      })
+    );
+    setSelectedStudentId(null);
+    setActiveTab('home');
+    return { ok: true };
+  };
+
   const handleClearCollections = () => {
     setData((prev) => clearCollectionsAndExpenses(prev));
     showToast('আয়, খরচ, নিট ক্যাশ ও সকল সংগ্রহ ০ করা হয়েছে');
@@ -1772,8 +1839,9 @@ export default function App() {
             onUpdateSettings={handleUpdateSettings}
             onRolloverMonth={handleRolloverMonth}
             onRestoreBackup={handleRestoreBackup}
-            onMarkBackupDone={() => {
-              const nowISO = new Date().toISOString();
+            onRestoreVerifiedData={handleRestoreVerifiedData}
+            onMarkBackupDone={(iso?: string) => {
+              const nowISO = iso || new Date().toISOString();
               markBackupReminderDownloaded(teacherRegistry.activeTeacherId, nowISO);
               setData((prev) => ({
                 ...prev,

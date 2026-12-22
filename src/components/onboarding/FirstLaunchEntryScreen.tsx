@@ -3,8 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Eye,
+  EyeOff,
   FileJson,
   FolderOpen,
+  Lock,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -14,7 +17,15 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { AppData, AppLanguage, ThemeMode } from '../../types';
-import { parseAndValidateBackup } from '../../utils/coachingLogic';
+import {
+  type InspectedBackupInfo,
+  inspectBackupFile,
+  verifyAndDecodeBackup,
+} from '../../utils/backupSystem';
+import {
+  isNativeAndroidBackupAvailable,
+  openBackupFileWithNativePicker,
+} from '../../utils/nativeBackupBridge';
 import { PrivacyPolicyModal } from '../common/PrivacyPolicyModal';
 
 interface FirstLaunchEntryScreenProps {
@@ -32,60 +43,145 @@ export function FirstLaunchEntryScreen({
   onRestoreExistingAccount,
 }: FirstLaunchEntryScreenProps) {
   const isEn = language === 'en';
+  const isAndroidNative = isNativeAndroidBackupAvailable();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [mode, setMode] = useState<'choice' | 'restore'>('choice');
   const [selectedFileName, setSelectedFileName] = useState<string>('');
+  const [rawBackupContent, setRawBackupContent] = useState<string>('');
+  const [inspectedInfo, setInspectedInfo] = useState<InspectedBackupInfo | null>(null);
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [previewData, setPreviewData] = useState<AppData | null>(null);
+  const [checksumVerified, setChecksumVerified] = useState(false);
+  const [backupDateISO, setBackupDateISO] = useState<string | undefined>(undefined);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [reading, setReading] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setErrorMsg('');
+  const clearRestoreSelection = () => {
+    setSelectedFileName('');
+    setRawBackupContent('');
+    setInspectedInfo(null);
+    setPassword('');
+    setShowPassword(false);
     setPreviewData(null);
+    setChecksumVerified(false);
+    setBackupDateISO(undefined);
+    setErrorMsg('');
+  };
+
+  const handleRawLoaded = async (raw: string, fileName: string) => {
+    clearRestoreSelection();
+    setSelectedFileName(fileName);
+    setRawBackupContent(raw);
+    setReading(true);
+
+    try {
+      const info = inspectBackupFile(raw);
+      setInspectedInfo(info);
+
+      if (info.kind === 'invalid') {
+        setErrorMsg(
+          (isEn ? info.errorMessageEn : info.errorMessageBn) ||
+            (isEn
+              ? 'This file is not a valid BatchFee backup.'
+              : 'এই ফাইলটি সঠিক BatchFee ব্যাকআপ ফাইল নয়।')
+        );
+        return;
+      }
+
+      if (info.kind === 'encrypted') {
+        // Wait for user password before decrypting & verifying checksum
+        return;
+      }
+
+      const verified = await verifyAndDecodeBackup({ raw });
+      if (!verified.valid || !verified.data) {
+        setErrorMsg(
+          (isEn ? verified.errorMessageEn : verified.errorMessageBn) ||
+            (isEn
+              ? 'Backup verification failed. The file may be corrupted.'
+              : 'ব্যাকআপ যাচাই ব্যর্থ হয়েছে। ফাইলটি ক্ষতিগ্রস্ত হতে পারে।')
+        );
+        return;
+      }
+
+      setPreviewData(verified.data);
+      setChecksumVerified(verified.checksumVerified);
+      setBackupDateISO(verified.createdAtISO || verified.data.settings.lastBackupAt);
+    } catch {
+      setErrorMsg(
+        isEn
+          ? 'Could not read this backup file. Please choose a valid backup file.'
+          : 'ব্যাকআপ ফাইলটি পড়া যায়নি। অনুগ্রহ করে সঠিক ব্যাকআপ ফাইল দিন।'
+      );
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const handleUnlockEncrypted = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (!password.trim()) {
+      setErrorMsg(
+        isEn ? 'Please enter your backup password.' : 'অনুগ্রহ করে ব্যাকআপ পাসওয়ার্ড দিন।'
+      );
+      return;
+    }
+    setReading(true);
+    try {
+      const verified = await verifyAndDecodeBackup({
+        raw: rawBackupContent,
+        password: password.trim(),
+      });
+      if (!verified.valid || !verified.data) {
+        setErrorMsg(
+          (isEn ? verified.errorMessageEn : verified.errorMessageBn) ||
+            (isEn ? 'Incorrect password or corrupted file.' : 'ভুল পাসওয়ার্ড বা ক্ষতিগ্রস্ত ফাইল।')
+        );
+        return;
+      }
+      setPreviewData(verified.data);
+      setChecksumVerified(verified.checksumVerified);
+      setBackupDateISO(verified.createdAtISO || verified.data.settings.lastBackupAt);
+    } finally {
+      setReading(false);
+    }
+  };
+
+  const handleSelectBackupClick = async () => {
+    if (isAndroidNative) {
+      const picked = await openBackupFileWithNativePicker();
+      if (picked.cancelled) return;
+      if (!picked.ok || typeof picked.content !== 'string') {
+        setErrorMsg(
+          picked.error ||
+            (isEn ? 'Could not open backup file.' : 'ব্যাকআপ ফাইল খুলতে সমস্যা হয়েছে।')
+        );
+        return;
+      }
+      await handleRawLoaded(picked.content, picked.filename || 'backup.json');
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-
-    setSelectedFileName(file.name);
-    setReading(true);
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const raw = typeof reader.result === 'string' ? reader.result : '';
-        const res = parseAndValidateBackup(raw);
-        if (!res.valid || !res.data) {
-          setErrorMsg(
-            isEn
-              ? res.error || 'This file is not a valid BatchFee backup (.json).'
-              : 'এই ফাইলটি সঠিক BatchFee ব্যাকআপ (.json) ফাইল নয়। অনুগ্রহ করে সঠিক ব্যাকআপ ফাইল নির্বাচন করুন।'
-          );
-          setPreviewData(null);
-        } else {
-          setPreviewData(res.data);
-        }
-      } catch {
-        setErrorMsg(
-          isEn
-            ? 'Could not read this backup file. Please choose a valid .json file.'
-            : 'ব্যাকআপ ফাইলটি পড়া যায়নি। অনুগ্রহ করে সঠিক .json ফাইল দিন।'
-        );
-        setPreviewData(null);
-      } finally {
-        setReading(false);
-      }
-    };
-    reader.onerror = () => {
-      setReading(false);
+    try {
+      const raw = await file.text();
+      await handleRawLoaded(raw, file.name);
+    } catch {
       setErrorMsg(
         isEn
           ? 'Failed to read the selected file. Please try again.'
           : 'ফাইলটি পড়তে সমস্যা হয়েছে। আবার চেষ্টা করুন।'
       );
-    };
-    reader.readAsText(file, 'utf-8');
+    }
   };
 
   const formatBackupDate = (iso?: string) => {
@@ -157,8 +253,8 @@ export function FirstLaunchEntryScreen({
                   ? 'Welcome! Choose how you want to get started.'
                   : 'স্বাগতম! আপনি কীভাবে শুরু করতে চান নির্বাচন করুন।'
                 : isEn
-                  ? 'Upload your previous .json backup file to restore your account instantly.'
-                  : 'আপনার আগের .json ব্যাকআপ ফাইল আপলোড করলেই সাথে সাথে পুরাতন অ্যাকাউন্ট ফিরে পাবেন।'}
+                  ? 'Select your saved BatchFee backup file (.json or encrypted .bfbak.json) to restore your account.'
+                  : 'আপনার সংরক্ষিত ব্যাকআপ ফাইল (.json বা এনক্রিপ্টেড .bfbak.json) নির্বাচন করলেই পুরাতন অ্যাকাউন্ট ফিরে পাবেন।'}
             </p>
           </div>
         </div>
@@ -166,7 +262,6 @@ export function FirstLaunchEntryScreen({
         {/* Mode 1: Choice (New Account vs Restore Existing Account) */}
         {mode === 'choice' ? (
           <div className="px-5 pb-5 space-y-3">
-            {/* Option 1: New Account */}
             <button
               type="button"
               onClick={onStartNewAccount}
@@ -191,13 +286,10 @@ export function FirstLaunchEntryScreen({
               <ArrowRight className="w-5 h-5 shrink-0 opacity-90" />
             </button>
 
-            {/* Option 2: Restore Existing Account */}
             <button
               type="button"
               onClick={() => {
-                setErrorMsg('');
-                setPreviewData(null);
-                setSelectedFileName('');
+                clearRestoreSelection();
                 setMode('restore');
               }}
               className="w-full p-4 rounded-2xl bg-[#F4F7F5] hover:bg-[#E3F2EC] border border-[#DCE6E1] text-[#11221B] text-left flex items-center justify-between gap-3 transition-colors cursor-pointer"
@@ -212,8 +304,8 @@ export function FirstLaunchEntryScreen({
                   </p>
                   <p className="text-[11px] sm:text-xs text-[#687E76] mt-0.5 leading-snug">
                     {isEn
-                      ? 'Upload your saved backup (.json) file to bring back all previous records.'
-                      : 'আপনার সংরক্ষিত ব্যাকআপ (.json) ফাইল আপলোড করে আগের সব তথ্য ফিরিয়ে আনুন।'}
+                      ? 'Select your saved backup (.json / .bfbak.json) file to bring back all previous records.'
+                      : 'আপনার সংরক্ষিত ব্যাকআপ (.json / .bfbak.json) ফাইল আপলোড করে আগের সব তথ্য ফিরিয়ে আনুন।'}
                   </p>
                 </div>
               </div>
@@ -221,20 +313,20 @@ export function FirstLaunchEntryScreen({
             </button>
           </div>
         ) : (
-          /* Mode 2: Restore Backup Upload & Preview */
+          /* Mode 2: Restore Backup Upload, Password Unlock & Verification */
           <div className="px-5 pb-5 space-y-3.5">
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json,application/json"
+              accept=".json,.bfbak,application/json,application/octet-stream"
               onChange={handleFileChange}
               className="hidden"
-              aria-label={isEn ? 'Upload backup JSON file' : 'ব্যাকআপ JSON ফাইল আপলোড করুন'}
+              aria-label={isEn ? 'Upload backup file' : 'ব্যাকআপ ফাইল আপলোড করুন'}
             />
 
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => void handleSelectBackupClick()}
               disabled={reading}
               className="w-full p-5 rounded-2xl border-2 border-dashed border-[#0F6B50]/45 bg-[#F4F7F5] hover:bg-[#E3F2EC]/60 text-center space-y-2 transition-colors cursor-pointer"
             >
@@ -249,22 +341,61 @@ export function FirstLaunchEntryScreen({
                 <p className="text-sm font-bold text-[#11221B]">
                   {reading
                     ? isEn
-                      ? 'Reading backup file...'
-                      : 'ব্যাকআপ ফাইল পড়া হচ্ছে...'
+                      ? 'Verifying backup file...'
+                      : 'ব্যাকআপ ফাইল যাচাই হচ্ছে...'
                     : selectedFileName
                       ? selectedFileName
                       : isEn
-                        ? 'Tap to select backup (.json) file'
-                        : 'ব্যাকআপ ফাইল (.json) নির্বাচন করতে ট্যাপ করুন'}
+                        ? 'Tap to select backup file'
+                        : 'ব্যাকআপ ফাইল নির্বাচন করতে ট্যাপ করুন'}
                 </p>
                 <p className="text-[11px] text-[#687E76] mt-0.5 inline-flex items-center gap-1">
                   <FolderOpen className="w-3.5 h-3.5" />
                   {isEn
-                    ? 'Supports BatchFee backups (e.g. batchfee-backup-YYYY-MM-DD.json)'
-                    : 'যেমন: batchfee-backup-YYYY-MM-DD.json ফাইল'}
+                    ? 'Supports plain .json & encrypted .bfbak.json backups'
+                    : 'সাধারণ .json ও পাসওয়ার্ড-সুরক্ষিত .bfbak.json উভয়ই সমর্থিত'}
                 </p>
               </div>
             </button>
+
+            {/* Password Unlock Form for Encrypted Backups */}
+            {inspectedInfo?.kind === 'encrypted' && !previewData && (
+              <form onSubmit={(e) => void handleUnlockEncrypted(e)} className="space-y-2.5">
+                <div className="rounded-xl bg-[#E3F2EC]/60 border border-[#0F6B50]/25 px-3 py-2 text-xs text-[#0B533E] flex items-start gap-2">
+                  <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    {isEn
+                      ? 'This backup is AES-256 encrypted. Enter your password to unlock and verify.'
+                      : 'এই ব্যাকআপটি এনক্রিপ্টেড। আনলক ও যাচাই করতে পাসওয়ার্ড দিন।'}
+                  </span>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={isEn ? 'Enter backup password' : 'ব্যাকআপ পাসওয়ার্ড লিখুন'}
+                    aria-label={isEn ? 'Backup password' : 'ব্যাকআপ পাসওয়ার্ড'}
+                    className="w-full px-3 py-2.5 pr-10 rounded-xl border border-[#DCE6E1] text-sm outline-none focus:border-[#0F6B50]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#687E76] cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <button
+                  type="submit"
+                  disabled={reading}
+                  className="w-full min-h-[42px] rounded-xl bg-[#0F6B50] text-white text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
+                >
+                  {isEn ? 'Unlock & Verify' : 'আনলক ও যাচাই করুন'}
+                </button>
+              </form>
+            )}
 
             {errorMsg && (
               <div className="rounded-xl bg-[#FEECEC] border border-[#F5C6C6] px-3 py-2.5 text-xs font-semibold text-[#B91C1C] flex items-start gap-2">
@@ -278,7 +409,13 @@ export function FirstLaunchEntryScreen({
                 <div className="flex items-center gap-2 text-xs font-bold text-[#0B533E]">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
-                    {isEn ? 'Valid backup file verified!' : 'সঠিক ব্যাকআপ ফাইল পাওয়া গেছে!'}
+                    {checksumVerified
+                      ? isEn
+                        ? 'Backup integrity & checksum verified!'
+                        : 'ব্যাকআপের অখণ্ডতা ও Checksum যাচাই সফল!'
+                      : isEn
+                        ? 'Valid backup file verified!'
+                        : 'সঠিক ব্যাকআপ ফাইল পাওয়া গেছে!'}
                   </span>
                 </div>
 
@@ -306,13 +443,13 @@ export function FirstLaunchEntryScreen({
                         : `${previewData.students.length} শিক্ষার্থী · ${previewData.batches.length} ব্যাচ · ${previewData.payments.length} পেমেন্ট`}
                     </span>
                   </div>
-                  {formatBackupDate(previewData.settings.lastBackupAt) && (
+                  {formatBackupDate(backupDateISO) && (
                     <div className="px-3 py-2 flex justify-between gap-2">
                       <span className="text-[#687E76]">
                         {isEn ? 'Backup Date' : 'ব্যাকআপের সময়'}
                       </span>
                       <span className="font-mono text-[11px] font-semibold text-[#11221B]">
-                        {formatBackupDate(previewData.settings.lastBackupAt)}
+                        {formatBackupDate(backupDateISO)}
                       </span>
                     </div>
                   )}
@@ -332,7 +469,7 @@ export function FirstLaunchEntryScreen({
             <button
               type="button"
               onClick={() => {
-                setErrorMsg('');
+                clearRestoreSelection();
                 setMode('choice');
               }}
               className="w-full min-h-[40px] rounded-xl bg-[#F4F7F5] hover:bg-[#E7EFEC] border border-[#DCE6E1] text-[#445C53] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
