@@ -183,6 +183,10 @@ export interface AppUpdateState {
   releaseNotes?: string;
   releaseUrl?: string;
   downloadUrl?: string;
+  expectedSha256?: string;
+  apkSizeLabel?: string;
+  publishedAtISO?: string;
+  dismissedVersion?: string;
   errorMessage?: string;
   hasUpdate: boolean;
 }

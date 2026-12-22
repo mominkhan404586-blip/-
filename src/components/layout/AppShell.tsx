@@ -3,9 +3,11 @@ import {
   BookOpen,
   Home,
   Settings,
+  Sparkles,
   Users,
   Wallet,
   WifiOff,
+  X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { APP_NAME_EN } from '../../data/coachingData';
@@ -21,6 +23,10 @@ interface AppShellProps {
   onTabChange: (tab: NavTab) => void;
   notificationCount: number;
   updateAvailable?: boolean;
+  updateLatestVersion?: string;
+  updateBannerDismissed?: boolean;
+  onDismissUpdateBanner?: () => void;
+  onOpenUpdate?: () => void;
   onOpenNotifications: () => void;
   children: ReactNode;
 }
@@ -31,6 +37,10 @@ export function AppShell({
   onTabChange,
   notificationCount,
   updateAvailable = false,
+  updateLatestVersion,
+  updateBannerDismissed = false,
+  onDismissUpdateBanner,
+  onOpenUpdate,
   onOpenNotifications,
   children,
 }: AppShellProps) {
@@ -191,6 +201,50 @@ export function AppShell({
 
         {/* Scrollable View Body */}
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-24 lg:pb-8">
+          {updateAvailable && !updateBannerDismissed && activeTab !== 'more' && (
+            <div
+              role="status"
+              data-no-i18n="true"
+              className="mb-4 rounded-2xl border border-[#F97316]/50 bg-[#FFF2E6] px-3.5 py-2.5 flex items-center justify-between gap-2.5 no-print"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-[#F97316] text-white flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-[#11221B] truncate">
+                    {lang === 'en'
+                      ? `Update available${updateLatestVersion ? `: v${updateLatestVersion}` : ''}`
+                      : `নতুন আপডেট পাওয়া গেছে${updateLatestVersion ? `: v${updateLatestVersion}` : ''}`}
+                  </p>
+                  <p className="text-[11px] text-[#445C53] truncate">
+                    {lang === 'en'
+                      ? 'Update in-place without uninstalling — data stays safe.'
+                      : 'অ্যাপ না মুছেই আপডেট করুন — সব ডেটা অক্ষত থাকবে।'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => (onOpenUpdate ? onOpenUpdate() : onTabChange('more'))}
+                  className="min-h-[34px] px-3 rounded-xl bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                >
+                  {lang === 'en' ? 'Update' : 'আপডেট'}
+                </button>
+                {onDismissUpdateBanner && (
+                  <button
+                    type="button"
+                    onClick={onDismissUpdateBanner}
+                    aria-label={lang === 'en' ? 'Dismiss update banner' : 'আপডেট বার্তা বন্ধ করুন'}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center text-[#9A3412] hover:bg-white/60 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

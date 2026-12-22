@@ -138,6 +138,8 @@ import { startDOMTranslationObserver } from './utils/i18n';
 import {
   DEFAULT_APP_BUILD,
   checkForAppUpdate,
+  dismissUpdateForVersion,
+  isUpdateDismissed,
   loadUpdateMeta,
 } from './utils/appUpdate';
 import {
@@ -1696,6 +1698,19 @@ export default function App() {
         onTabChange={handleTabChange}
         notificationCount={notifications.length + dueCustomReminders.length}
         updateAvailable={updateState.hasUpdate}
+        updateLatestVersion={updateState.latestVersion}
+        updateBannerDismissed={isUpdateDismissed(updateState)}
+        onDismissUpdateBanner={() => {
+          setUpdateState((prev) => dismissUpdateForVersion(prev));
+        }}
+        onOpenUpdate={() => {
+          handleTabChange('more');
+          window.setTimeout(() => {
+            document
+              .getElementById('app-update-section')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        }}
         onOpenNotifications={() => setNotifOpen(true)}
       >
         {activeTab === 'home' && (

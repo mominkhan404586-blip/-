@@ -523,7 +523,8 @@ export function DataManagementSection({
 
   return (
     <section
-      className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-4"
+      id="data-management-section"
+      className="bg-white rounded-2xl border border-[#DCE6E1] p-4 sm:p-5 space-y-4 scroll-mt-20"
       data-no-i18n="true"
     >
       {/* Hidden Web File Input Fallback */}

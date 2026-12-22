@@ -223,6 +223,12 @@ export function MoreView({
         onCheckNow={() => {
           if (onCheckUpdate) onCheckUpdate();
         }}
+        onBackupFirst={() => {
+          document
+            .getElementById('data-management-section')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+        onToast={onToast}
       />
 
       {/* PWA Install Card */}
