@@ -1,0 +1,268 @@
+name: Build BatchFee Google Play AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Play Store versionName (e.g. 1.0.0). Leave empty for auto 1.0.<run_number>.'
+        required: false
+        default: ''
+        type: string
+  push:
+    tags: [ 'v*-play' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: batchfee-play-aab-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    name: Build & Verify Signed Play Store AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Verify permanent release signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          MISSING=""
+          [ -z "$KEYSTORE_B64" ] && MISSING="$MISSING ANDROID_KEYSTORE_BASE64"
+          [ -z "$KEYSTORE_PASS" ] && MISSING="$MISSING ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$KEY_ALIAS" ] && MISSING="$MISSING ANDROID_KEY_ALIAS"
+          [ -z "$KEY_PASS" ] && MISSING="$MISSING ANDROID_KEY_PASSWORD"
+          if [ -n "$MISSING" ]; then
+            echo "ERROR: Google Play Store requires a permanently signed .aab bundle."
+            echo "Missing GitHub Secrets:$MISSING"
+            echo "See PLAY_STORE_GUIDE.md for step-by-step keystore setup instructions."
+            exit 1
+          fi
+          echo "All 4 permanent release signing secrets are configured."
+
+      - name: Cache npm download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: batchfee-npm-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json', 'bun.lock') }}
+          restore-keys: |
+            batchfee-npm-${{ runner.os }}-
+
+      - name: Cache Gradle dependencies and wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: batchfee-gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            batchfee-gradle-${{ runner.os }}-
+
+      - name: Configure pre-installed Android SDK (API 36)
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "ERROR: Android SDK directory not found at $SDK_DIR"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
+          SDKMANAGER=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          elif [ -d "$SDK_DIR/cmdline-tools" ]; then
+            SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          fi
+
+          mkdir -p "$SDK_DIR/licenses"
+          touch "$SDK_DIR/licenses/android-sdk-license"
+          for hash in 24333f8a63b6825ea9c5514f83c2829b004d1fee d56f5187479451eabf01fb78af6dfcb131a6481e 8933bad161af4178b1185d1a37fbf41ea5269c55; do
+            grep -qxF "$hash" "$SDK_DIR/licenses/android-sdk-license" || echo "$hash" >> "$SDK_DIR/licenses/android-sdk-license"
+          done
+
+          if [ ! -d "$SDK_DIR/platforms/android-36" ] || [ ! -d "$SDK_DIR/build-tools/35.0.0" ]; then
+            if [ -z "$SDKMANAGER" ]; then
+              echo "ERROR: sdkmanager not found and Android SDK 36 is missing"
+              exit 1
+            fi
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;35.0.0"
+          fi
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --legacy-peer-deps --no-audit --no-fund
+          else
+            npm install --legacy-peer-deps --no-audit --no-fund
+          fi
+
+      - name: Run unit tests and TypeScript check
+        run: |
+          npx tsx --test src/utils/*.test.ts
+          npm run lint
+
+      - name: Verify API 36 target configuration
+        run: |
+          grep -q 'compileSdkVersion = 36' android/variables.gradle
+          grep -q 'targetSdkVersion = 36' android/variables.gradle
+          grep -q 'applicationId "com.hishabi.app"' android/app/build.gradle
+          test -f android/app/src/playstore/AndroidManifest.xml
+
+      - name: Build Play Store web assets (self-updater disabled)
+        env:
+          CAPACITOR_BUILD: 'true'
+          VITE_DISTRIBUTION: 'play_store'
+        run: |
+          npm run build
+          rm -rf dist/assets/aistudio
+          test -f dist/index.html
+          test -f dist/privacy-policy.html
+          test ! -f dist/sw.js
+          if grep -q "registerSW.js" dist/index.html; then
+            echo "ERROR: registerSW.js must not be injected in Android bundle"
+            exit 1
+          fi
+          if grep -rnE "addListener\([^)]*\)\.then\(" dist/assets/*.js 2>/dev/null; then
+            echo "ERROR: Unsafe addListener(...).then( detected in Android bundle"
+            exit 1
+          fi
+
+      - name: Sync Capacitor Android project
+        run: |
+          npx cap sync android
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          chmod +x android/gradlew
+
+      - name: Decode keystore & compute version metadata
+        id: meta
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          INPUT_VER: ${{ github.event.inputs.version_name }}
+        run: |
+          VER_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          if [ -n "$INPUT_VER" ] && [[ "$INPUT_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            VER_NAME="$INPUT_VER"
+          elif [[ "${GITHUB_REF}" == refs/tags/v*-play ]]; then
+            RAW_TAG="${GITHUB_REF_NAME#v}"
+            RAW_TAG="${RAW_TAG%-play}"
+            if [[ "$RAW_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              VER_NAME="$RAW_TAG"
+            else
+              VER_NAME="1.0.${GITHUB_RUN_NUMBER}"
+            fi
+          else
+            VER_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          fi
+
+          echo "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/batchfee-upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/batchfee-upload.jks" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          echo "version_code=${VER_CODE}" >> "$GITHUB_OUTPUT"
+          echo "version_name=${VER_NAME}" >> "$GITHUB_OUTPUT"
+          echo "aab_filename=BatchFee-v${VER_NAME}-b${VER_CODE}-play-store.aab" >> "$GITHUB_OUTPUT"
+
+      - name: Build signed Play Store Android App Bundle (.aab)
+        working-directory: android
+        run: |
+          mkdir -p "${RUNNER_TEMP}/play-build-logs"
+          set -o pipefail
+          ./gradlew bundleRelease \
+            -PplayStoreBuild=true \
+            -PbatchfeeVersionCode="${{ steps.meta.outputs.version_code }}" \
+            -PbatchfeeVersionName="${{ steps.meta.outputs.version_name }}" \
+            --no-daemon --stacktrace 2>&1 | tee "${RUNNER_TEMP}/play-build-logs/gradle-aab.log"
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${RUNNER_TEMP}/batchfee-upload.jks"
+
+      - name: Verify AAB integrity & confirm REQUEST_INSTALL_PACKAGES is removed
+        id: verify
+        run: |
+          SRC_AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$SRC_AAB"
+          unzip -t "$SRC_AAB" > /dev/null
+
+          MERGED_MANIFEST="$(find android/app/build/intermediates/merged_manifests android/app/build/intermediates/merged_manifest -name AndroidManifest.xml 2>/dev/null | head -n 1 || true)"
+          if [ -z "$MERGED_MANIFEST" ]; then
+            echo "ERROR: Could not locate merged release AndroidManifest.xml to verify permissions."
+            exit 1
+          fi
+          echo "Checking merged manifest: $MERGED_MANIFEST"
+          if grep -q "REQUEST_INSTALL_PACKAGES" "$MERGED_MANIFEST"; then
+            echo "ERROR: REQUEST_INSTALL_PACKAGES is still present in the Play Store merged manifest!"
+            exit 1
+          fi
+          echo "Verified: REQUEST_INSTALL_PACKAGES is completely absent from Play Store AAB."
+
+          mkdir -p play-output
+          AAB_NAME="${{ steps.meta.outputs.aab_filename }}"
+          cp "$SRC_AAB" "play-output/${AAB_NAME}"
+          cp "$SRC_AAB" "play-output/BatchFee-play-store.aab"
+          SHA256="$(sha256sum "play-output/${AAB_NAME}" | awk '{print $1}')"
+          AAB_SIZE="$(du -h "play-output/${AAB_NAME}" | awk '{print $1}')"
+          (cd play-output && sha256sum "${AAB_NAME}" BatchFee-play-store.aab > SHA256SUMS.txt)
+
+          echo "sha256=${SHA256}" >> "$GITHUB_OUTPUT"
+          echo "aab_size=${AAB_SIZE}" >> "$GITHUB_OUTPUT"
+          ls -lh play-output/
+
+          {
+            echo "## BatchFee Google Play Store AAB Summary"
+            echo "- **Version:** \`v${{ steps.meta.outputs.version_name }}\` (versionCode \`${{ steps.meta.outputs.version_code }}\`)"
+            echo "- **Target SDK:** \`API 36 (Android 16)\`"
+            echo "- **REQUEST_INSTALL_PACKAGES:** Removed (verified)"
+            echo "- **Self-Updater:** Disabled (\`VITE_DISTRIBUTION=play_store\`)"
+            echo "- **AAB Size:** \`${AAB_SIZE}\`"
+            echo "- **SHA-256:** \`${SHA256}\`"
+            echo "- Upload \`${AAB_NAME}\` directly to **Google Play Console**."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed Play Store AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BatchFee-v${{ steps.meta.outputs.version_name }}-b${{ steps.meta.outputs.version_code }}-PlayStore-AAB
+          path: |
+            play-output/${{ steps.meta.outputs.aab_filename }}
+            play-output/BatchFee-play-store.aab
+            play-output/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Upload Gradle logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BatchFee-play-aab-logs-run-${{ github.run_number }}
+          path: ${{ runner.temp }}/play-build-logs
+          if-no-files-found: ignore
+          retention-days: 14

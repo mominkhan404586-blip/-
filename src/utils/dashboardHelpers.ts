@@ -2,6 +2,7 @@ import type { AppLanguage, Batch, BatchSummary } from '../types';
 import { DIRECT_APK_DOWNLOAD_URL } from './appUpdate';
 import { formatCurrency } from './coachingLogic';
 import { resolveEffectiveTimeZone } from './dateSystem';
+import { GOOGLE_PLAY_STORE_URL } from './distribution';
 
 export const HIDE_BALANCE_STORAGE_KEY = 'batchfee_hide_balance_v1';
 export const DEFAULT_SHARED_WEB_APP_URL =
@@ -202,10 +203,13 @@ export function buildAppSharePayload(params: {
   lang: AppLanguage;
   webUrl?: string;
   apkUrl?: string;
+  isPlayStore?: boolean;
 }): AppSharePayload {
-  const { lang } = params;
+  const { lang, isPlayStore = false } = params;
   const webUrl = (params.webUrl || DEFAULT_SHARED_WEB_APP_URL).trim();
-  const apkUrl = (params.apkUrl || DIRECT_APK_DOWNLOAD_URL).trim();
+  const apkUrl = (
+    params.apkUrl || (isPlayStore ? GOOGLE_PLAY_STORE_URL : DIRECT_APK_DOWNLOAD_URL)
+  ).trim();
 
   const title =
     lang === 'en'
@@ -217,7 +221,8 @@ export function buildAppSharePayload(params: {
       ? 'Manage students, batches, tuition fees, attendance & accounts easily offline with BatchFee! Optional Google Drive backup & encrypted local backup included.'
       : 'BatchFee দিয়ে সহজেই শিক্ষার্থী, ব্যাচ, টিউশন ফি, হাজিরা ও হিসাব-নিকাশ পরিচালনা করুন অফলাইনে! সাথে রয়েছে Google Drive ও নিরাপদ লোকাল ব্যাকআপ সুবিধা।';
 
-  const fullText = `${title}\n${message}\n\n📲 Android APK: ${apkUrl}\n🌐 Web App: ${webUrl}`;
+  const downloadLabel = isPlayStore ? 'Google Play Store' : 'Android APK';
+  const fullText = `${title}\n${message}\n\n📲 ${downloadLabel}: ${apkUrl}\n🌐 Web App: ${webUrl}`;
   const encodedText = encodeURIComponent(fullText);
   const encodedUrl = encodeURIComponent(apkUrl);
   const encodedQuote = encodeURIComponent(`${title} — ${message}`);

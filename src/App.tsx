@@ -142,6 +142,7 @@ import {
   isUpdateDismissed,
   loadUpdateMeta,
 } from './utils/appUpdate';
+import { isPlayStoreDistribution } from './utils/distribution';
 import {
   detectAndResolveSetupState,
   loadSetupState,
@@ -293,12 +294,15 @@ export default function App() {
   const hiddenAtMsRef = useRef<number | null>(null);
   const lastActivityMsRef = useRef<number>(Date.now());
 
-  // Non-blocking background update check (caches result for persistent Settings badge)
+  const isPlayStoreBuild = isPlayStoreDistribution();
+
+  // Non-blocking background update check (disabled on Google Play Store builds)
   const runAppUpdateCheck = async (
     ver = installedAppInfo.version,
     bld = installedAppInfo.build,
     manual = false
   ) => {
+    if (isPlayStoreBuild) return;
     if (updateChecking) return;
     setUpdateChecking(true);
     try {
@@ -336,7 +340,9 @@ export default function App() {
       if (!alive) return;
       setInstalledAppInfo({ version: ver, build: bld });
       setUpdateState(loadUpdateMeta(ver, bld));
-      void runAppUpdateCheck(ver, bld, false);
+      if (!isPlayStoreBuild) {
+        void runAppUpdateCheck(ver, bld, false);
+      }
     };
     void initUpdateInfo();
     return () => {
@@ -1710,7 +1716,7 @@ export default function App() {
         activeTab={activeTab}
         onTabChange={handleTabChange}
         notificationCount={notifications.length + dueCustomReminders.length}
-        updateAvailable={updateState.hasUpdate}
+        updateAvailable={!isPlayStoreBuild && updateState.hasUpdate}
         updateLatestVersion={updateState.latestVersion}
         updateBannerDismissed={isUpdateDismissed(updateState)}
         onDismissUpdateBanner={() => {

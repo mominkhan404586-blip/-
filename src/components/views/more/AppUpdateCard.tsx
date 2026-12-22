@@ -18,6 +18,10 @@ import {
   isAllowedApkDownloadUrl,
 } from '../../../utils/appUpdate';
 import {
+  GOOGLE_PLAY_STORE_URL,
+  isPlayStoreDistribution,
+} from '../../../utils/distribution';
+import {
   formatDateDDMMYYYY,
   formatTime12h,
   getLocalDateParts,
@@ -82,8 +86,10 @@ export function AppUpdateCard({
   onToast,
 }: AppUpdateCardProps) {
   const isEn = language === 'en';
-  const hasUpdate = updateState.hasUpdate || updateState.status === 'update_available';
-  const nativeUpdater = isNativeAppUpdaterAvailable();
+  const isPlayStore = isPlayStoreDistribution();
+  const hasUpdate =
+    !isPlayStore && (updateState.hasUpdate || updateState.status === 'update_available');
+  const nativeUpdater = !isPlayStore && isNativeAppUpdaterAvailable();
   const safeDownloadUrl = isAllowedApkDownloadUrl(updateState.downloadUrl)
     ? updateState.downloadUrl!
     : DIRECT_APK_DOWNLOAD_URL;
@@ -92,6 +98,56 @@ export function AppUpdateCard({
   const [progress, setProgress] = useState<ApkDownloadProgress | null>(null);
   const [downloadedApk, setDownloadedApk] = useState<ApkDownloadResult | null>(null);
   const [stageError, setStageError] = useState<string | null>(null);
+
+  if (isPlayStore) {
+    return (
+      <section
+        id="app-update-section"
+        data-no-i18n="true"
+        aria-label={isEn ? 'App Update' : 'অ্যাপ আপডেট'}
+        className="rounded-2xl border border-[#DCE6E1] bg-white p-4 sm:p-5 space-y-3 scroll-mt-20"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <span className="w-10 h-10 rounded-xl bg-[#E3F2EC] text-[#0B533E] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-[#11221B]">
+                {isEn ? 'App Update (Google Play)' : 'অ্যাপ আপডেট (Google Play)'}
+              </h2>
+              <p className="text-xs text-[#687E76] mt-0.5">
+                {isEn ? 'Installed' : 'বর্তমান সংস্করণ'}:{' '}
+                <span className="font-mono font-bold text-[#11221B]">
+                  v{updateState.installedVersion}
+                </span>
+                {updateState.installedBuild ? (
+                  <span className="font-mono text-[#687E76]">
+                    {' '}
+                    (Build {updateState.installedBuild})
+                  </span>
+                ) : null}
+              </p>
+            </div>
+          </div>
+          <a
+            href={GOOGLE_PLAY_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[38px] px-3 rounded-xl bg-[#0F6B50] hover:bg-[#0B533E] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            {isEn ? 'Open Play Store' : 'Play Store খুলুন'}
+          </a>
+        </div>
+        <p className="text-xs text-[#445C53] leading-relaxed">
+          {isEn
+            ? 'Updates are delivered securely through the Google Play Store. All your coaching data stays safely on your device during updates.'
+            : 'নতুন আপডেট সরাসরি Google Play Store থেকে নিরাপদে ইনস্টল হবে। আপডেট করার সময় আপনার কোনো তথ্য মুছবে না।'}
+        </p>
+      </section>
+    );
+  }
 
   const runInstallStep = async (apk: ApkDownloadResult) => {
     try {

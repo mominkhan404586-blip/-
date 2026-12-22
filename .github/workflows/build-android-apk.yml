@@ -183,15 +183,15 @@ jobs:
             grep -qxF "$hash" "$SDK_DIR/licenses/android-sdk-license" || echo "$hash" >> "$SDK_DIR/licenses/android-sdk-license"
           done
 
-          if [ ! -d "$SDK_DIR/platforms/android-35" ] || [ ! -d "$SDK_DIR/build-tools/35.0.0" ]; then
+          if [ ! -d "$SDK_DIR/platforms/android-36" ] || [ ! -d "$SDK_DIR/build-tools/35.0.0" ]; then
             if [ -z "$SDKMANAGER" ]; then
-              echo "ERROR: sdkmanager not found and Android SDK 35 is missing"
+              echo "ERROR: sdkmanager not found and Android SDK 36 is missing"
               exit 1
             fi
             yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-36" "build-tools;35.0.0"
           else
-            echo "Android SDK platform 35 and build-tools 35.0.0 are already present."
+            echo "Android SDK platform 36 and build-tools 35.0.0 are already present."
           fi
 
       - name: Install dependencies

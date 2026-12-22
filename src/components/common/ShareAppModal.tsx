@@ -11,6 +11,7 @@ import {
 import { useState } from 'react';
 import type { AppLanguage } from '../../types';
 import { buildAppSharePayload } from '../../utils/dashboardHelpers';
+import { isPlayStoreDistribution } from '../../utils/distribution';
 
 interface ShareAppModalProps {
   open: boolean;
@@ -35,9 +36,11 @@ export function ShareAppModal({
       ? window.location.origin
       : undefined;
 
+  const isPlayStore = isPlayStoreDistribution();
   const payload = buildAppSharePayload({
     lang: language,
     webUrl: currentOrigin,
+    isPlayStore,
   });
 
   const canNativeShare =
@@ -47,7 +50,7 @@ export function ShareAppModal({
     try {
       await navigator.share({
         title: payload.title,
-        text: `${payload.message}\n\nAndroid APK: ${payload.apkUrl}`,
+        text: `${payload.message}\n\n${isPlayStore ? 'Google Play Store' : 'Android APK'}: ${payload.apkUrl}`,
         url: payload.webUrl,
       });
     } catch {
@@ -72,8 +75,12 @@ export function ShareAppModal({
     onToast?.(
       mode === 'apk'
         ? isEn
-          ? 'APK link copied!'
-          : 'APK ডাউনলোড লিংক কপি হয়েছে!'
+          ? isPlayStore
+            ? 'Play Store link copied!'
+            : 'APK link copied!'
+          : isPlayStore
+            ? 'Play Store লিংক কপি হয়েছে!'
+            : 'APK ডাউনলোড লিংক কপি হয়েছে!'
         : isEn
           ? 'Share message & links copied!'
           : 'শেয়ার মেসেজ ও লিংক কপি হয়েছে!'
@@ -200,8 +207,12 @@ export function ShareAppModal({
                 ? 'Copied'
                 : 'কপি হয়েছে'
               : isEn
-                ? 'APK Link'
-                : 'APK লিংক'}
+                ? isPlayStore
+                  ? 'Play Link'
+                  : 'APK Link'
+                : isPlayStore
+                  ? 'Play লিংক'
+                  : 'APK লিংক'}
           </button>
         </div>
 
